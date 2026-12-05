@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="#B83B2A" />
+  <rect x="8.5" y="8.5" width="47" height="47" rx="8.5" fill="none" stroke="#F9F6F0" stroke-width="2" stroke-opacity="0.85" />
+  <text x="32" y="44" text-anchor="middle" font-family="'Kaiti SC','STKaiti','Songti SC',serif" font-size="34" font-weight="700" fill="#F9F6F0">墨</text>
+</svg>

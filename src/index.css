@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --paper-bg: #F9F6F0;
+    --paper-card: #FFFDF9;
+    --paper-subtle: #F2ECE1;
+    --ink-primary: #1F1D1A;
+    --ink-secondary: #5C564D;
+    --vermilion: #B83B2A;
+    --vermilion-dark: #8E261A;
+    --jade: #2F6F5E;
+    --indigo: #2B4C7E;
+    --gold: #C28C2C;
+  }
+
+  body {
+    background-color: var(--paper-bg);
+    color: var(--ink-primary);
+    font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans JP", "Noto Sans KR", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(184, 59, 42, 0.045), transparent 36%),
+      radial-gradient(circle at 88% 16%, rgba(47, 111, 94, 0.05), transparent 38%),
+      radial-gradient(circle at 50% 100%, rgba(194, 140, 44, 0.04), transparent 45%);
+    min-height: 100vh;
+  }
+
+  html[lang="th"] body {
+    line-height: 1.75;
+  }
+}
+
+.font-hanzi {
+  font-family: "Kaiti SC", "STKaiti", "BiauKai", "DFKai-SB", "KaiTi", "Songti SC", "Noto Serif SC", serif;
+}
+
+.font-serif-cn {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+}
+
+/* Traditional Mi-Zi-Ge (米字格) writing grid */
+.mizige {
+  position: relative;
+  background-color: #FFFDF8;
+  border: 2px solid #D9CBB8;
+  background-image:
+    linear-gradient(to right, transparent calc(50% - 0.5px), rgba(184, 59, 42, 0.22) calc(50% - 0.5px), rgba(184, 59, 42, 0.22) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(184, 59, 42, 0.22) calc(50% - 0.5px), rgba(184, 59, 42, 0.22) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(45deg, transparent calc(50% - 0.5px), rgba(184, 59, 42, 0.14) calc(50% - 0.5px), rgba(184, 59, 42, 0.14) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.5px), rgba(184, 59, 42, 0.14) calc(50% - 0.5px), rgba(184, 59, 42, 0.14) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+
+.seal-stamp {
+  background: linear-gradient(135deg, #C74432 0%, #9E2A1B 100%);
+  box-shadow: 0 2px 10px rgba(184, 59, 42, 0.25), inset 0 0 0 1.5px rgba(255, 250, 242, 0.35);
+}
+
+@keyframes strokeDraw {
+  from {
+    stroke-dashoffset: 320;
+    opacity: 0.2;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.animate-stroke-draw {
+  stroke-dasharray: 320;
+  animation: strokeDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.35s ease-out forwards;
+}
