@@ -18,7 +18,7 @@ interface OnboardingTourProps {
   uiMode: UiMode;
   onLanguageChange: (lang: LangCode) => void;
   onUiModeChange: (mode: UiMode) => void;
-  onComplete: (target?: { tab: AppTab; studyMode?: 'hsk' | 'scene' }) => void;
+  onComplete: (target?: { tab: AppTab }) => void;
 }
 
 export function OnboardingTour({
@@ -175,12 +175,12 @@ export function OnboardingTour({
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <button
-                  onClick={() => onComplete({ tab: 'study', studyMode: 'hsk' })}
+                  onClick={() => onComplete({ tab: 'study' })}
                   className="group rounded-2xl border border-[#E5DAC8] bg-[#FAF6EE] p-4 text-left transition hover:border-[#B83B2A] hover:bg-white"
                 >
                   <BookOpen className="h-5 w-5 text-[#B83B2A]" />
                   <h4 className="mt-2.5 text-sm font-bold text-[#1F1D1A]">汉字识记 · HSK 1–9</h4>
-                  <p className="mt-1 text-xs text-[#665E54]">按等级或生活场景认读与描红</p>
+                  <p className="mt-1 text-xs text-[#665E54]">按 HSK 1–9 分级认读、描红与辨析</p>
                 </button>
 
                 <button

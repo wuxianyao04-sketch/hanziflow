@@ -13,7 +13,6 @@ import {
   GitCompare,
   Info,
   Languages,
-  MapPin,
   MessageSquare,
   Search,
   Sparkles,
@@ -25,10 +24,7 @@ import type {
   HanziEntry,
   HskLevel,
   LangCode,
-  PhoneticConfusableGroup,
   ReviewSectionKey,
-  SceneCategory,
-  SceneTheme,
   SearchIndexRow,
   SectionReviewRecord,
   UserLearningState,
@@ -40,19 +36,12 @@ import { StrokePracticeBox } from './StrokePracticeBox';
 import { VisualSceneCanvas } from './VisualSceneCanvas';
 import { ReviewExportModal, SectionReviewBar } from './SectionReviewBar';
 
-export type StudyBrowseMode = 'hsk' | 'scene' | 'phonetic';
-
 interface StudyModuleProps {
   dataIndex: DataIndex;
-  coreCharacters: HanziEntry[];
   levelCharacters: HanziEntry[];
   activeEntry: HanziEntry | null;
   charMap: Map<string, HanziEntry>;
   searchIndex: SearchIndexRow[];
-  scenes: SceneTheme[];
-  phoneticGroups: PhoneticConfusableGroup[];
-  browseMode: StudyBrowseMode;
-  onBrowseModeChange: (mode: StudyBrowseMode) => void;
   selectedLevel: HskLevel;
   onSelectLevel: (level: HskLevel) => void;
   onSelectChar: (char: string, targetLevel?: HskLevel) => void;
@@ -77,15 +66,10 @@ const PAGE_SIZE = 120;
 
 export function StudyModule({
   dataIndex,
-  coreCharacters,
   levelCharacters,
   activeEntry,
   charMap,
   searchIndex,
-  scenes,
-  phoneticGroups,
-  browseMode,
-  onBrowseModeChange,
   selectedLevel,
   onSelectLevel,
   onSelectChar,
@@ -99,7 +83,6 @@ export function StudyModule({
   onGoToQuiz,
   t,
 }: StudyModuleProps) {
-  const [selectedScene, setSelectedScene] = useState<SceneCategory>('campus');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [showAllLangs, setShowAllLangs] = useState(false);
@@ -123,18 +106,7 @@ export function StudyModule({
 
   useEffect(() => {
     setVisibleLimit(PAGE_SIZE);
-  }, [browseMode, selectedLevel, selectedScene, filter, query]);
-
-  const activeSceneTheme = useMemo(
-    () => scenes.find((s) => s.id === selectedScene) ?? scenes[0] ?? null,
-    [scenes, selectedScene],
-  );
-
-  const phoneticCharSet = useMemo(() => {
-    const set = new Set<string>();
-    phoneticGroups.forEach((g) => g.chars.forEach((c) => set.add(c)));
-    return set;
-  }, [phoneticGroups]);
+  }, [selectedLevel, filter, query]);
 
   // Cross-level instant metadata map for all 3,000 chars (used by visual & phonetic confusable cards)
   const searchIndexMap = useMemo(() => {
@@ -157,23 +129,9 @@ export function StudyModule({
       .slice(0, 60);
   }, [query, searchIndex]);
 
-  // Current active list based on browseMode
-  const basePool = useMemo(() => {
-    if (browseMode === 'hsk') return levelCharacters;
-    if (browseMode === 'scene' && activeSceneTheme) {
-      return activeSceneTheme.chars
-        .map((ch) => charMap.get(ch))
-        .filter((x): x is HanziEntry => Boolean(x));
-    }
-    if (browseMode === 'phonetic') {
-      return coreCharacters.filter((c) => phoneticCharSet.has(c.char));
-    }
-    return levelCharacters;
-  }, [browseMode, levelCharacters, coreCharacters, activeSceneTheme, charMap, phoneticCharSet]);
-
   const filteredChars = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return basePool.filter((item) => {
+    return levelCharacters.filter((item) => {
       if (filter === 'learned' && !userState.learnedChars.includes(item.char)) return false;
       if (filter === 'unlearned' && userState.learnedChars.includes(item.char)) return false;
       if (
@@ -195,7 +153,7 @@ export function StudyModule({
       if (item.pinyin.toLowerCase().includes(q) || item.pinyinPlain.includes(q)) return true;
       return Object.values(item.meanings).some((m) => m.toLowerCase().includes(q));
     });
-  }, [basePool, filter, query, userState.learnedChars, userState.vocabulary, sectionReviews]);
+  }, [levelCharacters, filter, query, userState.learnedChars, userState.vocabulary, sectionReviews]);
 
   const visibleChars = useMemo(
     () => filteredChars.slice(0, visibleLimit),
@@ -260,221 +218,36 @@ export function StudyModule({
           </div>
         </div>
 
-        {/* 3 Browse Dimension Tabs */}
+        {/* Full HSK 3.0 Levels 1–9 Tabs */}
         <div className="flex flex-wrap gap-2 border-b border-[#EFE7DB] pb-3">
-          {(
-            [
-              ['hsk', 'HSK 3.0 全部 1–9 级', '3,000 Chars'],
-              ['scene', '生活场景分类', 'Scenes'],
-              ['phonetic', '易混读音对比', 'Sounds'],
-            ] as [StudyBrowseMode, string, string][]
-          ).map(([id, zhLabel, enLabel]) => (
-            <button
-              key={id}
-              onClick={() => onBrowseModeChange(id)}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                browseMode === id
-                  ? 'bg-[#B83B2A] text-white shadow-xs'
-                  : 'border border-[#E3D9C9] bg-[#FAF6EE] text-[#4C453D] hover:border-[#B83B2A]/40'
-              }`}
-            >
-              <span>{zhLabel}</span>
-              <span
-                className={`text-[10px] ${
-                  browseMode === id ? 'text-white/80' : 'text-[#8C8275]'
+          {dataIndex.levels.map((lvl) => {
+            const active = lvl.level === selectedLevel;
+            return (
+              <button
+                key={lvl.level}
+                onClick={() => onSelectLevel(lvl.level)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? 'border-[#B83B2A] bg-[#B83B2A] text-white shadow-xs'
+                    : 'border-[#D8CBB8] bg-[#FAF6EE] text-[#2F2A24] hover:border-[#B83B2A]/50'
                 }`}
               >
-                {enLabel}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {/* Sub-bar: Full HSK 1–9 Level Tabs (ALL 3,000 Ready!) */}
-        {browseMode === 'hsk' && (
-          <div className="flex flex-wrap gap-2">
-            {dataIndex.levels.map((lvl) => {
-              const active = lvl.level === selectedLevel;
-              return (
-                <button
-                  key={lvl.level}
-                  onClick={() => onSelectLevel(lvl.level)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                    active
-                      ? 'border-[#1F1D1A] bg-[#1F1D1A] text-white shadow-xs'
-                      : 'border-[#D8CBB8] bg-[#FAF6EE] text-[#2F2A24] hover:border-[#B83B2A]/50'
+                <span>
+                  {lvl.level === 7
+                    ? t.common.hsk79
+                    : t.common.hskLevel.replace('{n}', String(lvl.level))}
+                </span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                    active ? 'bg-white/25 text-white' : 'bg-[#2F6F5E]/14 text-[#235648]'
                   }`}
                 >
-                  <span>
-                    {lvl.level === 7
-                      ? t.common.hsk79
-                      : t.common.hskLevel.replace('{n}', String(lvl.level))}
-                  </span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                      active ? 'bg-white/25 text-white' : 'bg-[#2F6F5E]/14 text-[#235648]'
-                    }`}
-                  >
-                    {lvl.loadedCount}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Sub-bar: Life Scenes Selector */}
-        {browseMode === 'scene' && (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {scenes.map((sc) => {
-                const active = sc.id === selectedScene;
-                return (
-                  <button
-                    key={sc.id}
-                    onClick={() => {
-                      setSelectedScene(sc.id);
-                      if (sc.chars[0]) onSelectChar(sc.chars[0]);
-                    }}
-                    className={`rounded-2xl border p-3 text-left transition ${
-                      active
-                        ? 'border-[#2F6F5E] bg-[#2F6F5E]/[0.09] ring-1 ring-[#2F6F5E]/40'
-                        : 'border-[#E6DDD0] bg-[#FAF7F1] hover:border-[#CBBBA4]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1.5 text-sm font-bold text-[#1F1D1A]">
-                        <MapPin className="h-3.5 w-3.5 text-[#2F6F5E]" />
-                        {sc.title.zh}
-                      </span>
-                      <span className="rounded-full bg-[#EFE7DA] px-1.5 py-0.5 text-[10px] font-semibold text-[#6B6256]">
-                        {sc.chars.length}字
-                      </span>
-                    </div>
-                    <p className="mt-1 truncate text-[11px] text-[#6E655A]">{sc.title[language]}</p>
-                  </button>
-                );
-              })}
-            </div>
-
-            {activeSceneTheme && activeSceneTheme.dialogues.length > 0 && (
-              <div className="rounded-2xl border border-[#DCE5DE] bg-[#F4F9F6] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#235648]">
-                    <MessageSquare className="h-4 w-4" />
-                    <span>{activeSceneTheme.dialogues[0].occasion.zh}</span>
-                    {language !== 'zh' && (
-                      <span className="font-normal text-[#4E7568]">
-                        · {activeSceneTheme.dialogues[0].occasion[language]}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {activeSceneTheme.dialogues[0].featuredChars.map((ch) => (
-                      <button
-                        key={ch}
-                        onClick={() => onSelectChar(ch)}
-                        className="rounded-lg border border-[#2F6F5E]/30 bg-white px-2 py-0.5 font-hanzi text-sm font-bold text-[#235648] hover:bg-[#2F6F5E] hover:text-white"
-                      >
-                        {ch}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="mt-3 grid gap-2.5 md:grid-cols-2">
-                  {activeSceneTheme.dialogues[0].lines.map((line, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start justify-between gap-2 rounded-xl border border-[#DDE7E0] bg-white p-3"
-                    >
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-1.5">
-                          <span className="rounded-md bg-[#2F6F5E]/12 px-1.5 py-0.5 text-[10px] font-bold text-[#235648]">
-                            {line.speaker}
-                          </span>
-                          <span className="font-serif-cn text-sm font-semibold text-[#1F1D1A]">
-                            {line.zh}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-[#8A7E70]">{line.pinyin}</p>
-                        {language !== 'zh' && (
-                          <p className="text-xs text-[#4C5550]">{line.translations[language]}</p>
-                        )}
-                      </div>
-                      <button
-                        onClick={() => speakChinese(line.zh)}
-                        className="shrink-0 rounded-lg p-1.5 text-[#2F6F5E] hover:bg-[#EAF3EE]"
-                        aria-label="Play dialogue line"
-                      >
-                        <Volume2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Sub-bar: Phonetic Confusable Pairs Panel */}
-        {browseMode === 'phonetic' && (
-          <div className="grid gap-3 md:grid-cols-2">
-            {phoneticGroups.map((pg) => (
-              <div
-                key={pg.id}
-                className="flex flex-col justify-between rounded-2xl border border-[#D8E1EE] bg-[#F5F8FC] p-4"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#2B4C7E]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#2B4C7E]">
-                      {pg.contrastLabel.zh}
-                    </span>
-                    <button
-                      onClick={() => speakAlternatingPair(pg.chars[0], pg.chars[1])}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#2B4C7E] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#1E3A63]"
-                    >
-                      <AudioLines className="h-3.5 w-3.5" />
-                      <span>交替听读</span>
-                    </button>
-                  </div>
-
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    {pg.chars.map((ch) => {
-                      const entry = charMap.get(ch);
-                      if (!entry) return null;
-                      return (
-                        <button
-                          key={ch}
-                          onClick={() => {
-                            onSelectChar(ch);
-                            speakChinese(ch);
-                          }}
-                          className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition ${
-                            activeEntry?.char === ch
-                              ? 'border-[#B83B2A] bg-white ring-1 ring-[#B83B2A]/40'
-                              : 'border-[#DCE3EE] bg-white hover:border-[#2B4C7E]'
-                          }`}
-                        >
-                          <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">{ch}</span>
-                          <div className="min-w-0">
-                            <div className="text-sm font-bold text-[#B83B2A]">{entry.pinyin}</div>
-                            <div className="truncate text-[11px] text-[#5B544C]">
-                              {entry.meanings[language]}
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#425066]">
-                    {pg.tip[language]}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+                  {lvl.loadedCount}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
         {/* Global Cross-Level Search & Status Filters */}
         <div className="space-y-2.5">
@@ -537,10 +310,7 @@ export function StudyModule({
                 {globalSearchMatches.slice(0, 24).map(([ch, py, , lvl, enShort]) => (
                   <button
                     key={ch}
-                    onClick={() => {
-                      onBrowseModeChange('hsk');
-                      onSelectChar(ch, lvl);
-                    }}
+                    onClick={() => onSelectChar(ch, lvl)}
                     className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-left transition ${
                       activeEntry?.char === ch
                         ? 'border-[#B83B2A] bg-[#B83B2A]/10'
@@ -1159,10 +929,7 @@ export function StudyModule({
         onClose={() => setReviewModalOpen(false)}
         sectionReviews={sectionReviews}
         searchIndex={searchIndex}
-        onJumpToChar={(ch, lvl) => {
-          onBrowseModeChange('hsk');
-          onSelectChar(ch, lvl);
-        }}
+        onJumpToChar={(ch, lvl) => onSelectChar(ch, lvl)}
         onDeleteReview={(ch, sec) => onSaveSectionReview(ch, sec, null)}
         onClearAllReviews={onClearAllSectionReviews}
       />

@@ -32,28 +32,6 @@ export interface SituationalDialogue {
   lines: DialogueLine[];
 }
 
-export interface SceneTheme {
-  id: SceneCategory;
-  title: LocalizedText;
-  subtitle: LocalizedText;
-  chars: string[];
-  dialogues: {
-    id: string;
-    occasion: LocalizedText;
-    featuredChars: string[];
-    lines: DialogueLine[];
-  }[];
-}
-
-export interface PhoneticConfusableGroup {
-  id: string;
-  category: 'retroflex' | 'nasal';
-  chars: string[];
-  title: LocalizedText;
-  contrastLabel: LocalizedText;
-  tip: LocalizedText;
-}
-
 export interface CultureCard {
   id: string;
   char: string;

@@ -5,9 +5,7 @@ import type {
   EtymologyFamily,
   HanziEntry,
   HskLevel,
-  PhoneticConfusableGroup,
   PictureQuizItem,
-  SceneTheme,
   SearchIndexRow,
 } from '../types/hanzi';
 
@@ -16,8 +14,6 @@ let indexCache: DataIndex | null = null;
 let coreFeaturedCache: HanziEntry[] | null = null;
 let searchIndexCache: SearchIndexRow[] | null = null;
 let etymologyCache: EtymologyFamily[] | null = null;
-let phoneticCache: PhoneticConfusableGroup[] | null = null;
-let scenesCache: SceneTheme[] | null = null;
 let cultureCardsCache: CultureCard[] | null = null;
 let assemblyPuzzlesCache: AssemblyPuzzle[] | null = null;
 let pictureQuizCache: PictureQuizItem[] | null = null;
@@ -81,18 +77,6 @@ export async function loadEtymologyFamilies(): Promise<EtymologyFamily[]> {
   if (etymologyCache) return etymologyCache;
   etymologyCache = await fetchJson<EtymologyFamily[]>('etymology-families.json');
   return etymologyCache;
-}
-
-export async function loadPhoneticConfusables(): Promise<PhoneticConfusableGroup[]> {
-  if (phoneticCache) return phoneticCache;
-  phoneticCache = await fetchJson<PhoneticConfusableGroup[]>('phonetic-confusables.json');
-  return phoneticCache;
-}
-
-export async function loadSceneThemes(): Promise<SceneTheme[]> {
-  if (scenesCache) return scenesCache;
-  scenesCache = await fetchJson<SceneTheme[]>('scenes.json');
-  return scenesCache;
 }
 
 export async function loadCultureCards(): Promise<CultureCard[]> {

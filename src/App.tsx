@@ -8,10 +8,8 @@ import type {
   HanziEntry,
   HskLevel,
   LangCode,
-  PhoneticConfusableGroup,
   PictureQuizItem,
   ReviewSectionKey,
-  SceneTheme,
   SearchIndexRow,
   SectionReviewRecord,
   UiMode,
@@ -33,14 +31,12 @@ import {
   loadDataIndex,
   loadEtymologyFamilies,
   loadHskLevelChars,
-  loadPhoneticConfusables,
   loadPictureQuizItems,
-  loadSceneThemes,
   loadSearchIndex,
 } from './services/dataLoader';
 import { Navbar } from './components/Navbar';
 import { HomeOverview } from './components/HomeOverview';
-import { StudyModule, type StudyBrowseMode } from './components/StudyModule';
+import { StudyModule } from './components/StudyModule';
 import { EtymologyModule } from './components/EtymologyModule';
 import { QuizAndVocabModule } from './components/QuizAndVocabModule';
 import { OpeningSplash } from './components/OpeningSplash';
@@ -73,7 +69,6 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<AppTab>(() => readTabFromHash());
   const [dataIndex, setDataIndex] = useState<DataIndex | null>(null);
-  const [studyBrowseMode, setStudyBrowseMode] = useState<StudyBrowseMode>('hsk');
   const [selectedLevel, setSelectedLevel] = useState<HskLevel>(1);
 
   const [coreFeaturedChars, setCoreFeaturedChars] = useState<HanziEntry[]>([]);
@@ -82,8 +77,6 @@ export default function App() {
   const [searchIndex, setSearchIndex] = useState<SearchIndexRow[]>([]);
 
   const [etymologyFamilies, setEtymologyFamilies] = useState<EtymologyFamily[]>([]);
-  const [sceneThemes, setSceneThemes] = useState<SceneTheme[]>([]);
-  const [phoneticGroups, setPhoneticGroups] = useState<PhoneticConfusableGroup[]>([]);
   const [cultureCards, setCultureCards] = useState<CultureCard[]>([]);
   const [assemblyPuzzles, setAssemblyPuzzles] = useState<AssemblyPuzzle[]>([]);
   const [pictureQuizItems, setPictureQuizItems] = useState<PictureQuizItem[]>([]);
@@ -153,20 +146,16 @@ export default function App() {
       loadHskLevelChars(1),
       loadSearchIndex(),
       loadEtymologyFamilies(),
-      loadSceneThemes(),
-      loadPhoneticConfusables(),
       loadCultureCards(),
       loadAssemblyPuzzles(),
       loadPictureQuizItems(),
     ])
-      .then(([idx, core, hsk1, sIdx, fams, scenes, phonetics, culture, puzzles, picQuiz]) => {
+      .then(([idx, core, hsk1, sIdx, fams, culture, puzzles, picQuiz]) => {
         setDataIndex(idx);
         setCoreFeaturedChars(core);
         setLevelChars(hsk1);
         setSearchIndex(sIdx);
         setEtymologyFamilies(fams);
-        setSceneThemes(scenes);
-        setPhoneticGroups(phonetics);
         setCultureCards(culture);
         setAssemblyPuzzles(puzzles);
         setPictureQuizItems(picQuiz);
@@ -181,11 +170,7 @@ export default function App() {
     if (!dataIndex) return;
     loadHskLevelChars(selectedLevel).then((chars) => {
       setLevelChars(chars);
-      if (
-        studyBrowseMode === 'hsk' &&
-        chars.length > 0 &&
-        !chars.some((c) => c.char === selectedStudyChar)
-      ) {
+      if (chars.length > 0 && !chars.some((c) => c.char === selectedStudyChar)) {
         setSelectedStudyChar(chars[0].char);
       }
     });
@@ -236,20 +221,15 @@ export default function App() {
     setUserState((prev) => ({ ...prev, uiMode }));
   };
 
-  const handleCompleteOnboarding = (target?: {
-    tab: AppTab;
-    studyMode?: 'hsk' | 'scene';
-  }) => {
+  const handleCompleteOnboarding = (target?: { tab: AppTab }) => {
     setUserState((prev) => ({ ...prev, onboardingCompleted: true }));
     setShowOnboarding(false);
     if (target) {
-      if (target.studyMode) setStudyBrowseMode(target.studyMode);
       navigateTab(target.tab);
     }
   };
 
   const handleSelectHskLevelFromHome = (level: HskLevel) => {
-    setStudyBrowseMode('hsk');
     setSelectedLevel(level);
     navigateTab('study');
   };
@@ -467,15 +447,10 @@ export default function App() {
             {activeTab === 'study' && (
               <StudyModule
                 dataIndex={dataIndex}
-                coreCharacters={coreFeaturedChars}
                 levelCharacters={levelChars}
                 activeEntry={activeStudyEntry}
                 charMap={charMap}
                 searchIndex={searchIndex}
-                scenes={sceneThemes}
-                phoneticGroups={phoneticGroups}
-                browseMode={studyBrowseMode}
-                onBrowseModeChange={setStudyBrowseMode}
                 selectedLevel={selectedLevel}
                 onSelectLevel={setSelectedLevel}
                 onSelectChar={handleSelectChar}
