@@ -57,6 +57,7 @@ interface StudyModuleProps {
   onClearAllSectionReviews: () => void;
   onOpenEtymology: (familyId: string, char: string) => void;
   onGoToQuiz: () => void;
+  mobileFocusToken?: number;
   t: UiDictionary;
 }
 
@@ -81,6 +82,7 @@ export function StudyModule({
   onClearAllSectionReviews,
   onOpenEtymology,
   onGoToQuiz,
+  mobileFocusToken = 0,
   t,
 }: StudyModuleProps) {
   const [query, setQuery] = useState('');
@@ -88,6 +90,24 @@ export function StudyModule({
   const [showAllLangs, setShowAllLangs] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [mobileView, setMobileView] = useState<'list' | 'detail'>(() =>
+    mobileFocusToken > 0 ? 'detail' : 'list',
+  );
+
+  // When jumped here directly for a specific character (from Etymology or Wordbook), open mobile detail immediately
+  useEffect(() => {
+    if (mobileFocusToken > 0) {
+      setMobileView('detail');
+    }
+  }, [mobileFocusToken]);
+
+  const openCharDetail = (char: string, targetLevel?: HskLevel) => {
+    onSelectChar(char, targetLevel);
+    setMobileView('detail');
+    if (window.innerWidth < 1024) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const sectionReviews = userState.sectionReviews ?? {};
   const reviewStats = useMemo(() => {
@@ -178,8 +198,12 @@ export function StudyModule({
 
   return (
     <div className="animate-fade-up space-y-6 pb-12">
-      {/* Header + Mode Switcher */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs">
+      {/* Header + HSK Level Selector (hidden on mobile when viewing single-char detail) */}
+      <div
+        className={`flex-col gap-4 rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs ${
+          mobileView === 'detail' ? 'hidden lg:flex' : 'flex'
+        }`}
+      >
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
             <h1 className="font-serif-cn text-2xl font-bold text-[#1F1D1A]">{t.study.title}</h1>
@@ -310,7 +334,7 @@ export function StudyModule({
                 {globalSearchMatches.slice(0, 24).map(([ch, py, , lvl, enShort]) => (
                   <button
                     key={ch}
-                    onClick={() => onSelectChar(ch, lvl)}
+                    onClick={() => openCharDetail(ch, lvl)}
                     className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-left transition ${
                       activeEntry?.char === ch
                         ? 'border-[#B83B2A] bg-[#B83B2A]/10'
@@ -333,16 +357,28 @@ export function StudyModule({
         </div>
       </div>
 
-      {/* Main Two-Column Workbench */}
+      {/* Main Two-Column Workbench (Mobile: clean List <-> Detail switch; Desktop: side-by-side) */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left: Character Grid (Paginated for 1,200-char HSK 7-9 smoothness) */}
-        <div className="lg:col-span-5">
+        {/* Left: Character Grid (Mobile shows only in 'list' mode with native page scroll) */}
+        <div className={`lg:col-span-5 ${mobileView === 'detail' ? 'hidden lg:block' : 'block'}`}>
           <div className="rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-4 shadow-xs">
+            <div className="mb-2.5 flex items-center justify-between text-[11px] text-[#7A7064] lg:hidden">
+              <span>点击任意汉字进入详情卡片</span>
+              {activeEntry && (
+                <button
+                  type="button"
+                  onClick={() => setMobileView('detail')}
+                  className="font-semibold text-[#B83B2A] hover:underline"
+                >
+                  继续查看「{activeEntry.char}」→
+                </button>
+              )}
+            </div>
             {filteredChars.length === 0 ? (
               <div className="py-12 text-center text-sm text-[#7B7266]">{t.study.noResults}</div>
             ) : (
               <>
-                <div className="grid max-h-[760px] grid-cols-4 gap-2 overflow-y-auto pr-1 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5">
+                <div className="grid grid-cols-4 gap-2 pr-1 sm:grid-cols-5 lg:max-h-[760px] lg:grid-cols-4 lg:overflow-y-auto xl:grid-cols-5">
                   {visibleChars.map((item) => {
                     const isSelected = activeEntry?.char === item.char;
                     const isLearned = userState.learnedChars.includes(item.char);
@@ -352,7 +388,7 @@ export function StudyModule({
                     return (
                       <button
                         key={item.char}
-                        onClick={() => onSelectChar(item.char)}
+                        onClick={() => openCharDetail(item.char)}
                         className={`relative flex flex-col items-center rounded-xl border p-2 transition-all ${
                           isSelected
                             ? 'border-[#B83B2A] bg-[#B83B2A]/8 shadow-xs ring-1 ring-[#B83B2A]'
@@ -394,8 +430,53 @@ export function StudyModule({
           </div>
         </div>
 
-        {/* Right: Character Detail Workbench */}
-        <div className="lg:col-span-7">
+        {/* Right: Character Detail Workbench (Mobile shows only in 'detail' mode with sticky quick-nav bar) */}
+        <div className={`lg:col-span-7 ${mobileView === 'list' ? 'hidden lg:block' : 'block'}`}>
+          {/* Mobile-Only Sticky Top Bar: Back to List + Prev/Next Character */}
+          {activeEntry && (
+            <div className="sticky top-[116px] z-30 mb-3 flex items-center justify-between gap-2 rounded-2xl border border-[#E2D6C3] bg-[#FFFDF9]/95 px-3 py-2 shadow-sm backdrop-blur-md lg:hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileView('list');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-1 rounded-xl border border-[#DDD2C0] bg-[#FAF6EE] px-2.5 py-1.5 text-xs font-semibold text-[#3C362F] active:bg-[#EFE7DA]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>返回字表</span>
+              </button>
+
+              <span className="text-[11px] font-bold text-[#7A7064]">
+                {selectedLevel === 7 ? 'HSK 7–9' : `HSK ${selectedLevel}`}
+                {activeIdxInList >= 0 ? ` · ${activeIdxInList + 1}/${filteredChars.length}` : ''}
+              </span>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={!prevChar}
+                  onClick={() => prevChar && openCharDetail(prevChar.char, prevChar.hskLevel)}
+                  className="inline-flex items-center gap-0.5 rounded-xl border border-[#DDD2C0] bg-[#FAF6EE] px-2 py-1.5 text-xs font-semibold text-[#3C362F] disabled:opacity-35"
+                  aria-label="上一个字"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>{prevChar?.char ?? ''}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!nextChar}
+                  onClick={() => nextChar && openCharDetail(nextChar.char, nextChar.hskLevel)}
+                  className="inline-flex items-center gap-0.5 rounded-xl bg-[#1F1D1A] px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-35"
+                  aria-label="下一个字"
+                >
+                  <span>{nextChar?.char ?? '下个'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
           {activeEntry && (
             <div className="space-y-5 rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs sm:p-6">
               {/* Top Header + Actions */}
@@ -772,7 +853,7 @@ export function StudyModule({
                         return (
                           <button
                             key={simChar}
-                            onClick={() => onSelectChar(simChar, peerLevel)}
+                            onClick={() => openCharDetail(simChar, peerLevel)}
                             className="rounded-xl border border-[#E4CFA8] bg-[#FFFDF9] p-3 text-left transition hover:border-[#B83B2A] hover:shadow-xs"
                           >
                             <div className="flex items-center justify-between">
@@ -855,7 +936,7 @@ export function StudyModule({
                           <button
                             key={pChar}
                             onClick={() => {
-                              onSelectChar(pChar, peerLevel);
+                              openCharDetail(pChar, peerLevel);
                               speakChinese(pChar);
                             }}
                             className="flex items-center gap-3 rounded-xl border border-[#CBD8EB] bg-white p-3 text-left transition hover:border-[#2B4C7E]"
@@ -882,7 +963,7 @@ export function StudyModule({
                 <div className="flex items-center gap-2">
                   <button
                     disabled={!prevChar}
-                    onClick={() => prevChar && onSelectChar(prevChar.char, prevChar.hskLevel)}
+                    onClick={() => prevChar && openCharDetail(prevChar.char, prevChar.hskLevel)}
                     className="inline-flex items-center gap-1 rounded-xl border border-[#DDD2C0] bg-[#FAF6EE] px-3 py-2 text-xs font-semibold text-[#4A433B] transition hover:border-[#B83B2A] disabled:opacity-40"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
@@ -890,7 +971,7 @@ export function StudyModule({
                   </button>
                   <button
                     disabled={!nextChar}
-                    onClick={() => nextChar && onSelectChar(nextChar.char, nextChar.hskLevel)}
+                    onClick={() => nextChar && openCharDetail(nextChar.char, nextChar.hskLevel)}
                     className="inline-flex items-center gap-1 rounded-xl bg-[#1F1D1A] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#3A352E] disabled:opacity-40"
                   >
                     <span>下一个{nextChar ? `「${nextChar.char}」` : ''}</span>
@@ -929,7 +1010,7 @@ export function StudyModule({
         onClose={() => setReviewModalOpen(false)}
         sectionReviews={sectionReviews}
         searchIndex={searchIndex}
-        onJumpToChar={(ch, lvl) => onSelectChar(ch, lvl)}
+        onJumpToChar={(ch, lvl) => openCharDetail(ch, lvl)}
         onDeleteReview={(ch, sec) => onSaveSectionReview(ch, sec, null)}
         onClearAllReviews={onClearAllSectionReviews}
       />

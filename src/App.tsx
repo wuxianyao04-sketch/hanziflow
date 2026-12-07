@@ -101,6 +101,7 @@ export default function App() {
   const [pictureQuizItems, setPictureQuizItems] = useState<PictureQuizItem[]>([]);
 
   const [selectedStudyChar, setSelectedStudyChar] = useState<string>('爱');
+  const [mobileFocusToken, setMobileFocusToken] = useState<number>(0);
   const [etymologyTarget, setEtymologyTarget] = useState<{
     familyId: string | null;
     char: string | null;
@@ -462,6 +463,7 @@ export default function App() {
 
   const handleJumpToStudy = (char: string) => {
     handleSelectChar(char);
+    setMobileFocusToken((n) => n + 1);
     navigateTab('study');
   };
 
@@ -581,6 +583,7 @@ export default function App() {
                     onClearAllSectionReviews={handleClearAllSectionReviews}
                     onOpenEtymology={handleOpenEtymology}
                     onGoToQuiz={() => navigateTab('quiz')}
+                    mobileFocusToken={mobileFocusToken}
                     t={t}
                   />
                 )}
