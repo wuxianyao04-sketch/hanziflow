@@ -60,12 +60,17 @@ export async function loadHskLevelChars(level: HskLevel): Promise<HanziEntry[]> 
 }
 
 export async function findCharacterEntry(char: string): Promise<HanziEntry | null> {
-  // 1. Check core featured bundle first (instant for all 306 curated chars)
-  const core = await loadCoreFeaturedChars();
-  const inCore = core.find((c) => c.char === char);
-  if (inCore) return inCore;
+  // 1. Check already-cached shards in memory first (zero network!)
+  for (const cachedList of levelCache.values()) {
+    const found = cachedList.find((c) => c.char === char);
+    if (found) return found;
+  }
+  if (coreFeaturedCache) {
+    const inCore = coreFeaturedCache.find((c) => c.char === char);
+    if (inCore) return inCore;
+  }
 
-  // 2. Lookup level via global 3,000-char search index and lazy-load that exact HSK shard
+  // 2. Lookup level via global 3,000-char search index and lazy-load only that exact HSK shard
   const idx = await loadSearchIndex();
   const row = idx.find((r) => r[0] === char);
   if (!row) return null;

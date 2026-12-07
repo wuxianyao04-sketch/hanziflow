@@ -398,12 +398,15 @@ const searchIndex = [...all3000Map.values()].map((e) => [
 fs.writeFileSync(path.join(DATA_OUT, 'search-index.json'), JSON.stringify(searchIndex), 'utf8');
 
 const totalLoaded = Object.values(levelBuckets).reduce((s, arr) => s + arr.length, 0);
+const totalEtyNodes = enrichedFamilies.reduce((s, f) => s + f.nodes.length, 0);
 
 const dataIndex = {
-  version: '4.0.0',
+  version: '4.1.0',
   standard: 'HSK 3.0 (《国际中文教育中文水平等级标准》GF0025-2021)',
   totalTargetChars: 3000,
   totalLoadedChars: totalLoaded,
+  etymologyFamilyCount: enrichedFamilies.length,
+  etymologyNodeCount: totalEtyNodes,
   levels: [
     { level: 1, label: 'HSK 1', totalStandardCount: 300, loadedCount: levelBuckets[1].length, status: 'ready', dataFile: 'hsk-1.json' },
     { level: 2, label: 'HSK 2', totalStandardCount: 300, loadedCount: levelBuckets[2].length, status: 'ready', dataFile: 'hsk-2.json' },
@@ -415,13 +418,11 @@ const dataIndex = {
   ],
 };
 
-fs.writeFileSync(path.join(DATA_OUT, 'index.json'), JSON.stringify(dataIndex, null, 2), 'utf8');
-fs.writeFileSync(path.join(DATA_OUT, 'phonetic-confusables.json'), JSON.stringify(PHONETIC_CONFUSABLES, null, 2), 'utf8');
-fs.writeFileSync(path.join(DATA_OUT, 'scenes.json'), JSON.stringify(SCENE_THEMES, null, 2), 'utf8');
-fs.writeFileSync(path.join(DATA_OUT, 'etymology-families.json'), JSON.stringify(enrichedFamilies, null, 2), 'utf8');
-fs.writeFileSync(path.join(DATA_OUT, 'culture-cards.json'), JSON.stringify(CULTURE_CARDS, null, 2), 'utf8');
-fs.writeFileSync(path.join(DATA_OUT, 'assembly-puzzles.json'), JSON.stringify(ASSEMBLY_PUZZLES, null, 2), 'utf8');
-fs.writeFileSync(path.join(DATA_OUT, 'picture-quiz.json'), JSON.stringify(PICTURE_QUIZ_ITEMS, null, 2), 'utf8');
+fs.writeFileSync(path.join(DATA_OUT, 'index.json'), JSON.stringify(dataIndex), 'utf8');
+fs.writeFileSync(path.join(DATA_OUT, 'etymology-families.json'), JSON.stringify(enrichedFamilies), 'utf8');
+fs.writeFileSync(path.join(DATA_OUT, 'culture-cards.json'), JSON.stringify(CULTURE_CARDS), 'utf8');
+fs.writeFileSync(path.join(DATA_OUT, 'assembly-puzzles.json'), JSON.stringify(ASSEMBLY_PUZZLES), 'utf8');
+fs.writeFileSync(path.join(DATA_OUT, 'picture-quiz.json'), JSON.stringify(PICTURE_QUIZ_ITEMS), 'utf8');
 
 console.log(`Built FULL HSK 3.0 dataset: ${totalLoaded} characters across Levels 1–9!`);
 console.log('Breakdown:', Object.fromEntries(Object.entries(levelBuckets).map(([k, v]) => [`L${k}`, v.length])));

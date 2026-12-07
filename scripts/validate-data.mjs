@@ -17,8 +17,6 @@ function assertLocalized(obj, ctx) {
 const index = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'index.json'), 'utf8'));
 const searchIndex = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'search-index.json'), 'utf8'));
 const coreFeatured = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'core-featured.json'), 'utf8'));
-const phonetic = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'phonetic-confusables.json'), 'utf8'));
-const scenes = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'scenes.json'), 'utf8'));
 const families = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'etymology-families.json'), 'utf8'));
 const cultureCards = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'culture-cards.json'), 'utf8'));
 const puzzles = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'assembly-puzzles.json'), 'utf8'));
@@ -56,16 +54,6 @@ if (searchIndex.length !== totalCount) {
   throw new Error(`search-index.json length ${searchIndex.length} !== ${totalCount}`);
 }
 
-for (const group of phonetic) {
-  for (const ch of group.chars) {
-    if (!charSet.has(ch)) throw new Error(`Phonetic char "${ch}" missing`);
-  }
-}
-for (const sc of scenes) {
-  for (const ch of sc.chars) {
-    if (!charSet.has(ch)) throw new Error(`Scene char "${ch}" missing`);
-  }
-}
 for (const card of cultureCards) {
   if (!charSet.has(card.char)) throw new Error(`Culture card char "${card.char}" missing`);
 }

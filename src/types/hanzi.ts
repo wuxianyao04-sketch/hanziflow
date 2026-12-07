@@ -137,6 +137,8 @@ export interface DataIndex {
   standard: string;
   totalTargetChars: number;
   totalLoadedChars: number;
+  etymologyFamilyCount?: number;
+  etymologyNodeCount?: number;
   levels: HskLevelMeta[];
 }
 

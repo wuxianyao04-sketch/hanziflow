@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   AppTab,
   AssemblyPuzzle,
@@ -36,11 +36,30 @@ import {
 } from './services/dataLoader';
 import { Navbar } from './components/Navbar';
 import { HomeOverview } from './components/HomeOverview';
-import { StudyModule } from './components/StudyModule';
-import { EtymologyModule } from './components/EtymologyModule';
-import { QuizAndVocabModule } from './components/QuizAndVocabModule';
 import { OpeningSplash } from './components/OpeningSplash';
 import { OnboardingTour } from './components/OnboardingTour';
+
+// Code-split heavy workspaces so mobile first-paint only loads the lightweight Home shell
+const StudyModule = lazy(() =>
+  import('./components/StudyModule').then((m) => ({ default: m.StudyModule })),
+);
+const EtymologyModule = lazy(() =>
+  import('./components/EtymologyModule').then((m) => ({ default: m.EtymologyModule })),
+);
+const QuizAndVocabModule = lazy(() =>
+  import('./components/QuizAndVocabModule').then((m) => ({ default: m.QuizAndVocabModule })),
+);
+
+function SectionSpinner({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-20 text-center">
+      <div className="seal-stamp flex h-12 w-12 animate-pulse items-center justify-center rounded-2xl text-white">
+        <span className="font-hanzi text-2xl font-bold">墨</span>
+      </div>
+      <p className="mt-3 text-xs font-medium text-[#6B6358]">{label}</p>
+    </div>
+  );
+}
 
 const SPLASH_SESSION_KEY = 'hanziflow_splash_seen_v3';
 
@@ -81,13 +100,16 @@ export default function App() {
   const [assemblyPuzzles, setAssemblyPuzzles] = useState<AssemblyPuzzle[]>([]);
   const [pictureQuizItems, setPictureQuizItems] = useState<PictureQuizItem[]>([]);
 
-  const [selectedStudyChar, setSelectedStudyChar] = useState<string>('木');
+  const [selectedStudyChar, setSelectedStudyChar] = useState<string>('爱');
   const [etymologyTarget, setEtymologyTarget] = useState<{
     familyId: string | null;
     char: string | null;
   }>({ familyId: null, char: null });
 
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [studyLoading, setStudyLoading] = useState(false);
+  const [etymologyLoading, setEtymologyLoading] = useState(false);
+  const [quizLoading, setQuizLoading] = useState(false);
 
   useEffect(() => {
     const onHashChange = () => setActiveTab(readTabFromHash());
@@ -138,43 +160,128 @@ export default function App() {
     document.documentElement.lang = effectiveUiLang;
   }, [effectiveUiLang]);
 
-  // Initial lightweight bundle load (core 306 + HSK 1 + 3,000-char search index + enrichments)
+  // 1. Ultra-lightweight boot: ONLY fetch index.json (1.0 KB) so Home opens instantly on mobile!
   useEffect(() => {
-    Promise.all([
-      loadDataIndex(),
-      loadCoreFeaturedChars(),
-      loadHskLevelChars(1),
-      loadSearchIndex(),
-      loadEtymologyFamilies(),
-      loadCultureCards(),
-      loadAssemblyPuzzles(),
-      loadPictureQuizItems(),
-    ])
-      .then(([idx, core, hsk1, sIdx, fams, culture, puzzles, picQuiz]) => {
+    loadDataIndex()
+      .then((idx) => {
         setDataIndex(idx);
-        setCoreFeaturedChars(core);
-        setLevelChars(hsk1);
-        setSearchIndex(sIdx);
-        setEtymologyFamilies(fams);
-        setCultureCards(culture);
-        setAssemblyPuzzles(puzzles);
-        setPictureQuizItems(picQuiz);
       })
       .catch((err) => {
         setLoadError(err instanceof Error ? err.message : 'Failed to load data');
       });
   }, []);
 
-  // Lazy-load the selected HSK 3.0 level shard (1..6 or 7-9) on demand
+  // 2. Silent background warm-up of HSK 1 + search index after Home renders (non-blocking)
   useEffect(() => {
-    if (!dataIndex) return;
-    loadHskLevelChars(selectedLevel).then((chars) => {
-      setLevelChars(chars);
-      if (chars.length > 0 && !chars.some((c) => c.char === selectedStudyChar)) {
-        setSelectedStudyChar(chars[0].char);
+    if (!dataIndex || activeTab !== 'home') return;
+    const timer = window.setTimeout(() => {
+      if (levelChars.length === 0) {
+        loadHskLevelChars(selectedLevel).then((chars) => setLevelChars(chars)).catch(() => {});
       }
-    });
-  }, [selectedLevel, dataIndex]);
+      if (searchIndex.length === 0) {
+        loadSearchIndex().then((sIdx) => setSearchIndex(sIdx)).catch(() => {});
+      }
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [dataIndex, activeTab, selectedLevel, levelChars.length, searchIndex.length]);
+
+  // 3. On-demand load for Study tab (only current HSK level shard + compact search index)
+  useEffect(() => {
+    if (!dataIndex || activeTab !== 'study') return;
+    let cancelled = false;
+    setStudyLoading(true);
+    Promise.all([
+      loadHskLevelChars(selectedLevel),
+      searchIndex.length > 0 ? Promise.resolve(searchIndex) : loadSearchIndex(),
+    ])
+      .then(([chars, sIdx]) => {
+        if (cancelled) return;
+        setLevelChars(chars);
+        if (searchIndex.length === 0) setSearchIndex(sIdx);
+        if (chars.length > 0 && !chars.some((c) => c.char === selectedStudyChar)) {
+          setSelectedStudyChar(chars[0].char);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load study data');
+      })
+      .finally(() => {
+        if (!cancelled) setStudyLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [dataIndex, activeTab, selectedLevel]);
+
+  // 4. On-demand load for Etymology tab
+  useEffect(() => {
+    if (!dataIndex || activeTab !== 'etymology') return;
+    if (etymologyFamilies.length > 0 && cultureCards.length > 0) return;
+    let cancelled = false;
+    setEtymologyLoading(true);
+    Promise.all([loadEtymologyFamilies(), loadCultureCards()])
+      .then(([fams, culture]) => {
+        if (cancelled) return;
+        setEtymologyFamilies(fams);
+        setCultureCards(culture);
+      })
+      .catch((err) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load etymology');
+      })
+      .finally(() => {
+        if (!cancelled) setEtymologyLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [dataIndex, activeTab, etymologyFamilies.length, cultureCards.length]);
+
+  // 5. On-demand load for Quiz & Vocab tab
+  useEffect(() => {
+    if (!dataIndex || activeTab !== 'quiz') return;
+    if (
+      coreFeaturedChars.length > 0 &&
+      assemblyPuzzles.length > 0 &&
+      pictureQuizItems.length > 0 &&
+      etymologyFamilies.length > 0
+    ) {
+      return;
+    }
+    let cancelled = false;
+    setQuizLoading(true);
+    Promise.all([
+      coreFeaturedChars.length > 0 ? Promise.resolve(coreFeaturedChars) : loadCoreFeaturedChars(),
+      levelChars.length > 0 ? Promise.resolve(levelChars) : loadHskLevelChars(1),
+      assemblyPuzzles.length > 0 ? Promise.resolve(assemblyPuzzles) : loadAssemblyPuzzles(),
+      pictureQuizItems.length > 0 ? Promise.resolve(pictureQuizItems) : loadPictureQuizItems(),
+      etymologyFamilies.length > 0 ? Promise.resolve(etymologyFamilies) : loadEtymologyFamilies(),
+    ])
+      .then(([core, hsk1, puzzles, picQuiz, fams]) => {
+        if (cancelled) return;
+        setCoreFeaturedChars(core);
+        if (levelChars.length === 0) setLevelChars(hsk1);
+        setAssemblyPuzzles(puzzles);
+        setPictureQuizItems(picQuiz);
+        setEtymologyFamilies(fams);
+      })
+      .catch((err) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load quiz data');
+      })
+      .finally(() => {
+        if (!cancelled) setQuizLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    dataIndex,
+    activeTab,
+    coreFeaturedChars.length,
+    levelChars.length,
+    assemblyPuzzles.length,
+    pictureQuizItems.length,
+    etymologyFamilies.length,
+  ]);
 
   // Unified lookup map across core 306 + current HSK level shard + any on-demand resolved chars
   const charMap = useMemo(() => {
@@ -433,8 +540,14 @@ export default function App() {
             {activeTab === 'home' && (
               <HomeOverview
                 dataIndex={dataIndex}
-                etymologyFamilyCount={etymologyFamilies.length}
-                etymologyNodeCount={etymologyFamilies.reduce((sum, f) => sum + f.nodes.length, 0)}
+                etymologyFamilyCount={
+                  etymologyFamilies.length || dataIndex.etymologyFamilyCount || 16
+                }
+                etymologyNodeCount={
+                  etymologyFamilies.length > 0
+                    ? etymologyFamilies.reduce((sum, f) => sum + f.nodes.length, 0)
+                    : dataIndex.etymologyNodeCount || 73
+                }
                 userState={userState}
                 onNavigate={navigateTab}
                 onSelectHskLevelFromHome={handleSelectHskLevelFromHome}
@@ -445,57 +558,77 @@ export default function App() {
             )}
 
             {activeTab === 'study' && (
-              <StudyModule
-                dataIndex={dataIndex}
-                levelCharacters={levelChars}
-                activeEntry={activeStudyEntry}
-                charMap={charMap}
-                searchIndex={searchIndex}
-                selectedLevel={selectedLevel}
-                onSelectLevel={setSelectedLevel}
-                onSelectChar={handleSelectChar}
-                language={userState.language}
-                userState={userState}
-                onToggleVocab={handleToggleVocab}
-                onToggleLearned={handleToggleLearned}
-                onSaveSectionReview={handleSaveSectionReview}
-                onClearAllSectionReviews={handleClearAllSectionReviews}
-                onOpenEtymology={handleOpenEtymology}
-                onGoToQuiz={() => navigateTab('quiz')}
-                t={t}
-              />
+              <Suspense fallback={<SectionSpinner label="正在进入汉字识记工作台…" />}>
+                {studyLoading && levelChars.length === 0 ? (
+                  <SectionSpinner
+                    label={`正在加载 HSK ${selectedLevel === 7 ? '7–9' : selectedLevel} 级字库…`}
+                  />
+                ) : (
+                  <StudyModule
+                    dataIndex={dataIndex}
+                    levelCharacters={levelChars}
+                    activeEntry={activeStudyEntry}
+                    charMap={charMap}
+                    searchIndex={searchIndex}
+                    selectedLevel={selectedLevel}
+                    onSelectLevel={setSelectedLevel}
+                    onSelectChar={handleSelectChar}
+                    language={userState.language}
+                    userState={userState}
+                    onToggleVocab={handleToggleVocab}
+                    onToggleLearned={handleToggleLearned}
+                    onSaveSectionReview={handleSaveSectionReview}
+                    onClearAllSectionReviews={handleClearAllSectionReviews}
+                    onOpenEtymology={handleOpenEtymology}
+                    onGoToQuiz={() => navigateTab('quiz')}
+                    t={t}
+                  />
+                )}
+              </Suspense>
             )}
 
             {activeTab === 'etymology' && (
-              <EtymologyModule
-                families={etymologyFamilies}
-                cultureCards={cultureCards}
-                initialFamilyId={etymologyTarget.familyId}
-                initialChar={etymologyTarget.char}
-                language={userState.language}
-                onJumpToStudy={handleJumpToStudy}
-                t={t}
-              />
+              <Suspense fallback={<SectionSpinner label="正在进入字源探索…" />}>
+                {etymologyLoading || etymologyFamilies.length === 0 ? (
+                  <SectionSpinner label="正在加载 16 大字源家族与五体演变图谱…" />
+                ) : (
+                  <EtymologyModule
+                    families={etymologyFamilies}
+                    cultureCards={cultureCards}
+                    initialFamilyId={etymologyTarget.familyId}
+                    initialChar={etymologyTarget.char}
+                    language={userState.language}
+                    onJumpToStudy={handleJumpToStudy}
+                    t={t}
+                  />
+                )}
+              </Suspense>
             )}
 
             {activeTab === 'quiz' && (
-              <QuizAndVocabModule
-                characters={quizCharacters}
-                assemblyPuzzles={assemblyPuzzles}
-                pictureQuizItems={pictureQuizItems}
-                etymologyFamilies={etymologyFamilies}
-                language={userState.language}
-                userState={userState}
-                onRecordMistake={handleRecordMistake}
-                onRecordPassedChars={handleRecordPassedChars}
-                onCompleteCheckIn={handleCompleteCheckIn}
-                onToggleVocabMastered={handleToggleVocabMastered}
-                onRemoveVocab={handleRemoveVocab}
-                onUnlockCard={handleUnlockCard}
-                onShiftSimulatedDays={handleShiftSimulatedDays}
-                onJumpToStudy={handleJumpToStudy}
-                t={t}
-              />
+              <Suspense fallback={<SectionSpinner label="正在进入自我检测与趣味游戏…" />}>
+                {quizLoading || quizCharacters.length === 0 ? (
+                  <SectionSpinner label="正在准备自测题库与互动游戏…" />
+                ) : (
+                  <QuizAndVocabModule
+                    characters={quizCharacters}
+                    assemblyPuzzles={assemblyPuzzles}
+                    pictureQuizItems={pictureQuizItems}
+                    etymologyFamilies={etymologyFamilies}
+                    language={userState.language}
+                    userState={userState}
+                    onRecordMistake={handleRecordMistake}
+                    onRecordPassedChars={handleRecordPassedChars}
+                    onCompleteCheckIn={handleCompleteCheckIn}
+                    onToggleVocabMastered={handleToggleVocabMastered}
+                    onRemoveVocab={handleRemoveVocab}
+                    onUnlockCard={handleUnlockCard}
+                    onShiftSimulatedDays={handleShiftSimulatedDays}
+                    onJumpToStudy={handleJumpToStudy}
+                    t={t}
+                  />
+                )}
+              </Suspense>
             )}
           </>
         )}
