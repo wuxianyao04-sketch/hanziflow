@@ -27,14 +27,14 @@ const MU_REGULAR = ['M18 38 L82 38', 'M50 15 L50 86', 'M50 38 Q36 62 18 78', 'M5
 
 function transformPaths(paths, sx, sy, tx, ty) {
   return paths.map((p) =>
-    p.replace(/([MLQC])([^MLQC]+)/g, (_, cmd, nums) => {
-      const vals = nums.trim().split(/[\s,]+/).map(Number);
+    p.replace(/([MLQC])([^MLQCZz]+)/g, (_, cmd, nums) => {
+      const vals = nums.trim().split(/[\s,]+/).filter(Boolean).map(Number);
       const out = [];
       for (let i = 0; i < vals.length; i += 2) {
         out.push((vals[i] * sx + tx).toFixed(1), (vals[i + 1] * sy + ty).toFixed(1));
       }
-      return `${cmd}${out.join(' ')}`;
-    }),
+      return `${cmd}${out.join(' ')} `;
+    }).trim(),
   );
 }
 

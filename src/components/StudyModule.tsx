@@ -34,7 +34,7 @@ import { speakChinese } from '../services/speech';
 import { StrokePracticeBox } from './StrokePracticeBox';
 import { VisualSceneCanvas } from './VisualSceneCanvas';
 
-export type StudyBrowseMode = 'core50' | 'hsk' | 'scene' | 'phonetic';
+export type StudyBrowseMode = 'hsk' | 'scene' | 'phonetic';
 
 interface StudyModuleProps {
   dataIndex: DataIndex;
@@ -123,7 +123,6 @@ export function StudyModule({
   // Current active list based on browseMode
   const basePool = useMemo(() => {
     if (browseMode === 'hsk') return levelCharacters;
-    if (browseMode === 'core50') return coreCharacters.filter((c) => c.isCore50);
     if (browseMode === 'scene' && activeSceneTheme) {
       return activeSceneTheme.chars
         .map((ch) => charMap.get(ch))
@@ -132,7 +131,7 @@ export function StudyModule({
     if (browseMode === 'phonetic') {
       return coreCharacters.filter((c) => phoneticCharSet.has(c.char));
     }
-    return coreCharacters;
+    return levelCharacters;
   }, [browseMode, levelCharacters, coreCharacters, activeSceneTheme, charMap, phoneticCharSet]);
 
   const filteredChars = useMemo(() => {
@@ -191,11 +190,10 @@ export function StudyModule({
           </span>
         </div>
 
-        {/* 4 Browse Dimension Tabs */}
+        {/* 3 Browse Dimension Tabs */}
         <div className="flex flex-wrap gap-2 border-b border-[#EFE7DB] pb-3">
           {(
             [
-              ['core50', '50 标杆示范字', 'Core 50+'],
               ['hsk', 'HSK 3.0 全部 1–9 级', '3,000 Chars'],
               ['scene', '生活场景分类', 'Scenes'],
               ['phonetic', '易混读音对比', 'Sounds'],
@@ -576,11 +574,6 @@ export function StudyModule({
                           ? t.common.hsk79
                           : t.common.hskLevel.replace('{n}', String(activeEntry.hskLevel))}
                       </span>
-                      {activeEntry.isCore50 && (
-                        <span className="rounded-full bg-[#2F6F5E]/12 px-2 py-0.5 text-[10px] font-bold text-[#235648]">
-                          核心标杆字
-                        </span>
-                      )}
                     </div>
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[#6B6358]">

@@ -17,7 +17,6 @@ function assertLocalized(obj, ctx) {
 const index = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'index.json'), 'utf8'));
 const searchIndex = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'search-index.json'), 'utf8'));
 const coreFeatured = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'core-featured.json'), 'utf8'));
-const confusables = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'confusables.json'), 'utf8'));
 const phonetic = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'phonetic-confusables.json'), 'utf8'));
 const scenes = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'scenes.json'), 'utf8'));
 const families = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'etymology-families.json'), 'utf8'));
@@ -52,11 +51,6 @@ if (searchIndex.length !== totalCount) {
   throw new Error(`search-index.json length ${searchIndex.length} !== ${totalCount}`);
 }
 
-for (const group of confusables) {
-  for (const ch of group.chars) {
-    if (!charSet.has(ch)) throw new Error(`Confusable char "${ch}" missing`);
-  }
-}
 for (const group of phonetic) {
   for (const ch of group.chars) {
     if (!charSet.has(ch)) throw new Error(`Phonetic char "${ch}" missing`);
@@ -79,7 +73,15 @@ for (const q of picQuiz) {
 for (const fam of families) {
   for (const node of fam.nodes) {
     if (!charSet.has(node.char)) throw new Error(`Etymology char "${node.char}" missing`);
+    for (const st of node.stages) {
+      for (const p of st.svgPaths) {
+        if (p.includes('NaN') || p.includes('undefined')) {
+          throw new Error(`Invalid SVG path on etymology "${node.char}" (${st.stage}): ${p}`);
+        }
+      }
+    }
   }
 }
 
-console.log(`Validation v3 PASSED! Full HSK 3.0 1–9 loaded=${totalCount}, coreFeatured=${coreFeatured.length}, searchIndex=${searchIndex.length}.`);
+const totalEtyNodes = families.reduce((s, f) => s + f.nodes.length, 0);
+console.log(`Validation v4 PASSED! Full HSK 3.0 1–9 loaded=${totalCount}, etymology=${families.length} families / ${totalEtyNodes} chars, searchIndex=${searchIndex.length}.`);

@@ -51,7 +51,7 @@ interface QuizAndVocabModuleProps {
 
 type QuizSubTab = 'checkin' | 'games' | 'vocab';
 type QuizMode = 'pinyin' | 'confusable' | 'phonetic' | 'mixed';
-type QuizScope = 'vocabFirst10' | 'dueReview' | 'core50' | 'hsk1' | 'confusableOnly';
+type QuizScope = 'vocabFirst10' | 'dueReview' | 'hsk1' | 'confusableOnly';
 type VocabFilter = 'all' | 'review' | 'mastered';
 
 interface QuizQuestion {
@@ -192,15 +192,11 @@ export function QuizAndVocabModule({
     let pool: HanziEntry[] = [];
 
     if (chosenScope === 'vocabFirst10') {
-      // Priority pass: take up to 10 recent unmastered vocab chars first, pad with Core 50 if fewer than desired
+      // Priority pass: take up to 10 recent unmastered vocab chars first, fallback to loaded chars
       const vocabEntriesList = recentUnmasteredVocab
         .map((v) => charMap.get(v.char))
         .filter((x): x is HanziEntry => Boolean(x));
-      if (vocabEntriesList.length === 0) {
-        pool = characters.filter((c) => c.isCore50);
-      } else {
-        pool = vocabEntriesList;
-      }
+      pool = vocabEntriesList.length > 0 ? vocabEntriesList : characters;
     } else if (chosenScope === 'dueReview') {
       pool = dueReviews
         .map((r) => charMap.get(r.char))
@@ -209,8 +205,6 @@ export function QuizAndVocabModule({
         setScopeWarning('目前还没有满 7 天到期的复习生字，你可以点击上方「+7天模拟」体验周复现机制，或切换其他出题范围。');
         return;
       }
-    } else if (chosenScope === 'core50') {
-      pool = characters.filter((c) => c.isCore50);
     } else if (chosenScope === 'confusableOnly') {
       pool = characters.filter((c) => c.confusables.length > 0 || (c.phoneticConfusables?.length ?? 0) > 0);
     } else {
@@ -815,7 +809,6 @@ export function QuizAndVocabModule({
                           {(
                             [
                               ['vocabFirst10', `生词本优先过关 (${recentUnmasteredVocab.length})`],
-                              ['core50', '50 个核心标杆示范字'],
                               ['confusableOnly', t.quiz.scopeConfusableOnly],
                               ['hsk1', t.quiz.scopeHsk1],
                             ] as [QuizScope, string][]

@@ -9,11 +9,11 @@ import { PART5 } from './data-parts/part5.mjs';
 import { PART6_FEATURED } from './data-parts/part6_featured.mjs';
 import { CONFUSABLE_GROUPS } from './data-parts/confusables.mjs';
 import { ETYMOLOGY_FAMILIES } from './data-parts/etymology.mjs';
+import { EXTRA_ETYMOLOGY_FAMILIES, EXTRA_FAMILY_NODES } from './data-parts/etymology_extra.mjs';
 import { loc, stripTone } from './data-parts/helpers.mjs';
 import {
   ASSEMBLY_PUZZLES,
   CHAR_DIALOGUES,
-  CORE_50_CHARS,
   CULTURE_CARDS,
   PHONETIC_CONFUSABLES,
   PICTURE_QUIZ_ITEMS,
@@ -99,9 +99,6 @@ for (const theme of SCENE_THEMES) {
   }
 }
 
-const core50Set = new Set(CORE_50_CHARS);
-
-// Enrich Etymology Families
 const DEFAULT_CITATIONS = {
   pictograph: loc([
     '出处参考：《说文解字》象形部、《甲骨文合集》与《汉字源流字典》',
@@ -137,7 +134,15 @@ const DEFAULT_CITATIONS = {
   ]),
 };
 
-const enrichedFamilies = ETYMOLOGY_FAMILIES.map((fam) => ({
+const combinedFamilies = [
+  ...ETYMOLOGY_FAMILIES.map((fam) => ({
+    ...fam,
+    nodes: [...fam.nodes, ...(EXTRA_FAMILY_NODES[fam.id] ?? [])],
+  })),
+  ...EXTRA_ETYMOLOGY_FAMILIES,
+];
+
+const enrichedFamilies = combinedFamilies.map((fam) => ({
   ...fam,
   nodes: fam.nodes.map((node, idx) => ({
     ...node,
@@ -312,8 +317,7 @@ for (const line of csvLines) {
     }
   }
 
-  // Attach v2 enrichments
-  if (core50Set.has(ch)) entry.isCore50 = true;
+  // Attach v2/v3 enrichments
   if (sceneMap.has(ch)) entry.scenes = [...sceneMap.get(ch)];
   if (confusableMap.has(ch)) entry.confusables = [...confusableMap.get(ch)];
   if (tipMap.has(ch)) entry.confusableTip = tipMap.get(ch);
@@ -361,10 +365,8 @@ for (const lvl of [1, 2, 3, 4, 5, 6, 7]) {
   );
 }
 
-// Compact Core-50 + all featured/scene/phonetic/etymology/culture chars in one tiny fast-load bundle
-// so Study Core50, Scenes, Phonetics, Games & Quiz never have to wait for all 7 HSK shards!
+// Compact featured/scene/phonetic/etymology/culture chars in one fast-load bundle
 const coreBundleSet = new Set([
-  ...CORE_50_CHARS,
   ...curatedMap.keys(),
   ...CONFUSABLE_GROUPS.flatMap((g) => g.chars),
   ...PHONETIC_CONFUSABLES.flatMap((g) => g.chars),
@@ -380,8 +382,8 @@ const coreBundle = [...coreBundleSet]
 
 fs.writeFileSync(path.join(DATA_OUT, 'core-featured.json'), JSON.stringify(coreBundle), 'utf8');
 
-// Compact global search index for instant cross-level search across ALL 3,000 characters:
-// Tuple: [char, pinyin, pinyinPlain, hskLevel, enShort, zhShort, isCore50 (0|1)]
+// Compact global search index across ALL 3,000 characters:
+// Tuple: [char, pinyin, pinyinPlain, hskLevel, enShort, zhShort]
 const searchIndex = [...all3000Map.values()].map((e) => [
   e.char,
   e.pinyin,
@@ -389,18 +391,16 @@ const searchIndex = [...all3000Map.values()].map((e) => [
   e.hskLevel,
   e.meanings.en.slice(0, 48),
   e.meanings.zh.slice(0, 24),
-  e.isCore50 ? 1 : 0,
 ]);
 fs.writeFileSync(path.join(DATA_OUT, 'search-index.json'), JSON.stringify(searchIndex), 'utf8');
 
 const totalLoaded = Object.values(levelBuckets).reduce((s, arr) => s + arr.length, 0);
 
 const dataIndex = {
-  version: '3.0.0',
+  version: '4.0.0',
   standard: 'HSK 3.0 (《国际中文教育中文水平等级标准》GF0025-2021)',
   totalTargetChars: 3000,
   totalLoadedChars: totalLoaded,
-  core50Count: [...all3000Map.values()].filter((c) => c.isCore50).length,
   levels: [
     { level: 1, label: 'HSK 1', totalStandardCount: 300, loadedCount: levelBuckets[1].length, status: 'ready', dataFile: 'hsk-1.json' },
     { level: 2, label: 'HSK 2', totalStandardCount: 300, loadedCount: levelBuckets[2].length, status: 'ready', dataFile: 'hsk-2.json' },
@@ -413,7 +413,6 @@ const dataIndex = {
 };
 
 fs.writeFileSync(path.join(DATA_OUT, 'index.json'), JSON.stringify(dataIndex, null, 2), 'utf8');
-fs.writeFileSync(path.join(DATA_OUT, 'confusables.json'), JSON.stringify(CONFUSABLE_GROUPS, null, 2), 'utf8');
 fs.writeFileSync(path.join(DATA_OUT, 'phonetic-confusables.json'), JSON.stringify(PHONETIC_CONFUSABLES, null, 2), 'utf8');
 fs.writeFileSync(path.join(DATA_OUT, 'scenes.json'), JSON.stringify(SCENE_THEMES, null, 2), 'utf8');
 fs.writeFileSync(path.join(DATA_OUT, 'etymology-families.json'), JSON.stringify(enrichedFamilies, null, 2), 'utf8');

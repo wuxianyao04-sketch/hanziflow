@@ -90,7 +90,6 @@ export interface HanziEntry {
   hskLevel: HskLevel;
   radical: string;
   strokes: number;
-  isCore50?: boolean;
   scenes?: SceneCategory[];
   meanings: LocalizedText;
   words: WordEntry[];
@@ -107,8 +106,8 @@ export interface HanziEntry {
   audioUrl?: string;
 }
 
-// Tuple: [char, pinyin, pinyinPlain, hskLevel, enShort, zhShort, isCore50 (0|1)]
-export type SearchIndexRow = [string, string, string, HskLevel, string, string, 0 | 1];
+// Tuple: [char, pinyin, pinyinPlain, hskLevel, enShort, zhShort]
+export type SearchIndexRow = [string, string, string, HskLevel, string, string];
 
 export type EvolutionStageKey = 'oracle' | 'bronze' | 'seal' | 'clerical' | 'regular';
 
@@ -146,13 +145,6 @@ export interface EtymologyFamily {
   nodes: EtymologyNode[];
 }
 
-export interface ConfusableGroup {
-  id: string;
-  chars: string[];
-  title: LocalizedText;
-  tip: LocalizedText;
-}
-
 export interface HskLevelMeta {
   level: HskLevel;
   label: string;
@@ -167,7 +159,6 @@ export interface DataIndex {
   standard: string;
   totalTargetChars: number;
   totalLoadedChars: number;
-  core50Count: number;
   levels: HskLevelMeta[];
 }
 

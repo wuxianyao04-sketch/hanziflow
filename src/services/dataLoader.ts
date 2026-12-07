@@ -1,6 +1,5 @@
 import type {
   AssemblyPuzzle,
-  ConfusableGroup,
   CultureCard,
   DataIndex,
   EtymologyFamily,
@@ -17,7 +16,6 @@ let indexCache: DataIndex | null = null;
 let coreFeaturedCache: HanziEntry[] | null = null;
 let searchIndexCache: SearchIndexRow[] | null = null;
 let etymologyCache: EtymologyFamily[] | null = null;
-let confusableCache: ConfusableGroup[] | null = null;
 let phoneticCache: PhoneticConfusableGroup[] | null = null;
 let scenesCache: SceneTheme[] | null = null;
 let cultureCardsCache: CultureCard[] | null = null;
@@ -83,12 +81,6 @@ export async function loadEtymologyFamilies(): Promise<EtymologyFamily[]> {
   if (etymologyCache) return etymologyCache;
   etymologyCache = await fetchJson<EtymologyFamily[]>('etymology-families.json');
   return etymologyCache;
-}
-
-export async function loadConfusableGroups(): Promise<ConfusableGroup[]> {
-  if (confusableCache) return confusableCache;
-  confusableCache = await fetchJson<ConfusableGroup[]>('confusables.json');
-  return confusableCache;
 }
 
 export async function loadPhoneticConfusables(): Promise<PhoneticConfusableGroup[]> {

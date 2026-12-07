@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookMarked,
@@ -15,12 +15,12 @@ import type {
   CultureCard,
   EtymologyCategory,
   EtymologyFamily,
-  EvolutionStage,
   LangCode,
 } from '../types/hanzi';
 import type { UiDictionary } from '../i18n/translations';
 import { speakChinese } from '../services/speech';
 import { VisualSceneCanvas } from './VisualSceneCanvas';
+import { SmoothEvolutionCanvas } from './SmoothEvolutionCanvas';
 
 interface EtymologyModuleProps {
   families: EtymologyFamily[];
@@ -33,82 +33,33 @@ interface EtymologyModuleProps {
 }
 
 type EtymologySubTab = 'graph' | 'culture';
-
 const STAGE_COLORS = ['#7A4B2A', '#5C4A28', '#8E261A', '#2B4C7E', '#1F1D1A'];
 
-function StageSvg({
-  stage,
-  color,
-  animateKey,
-  size = 180,
-}: {
-  stage: EvolutionStage;
-  color: string;
-  animateKey: string;
-  size?: number;
-}) {
-  return (
-    <svg
-      key={animateKey}
-      viewBox="0 0 100 100"
-      width={size}
-      height={size}
-      className="overflow-visible"
-      aria-label={stage.stage}
-    >
-      {stage.svgPaths.map((d, idx) => (
-        <path
-          key={idx}
-          d={d}
-          fill="none"
-          stroke={color}
-          strokeWidth={stage.strokeWidth ?? 5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="animate-stroke-draw"
-          style={{ animationDelay: `${idx * 90}ms` }}
-        />
-      ))}
-    </svg>
-  );
-}
-
 function CultureMotifBanner({ card }: { card: CultureCard }) {
-  const mapToScene: Record<CultureCard['motif'], string | null> = {
+  const sceneMap: Partial<Record<CultureCard['motif'], string>> = {
     fu: 'fu',
     spring: 'spring',
     tea: 'tea',
     moon: 'moon',
     mountain: 'mountain',
-    home: null,
-    harmony: null,
-    jade: null,
   };
-
-  const sceneKey = mapToScene[card.motif];
-  if (sceneKey) {
-    return <VisualSceneCanvas sceneKey={sceneKey} compact />;
+  if (sceneMap[card.motif]) {
+    return <VisualSceneCanvas sceneKey={sceneMap[card.motif]!} compact />;
   }
-
-  // Bespoke cultural SVG motifs for 家 / 和 / 玉
   return (
-    <div className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-2xl border border-[#E4D9C8] bg-gradient-to-br from-[#FAF3E6] to-[#EFE5D3]">
+    <div className="flex h-32 w-full items-center justify-center overflow-hidden rounded-2xl border border-[#E4D9C8] bg-gradient-to-br from-[#FAF3E6] to-[#EFE5D3]">
       {card.motif === 'home' && (
         <svg viewBox="0 0 240 120" className="h-full w-full">
           <path d="M54 62 L120 22 L186 62" fill="none" stroke="#8E261A" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
           <rect x="74" y="60" width="92" height="44" rx="4" fill="#FFFDF9" stroke="#7A5438" strokeWidth="3" />
           <rect x="108" y="72" width="24" height="32" rx="3" fill="#B83B2A" opacity="0.85" />
-          <circle cx="92" cy="78" r="6" fill="#E5B75B" />
-          <circle cx="148" cy="78" r="6" fill="#E5B75B" />
         </svg>
       )}
       {card.motif === 'harmony' && (
         <svg viewBox="0 0 240 120" className="h-full w-full">
           <circle cx="96" cy="60" r="30" fill="#2F6F5E" opacity="0.2" stroke="#2F6F5E" strokeWidth="2.5" />
           <circle cx="144" cy="60" r="30" fill="#B83B2A" opacity="0.18" stroke="#B83B2A" strokeWidth="2.5" />
-          <text x="120" y="70" textAnchor="middle" fontFamily="'Kaiti SC','STKaiti',serif" fontSize="34" fontWeight="700" fill="#1F1D1A">
-            和
-          </text>
+          <text x="120" y="70" textAnchor="middle" fontFamily="'Kaiti SC','STKaiti',serif" fontSize="34" fontWeight="700" fill="#1F1D1A">和</text>
         </svg>
       )}
       {card.motif === 'jade' && (
@@ -139,88 +90,135 @@ export function EtymologyModule({
   const [selectedChar, setSelectedChar] = useState<string>(
     initialChar ?? families[0]?.nodes[0]?.char ?? '',
   );
-  const [stageIdx, setStageIdx] = useState<number>(0);
+
+  // Continuous 60fps evolution progress in [0, 4]
+  const [progress, setProgress] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
-  const [playNonce, setPlayNonce] = useState<number>(0);
+  const targetGlideRef = useRef<number | null>(null);
+
+  const totalNodes = useMemo(
+    () => families.reduce((sum, f) => sum + f.nodes.length, 0),
+    [families],
+  );
 
   useEffect(() => {
-    if (initialFamilyId) {
-      setSubTab('graph');
-      setCategory('all');
-      setSelectedFamilyId(initialFamilyId);
-      const fam = families.find((f) => f.id === initialFamilyId);
-      if (fam) {
-        const target =
-          initialChar && fam.nodes.some((n) => n.char === initialChar)
-            ? initialChar
-            : fam.nodes[0].char;
-        setSelectedChar(target);
-        setStageIdx(0);
-        setIsPlaying(true);
-        setPlayNonce((n) => n + 1);
-      }
+    if (!initialFamilyId) return;
+    setSubTab('graph');
+    setCategory('all');
+    setSelectedFamilyId(initialFamilyId);
+    const fam = families.find((f) => f.id === initialFamilyId);
+    if (fam) {
+      const target =
+        initialChar && fam.nodes.some((n) => n.char === initialChar)
+          ? initialChar
+          : fam.nodes[0].char;
+      setSelectedChar(target);
+      targetGlideRef.current = null;
+      setProgress(0);
+      setIsPlaying(true);
     }
   }, [initialFamilyId, initialChar, families]);
 
-  const filteredFamilies = useMemo(() => {
-    if (category === 'all') return families;
-    return families.filter((f) => f.category === category);
-  }, [category, families]);
+  const filteredFamilies = useMemo(
+    () => (category === 'all' ? families : families.filter((f) => f.category === category)),
+    [category, families],
+  );
 
-  const activeFamily = useMemo(() => {
-    return (
+  const activeFamily = useMemo(
+    () =>
       filteredFamilies.find((f) => f.id === selectedFamilyId) ??
       filteredFamilies[0] ??
-      families[0]
-    );
-  }, [filteredFamilies, selectedFamilyId, families]);
+      families[0],
+    [filteredFamilies, selectedFamilyId, families],
+  );
 
-  const activeNode = useMemo(() => {
-    if (!activeFamily) return null;
-    return activeFamily.nodes.find((n) => n.char === selectedChar) ?? activeFamily.nodes[0];
-  }, [activeFamily, selectedChar]);
+  const activeNode = useMemo(
+    () => activeFamily?.nodes.find((n) => n.char === selectedChar) ?? activeFamily?.nodes[0] ?? null,
+    [activeFamily, selectedChar],
+  );
 
+  // Silky 60fps requestAnimationFrame loop for both continuous auto-play and smooth stage-to-stage glide
   useEffect(() => {
-    if (!isPlaying || !activeNode || subTab !== 'graph') return;
-    const timer = window.setInterval(() => {
-      setStageIdx((prev) => {
-        if (prev >= activeNode.stages.length - 1) {
-          setIsPlaying(false);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 1850);
-    return () => window.clearInterval(timer);
-  }, [isPlaying, activeNode, subTab]);
+    if (subTab !== 'graph' || !activeNode) return;
+    const maxProgress = activeNode.stages.length - 1;
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05); // seconds, capped for tab-switch safety
+      lastTime = now;
+
+      if (targetGlideRef.current !== null) {
+        const dest = targetGlideRef.current;
+        setProgress((prev) => {
+          const diff = dest - prev;
+          if (Math.abs(diff) < 0.012) {
+            targetGlideRef.current = null;
+            return dest;
+          }
+          return prev + diff * Math.min(1, dt * 8.5);
+        });
+        rafId = requestAnimationFrame(tick);
+      } else if (isPlaying) {
+        setProgress((prev) => {
+          // Gentle speed modulation: slightly slower right near integer milestones so learners appreciate each script
+          const distToStage = Math.abs(prev - Math.round(prev));
+          const speed = distToStage < 0.12 ? 0.36 : 0.72;
+          const next = prev + dt * speed;
+          if (next >= maxProgress) {
+            setIsPlaying(false);
+            return maxProgress;
+          }
+          return next;
+        });
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    if (isPlaying || targetGlideRef.current !== null) {
+      rafId = requestAnimationFrame(tick);
+    }
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlaying, subTab, activeNode]);
 
   if (!activeFamily || !activeNode) return null;
 
-  const currentStage = activeNode.stages[stageIdx] ?? activeNode.stages[0];
+  const nearestStageIdx = Math.max(
+    0,
+    Math.min(activeNode.stages.length - 1, Math.round(progress)),
+  );
+  const currentStage = activeNode.stages[nearestStageIdx] ?? activeNode.stages[0];
 
   const handleSelectFamily = (fam: EtymologyFamily) => {
     setSelectedFamilyId(fam.id);
     setSelectedChar(fam.nodes[0].char);
-    setStageIdx(0);
+    targetGlideRef.current = null;
+    setProgress(0);
     setIsPlaying(true);
-    setPlayNonce((n) => n + 1);
   };
 
   const handleSelectNode = (char: string) => {
     setSelectedChar(char);
-    setStageIdx(0);
+    targetGlideRef.current = null;
+    setProgress(0);
     setIsPlaying(true);
-    setPlayNonce((n) => n + 1);
+  };
+
+  const handleGlideToStage = (idx: number) => {
+    setIsPlaying(false);
+    targetGlideRef.current = idx;
+    // Trigger RAF by nudging state cleanly if needed
+    setProgress((p) => (Math.abs(p - idx) < 0.001 ? idx : p + (idx > p ? 0.001 : -0.001)));
   };
 
   const handleReplay = () => {
-    setStageIdx(0);
+    targetGlideRef.current = null;
+    setProgress(0);
     setIsPlaying(true);
-    setPlayNonce((n) => n + 1);
   };
 
   const categories: { id: 'all' | EtymologyCategory; label: string }[] = [
-    { id: 'all', label: t.etymology.allCategories },
+    { id: 'all', label: `${t.etymology.allCategories} (${families.length}组·${totalNodes}字)` },
     { id: 'plant', label: t.etymology.catPlant },
     { id: 'nature', label: t.etymology.catNature },
     { id: 'human', label: t.etymology.catHuman },
@@ -230,7 +228,7 @@ export function EtymologyModule({
 
   return (
     <div className="animate-fade-up space-y-6 pb-12">
-      {/* Header + Sub-tabs (Graph vs Culture Cards) */}
+      {/* Header + Sub-tabs */}
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs sm:flex-row sm:items-center">
         <div>
           <h1 className="font-serif-cn text-2xl font-bold text-[#1F1D1A]">{t.etymology.title}</h1>
@@ -247,7 +245,7 @@ export function EtymologyModule({
             }`}
           >
             <GitBranch className="h-3.5 w-3.5" />
-            <span>部件图谱与演变</span>
+            <span>部件图谱与演变 ({totalNodes}字)</span>
           </button>
           <button
             onClick={() => setSubTab('culture')}
@@ -263,47 +261,42 @@ export function EtymologyModule({
         </div>
       </div>
 
-      {/* TAB A: COMPONENT GRAPH & DYNAMIC EVOLUTION */}
+      {/* TAB A: COMPONENT GRAPH & 60FPS SMOOTH MORPHING EVOLUTION */}
       {subTab === 'graph' && (
         <>
           <div className="rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1.5">
-                {categories.map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => setCategory(cat.id)}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                      category === cat.id
-                        ? 'bg-[#2F6F5E] text-white shadow-xs'
-                        : 'bg-[#F3ECE0] text-[#5B5349] hover:bg-[#E7DEC9]'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
-              <span className="text-[11px] text-[#7D7366]">
-                每组精选 3–5 个常用关联字 · 区分字源演变与构字联系
-              </span>
+            <div className="flex flex-wrap gap-1.5">
+              {categories.map((cat) => (
+                <button
+                  key={cat.id}
+                  onClick={() => setCategory(cat.id)}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                    category === cat.id
+                      ? 'bg-[#2F6F5E] text-white shadow-xs'
+                      : 'bg-[#F3ECE0] text-[#5B5349] hover:bg-[#E7DEC9]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
             </div>
 
-            {/* Component Family Selector */}
-            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {/* 16 Component Families Grid */}
+            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4">
               {filteredFamilies.map((fam) => {
                 const active = fam.id === activeFamily.id;
                 return (
                   <button
                     key={fam.id}
                     onClick={() => handleSelectFamily(fam)}
-                    className={`group flex items-center gap-3 rounded-2xl border p-3 text-left transition-all ${
+                    className={`flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-all ${
                       active
                         ? 'border-[#2F6F5E] bg-[#2F6F5E]/[0.08] shadow-xs ring-1 ring-[#2F6F5E]/40'
                         : 'border-[#E9E0D3] bg-[#FAF7F1] hover:border-[#CBBBA4] hover:bg-[#FFFDF9]'
                     }`}
                   >
                     <div
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-hanzi text-2xl font-bold text-white shadow-xs"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-hanzi text-2xl font-bold text-white shadow-xs"
                       style={{ backgroundColor: fam.accentColor }}
                     >
                       {fam.rootComponent}
@@ -324,35 +317,30 @@ export function EtymologyModule({
 
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Left: Interactive Association Graph */}
-            <div className="space-y-4 lg:col-span-5">
+            <div className="lg:col-span-5">
               <div className="rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#1F1D1A]">
-                    <GitBranch className="h-4 w-4 text-[#2F6F5E]" />
-                    <span>可点击关联图谱 · {activeFamily.rootComponent}</span>
-                  </div>
+                <div className="flex items-center gap-2 text-sm font-bold text-[#1F1D1A]">
+                  <GitBranch className="h-4 w-4 text-[#2F6F5E]" />
+                  <span>可点击关联图谱 · {activeFamily.rootComponent}</span>
                 </div>
                 <p className="mt-1 text-xs text-[#6E665C]">{activeFamily.subtitle[language]}</p>
 
-                {/* Legend distinguishing Evolution vs Structural relation */}
                 <div className="mt-3 flex flex-wrap gap-2 text-[10px]">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#2F6F5E]/12 px-2.5 py-0.5 font-semibold text-[#235648]">
-                    ● 字源演变关系 (Direct Etymology)
+                  <span className="rounded-full bg-[#2F6F5E]/12 px-2.5 py-0.5 font-semibold text-[#235648]">
+                    ● 字源演变关系
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#2B4C7E]/12 px-2.5 py-0.5 font-semibold text-[#234574]">
-                    ● 构字部件联系 (Component Link)
+                  <span className="rounded-full bg-[#2B4C7E]/12 px-2.5 py-0.5 font-semibold text-[#234574]">
+                    ● 构字部件联系
                   </span>
                 </div>
 
-                {/* Hub-and-Branch Visual Graph */}
-                <div className="mt-4 space-y-2.5">
+                <div className="mt-4 max-h-[540px] space-y-2.5 overflow-y-auto pr-1">
                   {activeFamily.nodes.map((node, index) => {
                     const isSelected = node.char === activeNode.char;
-                    const isRoot = index === 0;
                     const isStructural = node.relationType === 'structural';
                     return (
-                      <div key={node.char} className="relative">
-                        {!isRoot && (
+                      <div key={node.char}>
+                        {index > 0 && (
                           <div className="mb-1.5 ml-6 flex flex-wrap items-center gap-1.5 text-[11px] text-[#8E8273]">
                             <span
                               className={`inline-block h-3.5 w-0.5 ${
@@ -387,7 +375,7 @@ export function EtymologyModule({
                         >
                           <div className="flex items-center gap-3.5">
                             <div
-                              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl font-hanzi text-3xl font-bold ${
+                              className={`flex h-13 w-13 shrink-0 items-center justify-center rounded-xl font-hanzi text-3xl font-bold ${
                                 isSelected
                                   ? 'bg-[#2F6F5E] text-white'
                                   : 'border border-[#E3D8C8] bg-[#FFFDF9] text-[#1F1D1A]'
@@ -404,7 +392,7 @@ export function EtymologyModule({
                                   {t.etymology.formations[node.formation]}
                                 </span>
                               </div>
-                              <p className="mt-1 text-xs font-medium text-[#3A342D]">
+                              <p className="mt-0.5 text-xs font-medium text-[#3A342D]">
                                 {node.meaning[language]}
                               </p>
                             </div>
@@ -422,8 +410,8 @@ export function EtymologyModule({
               </div>
             </div>
 
-            {/* Right: Dynamic Evolution Theater & Cited Explanation */}
-            <div className="space-y-5 lg:col-span-7">
+            {/* Right: 60fps Silky Morphing Evolution Theater */}
+            <div className="lg:col-span-7">
               <div className="rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE7DB] pb-4">
                   <div className="flex items-center gap-3.5">
@@ -456,18 +444,19 @@ export function EtymologyModule({
                   </button>
                 </div>
 
-                {/* Evolution Theater */}
+                {/* Morphing Stage */}
                 <div className="mt-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#6F665B]">
                       <Sparkles className="h-3.5 w-3.5 text-[#C28C2C]" />
-                      <span>{t.etymology.evolutionTitle}</span>
+                      <span>丝滑连续演变剧场 · 60fps Morph</span>
                     </span>
 
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => {
-                          if (!isPlaying && stageIdx === activeNode.stages.length - 1) {
+                          targetGlideRef.current = null;
+                          if (!isPlaying && progress >= activeNode.stages.length - 1.02) {
                             handleReplay();
                           } else {
                             setIsPlaying((p) => !p);
@@ -494,11 +483,11 @@ export function EtymologyModule({
                     </div>
                   </div>
 
-                  <div className="relative mt-3 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#E3D7C4] bg-gradient-to-b from-[#FAF4E8] to-[#F3EAD8] px-6 py-7">
+                  <div className="mt-3 flex flex-col items-center justify-center rounded-2xl border border-[#E3D7C4] bg-gradient-to-b from-[#FAF4E8] to-[#F3EAD8] px-6 py-7">
                     <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
                       <span
-                        className="rounded-full px-3 py-1 text-xs font-bold text-white shadow-xs"
-                        style={{ backgroundColor: STAGE_COLORS[stageIdx] }}
+                        className="rounded-full px-3 py-1 text-xs font-bold text-white shadow-xs transition-colors duration-300"
+                        style={{ backgroundColor: STAGE_COLORS[nearestStageIdx] }}
                       >
                         {t.etymology.stages[currentStage.stage]}
                       </span>
@@ -508,45 +497,53 @@ export function EtymologyModule({
                     </div>
 
                     <div className="mizige flex h-52 w-52 items-center justify-center rounded-2xl bg-[#FFFDF9]/95 shadow-sm">
-                      <StageSvg
-                        stage={currentStage}
-                        color={STAGE_COLORS[stageIdx]}
-                        animateKey={`${activeNode.char}-${stageIdx}-${playNonce}`}
-                        size={184}
+                      <SmoothEvolutionCanvas
+                        stages={activeNode.stages}
+                        progress={progress}
+                        size={188}
                       />
                     </div>
 
-                    <p className="mt-4 max-w-md text-center text-sm font-medium text-[#474038]">
+                    <p className="mt-4 min-h-[20px] max-w-md text-center text-sm font-medium text-[#474038] transition-opacity duration-200">
                       {currentStage.note[language]}
                     </p>
 
+                    {/* Continuous 0..400 Floating-Point Scrubber */}
                     <div className="mt-4 w-full max-w-md">
                       <input
                         type="range"
                         min={0}
-                        max={activeNode.stages.length - 1}
-                        value={stageIdx}
+                        max={(activeNode.stages.length - 1) * 100}
+                        step={1}
+                        value={Math.round(progress * 100)}
                         onChange={(e) => {
+                          targetGlideRef.current = null;
                           setIsPlaying(false);
-                          setStageIdx(Number(e.target.value));
+                          setProgress(Number(e.target.value) / 100);
                         }}
-                        className="w-full accent-[#B83B2A]"
+                        className="w-full cursor-pointer accent-[#B83B2A]"
                       />
+                      <div className="mt-1 flex justify-between text-[10px] font-medium text-[#8C8072]">
+                        {activeNode.stages.map((st, idx) => (
+                          <span
+                            key={st.stage}
+                            className={idx === nearestStageIdx ? 'font-bold text-[#B83B2A]' : ''}
+                          >
+                            {t.etymology.stages[st.stage]}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
-                  {/* 5-Stage Strip */}
+                  {/* 5-Stage Quick Glide Thumbnails */}
                   <div className="mt-3 grid grid-cols-5 gap-2">
                     {activeNode.stages.map((st, idx) => {
-                      const selected = idx === stageIdx;
+                      const selected = idx === nearestStageIdx;
                       return (
                         <button
                           key={st.stage}
-                          onClick={() => {
-                            setIsPlaying(false);
-                            setStageIdx(idx);
-                            setPlayNonce((n) => n + 1);
-                          }}
+                          onClick={() => handleGlideToStage(idx)}
                           className={`flex flex-col items-center rounded-xl border p-2 transition ${
                             selected
                               ? 'border-[#B83B2A] bg-[#B83B2A]/8 ring-1 ring-[#B83B2A]/50'
@@ -579,7 +576,7 @@ export function EtymologyModule({
                   </div>
                 </div>
 
-                {/* Learner-Friendly Story + Academic Source Citation */}
+                {/* Story + Source Citation */}
                 <div className="mt-5 grid gap-4 sm:grid-cols-3">
                   <div className="flex flex-col justify-between rounded-2xl border border-[#E6DDD0] bg-[#FAF6EE] p-4 sm:col-span-2">
                     <div>
@@ -600,7 +597,7 @@ export function EtymologyModule({
                       <div className="mt-3 flex items-start gap-1.5 border-t border-[#E6DDD0] pt-2.5 text-[11px] text-[#7D7265]">
                         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2B4C7E]" />
                         <span>
-                          {activeNode.sourceCitation[language]}（动态过渡仅作教学辅助演示）
+                          {activeNode.sourceCitation[language]}（连续形变仅作教学辅助演示）
                         </span>
                       </div>
                     )}
@@ -649,7 +646,6 @@ export function EtymologyModule({
             >
               <div className="space-y-4">
                 <CultureMotifBanner card={card} />
-
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="seal-stamp flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white">

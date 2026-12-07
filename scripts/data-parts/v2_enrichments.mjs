@@ -1,18 +1,5 @@
 import { loc } from './helpers.mjs';
 
-// 50 flagship benchmark characters covering:
-// - 4 real-life scenes (campus, dining, transport, shopping)
-// - visual & phonetic confusables (日/目, 几/九, 已/己, 四/是, 子/只, 词/吃, 神/升)
-// - core etymology & cultural cards (木/林/森/休/本, 福/春/茶/家/和/山/水/河/火/雨/田)
-export const CORE_50_CHARS = [
-  '学', '书', '课', '读', '写', '字', '词', '问', '答', '师',
-  '饭', '菜', '茶', '吃', '喝', '水', '果', '米',
-  '车', '路', '站', '飞', '机', '铁', '走', '去', '来',
-  '买', '卖', '钱', '块', '贵', '便',
-  '日', '目', '月', '山', '河', '火', '雨', '木', '林', '森', '休', '田',
-  '四', '是', '子', '只', '神', '升', '福', '春', '家', '和',
-]; // 55 flagship chars (includes all 50+ demo highlights)
-
 export const SCENE_THEMES = [
   {
     id: 'campus',

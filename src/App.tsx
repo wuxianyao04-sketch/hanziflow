@@ -71,7 +71,7 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<AppTab>(() => readTabFromHash());
   const [dataIndex, setDataIndex] = useState<DataIndex | null>(null);
-  const [studyBrowseMode, setStudyBrowseMode] = useState<StudyBrowseMode>('core50');
+  const [studyBrowseMode, setStudyBrowseMode] = useState<StudyBrowseMode>('hsk');
   const [selectedLevel, setSelectedLevel] = useState<HskLevel>(1);
 
   const [coreFeaturedChars, setCoreFeaturedChars] = useState<HanziEntry[]>([]);
@@ -236,7 +236,7 @@ export default function App() {
 
   const handleCompleteOnboarding = (target?: {
     tab: AppTab;
-    studyMode?: 'core50' | 'hsk' | 'scene';
+    studyMode?: 'hsk' | 'scene';
   }) => {
     setUserState((prev) => ({ ...prev, onboardingCompleted: true }));
     setShowOnboarding(false);
@@ -397,6 +397,8 @@ export default function App() {
         onLanguageChange={handleLanguageChange}
         uiMode={userState.uiMode}
         onUiModeChange={handleUiModeChange}
+        userState={userState}
+        onImportState={(next) => setUserState(next)}
         onOpenGuide={() => setShowOnboarding(true)}
         onReplaySplash={() => setShowSplash(true)}
         vocabCount={Object.keys(userState.vocabulary).length}
@@ -423,12 +425,13 @@ export default function App() {
             {activeTab === 'home' && (
               <HomeOverview
                 dataIndex={dataIndex}
+                etymologyFamilyCount={etymologyFamilies.length}
+                etymologyNodeCount={etymologyFamilies.reduce((sum, f) => sum + f.nodes.length, 0)}
                 userState={userState}
                 onNavigate={navigateTab}
                 onSelectHskLevelFromHome={handleSelectHskLevelFromHome}
                 onOpenGuide={() => setShowOnboarding(true)}
                 onReplaySplash={() => setShowSplash(true)}
-                onImportState={(next) => setUserState(next)}
                 t={t}
               />
             )}
