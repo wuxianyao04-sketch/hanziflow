@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   AppTab,
   AssemblyPuzzle,
@@ -11,6 +11,7 @@ import type {
   PhoneticConfusableGroup,
   PictureQuizItem,
   SceneTheme,
+  SearchIndexRow,
   UiMode,
   UserLearningState,
 } from './types/hanzi';
@@ -23,7 +24,9 @@ import {
   getTodayKey,
 } from './services/storage';
 import {
+  findCharacterEntry,
   loadAssemblyPuzzles,
+  loadCoreFeaturedChars,
   loadCultureCards,
   loadDataIndex,
   loadEtymologyFamilies,
@@ -31,12 +34,17 @@ import {
   loadPhoneticConfusables,
   loadPictureQuizItems,
   loadSceneThemes,
+  loadSearchIndex,
 } from './services/dataLoader';
 import { Navbar } from './components/Navbar';
 import { HomeOverview } from './components/HomeOverview';
-import { StudyModule } from './components/StudyModule';
+import { StudyModule, type StudyBrowseMode } from './components/StudyModule';
 import { EtymologyModule } from './components/EtymologyModule';
 import { QuizAndVocabModule } from './components/QuizAndVocabModule';
+import { OpeningSplash } from './components/OpeningSplash';
+import { OnboardingTour } from './components/OnboardingTour';
+
+const SPLASH_SESSION_KEY = 'hanziflow_splash_seen_v3';
 
 function readTabFromHash(): AppTab {
   const hash = window.location.hash.replace('#', '');
@@ -51,11 +59,26 @@ export default function App() {
   const [userState, setUserState] = useState<UserLearningState>(() => createDefaultState());
   const [hydrated, setHydrated] = useState(false);
 
+  // Opening Ink-Wash Splash & First-Time Onboarding Tour state
+  const [showSplash, setShowSplash] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem(SPLASH_SESSION_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
+
   const [activeTab, setActiveTab] = useState<AppTab>(() => readTabFromHash());
   const [dataIndex, setDataIndex] = useState<DataIndex | null>(null);
+  const [studyBrowseMode, setStudyBrowseMode] = useState<StudyBrowseMode>('core50');
   const [selectedLevel, setSelectedLevel] = useState<HskLevel>(1);
+
+  const [coreFeaturedChars, setCoreFeaturedChars] = useState<HanziEntry[]>([]);
   const [levelChars, setLevelChars] = useState<HanziEntry[]>([]);
-  const [hsk1Chars, setHsk1Chars] = useState<HanziEntry[]>([]);
+  const [extraResolvedMap, setExtraResolvedMap] = useState<Record<string, HanziEntry>>({});
+  const [searchIndex, setSearchIndex] = useState<SearchIndexRow[]>([]);
+
   const [etymologyFamilies, setEtymologyFamilies] = useState<EtymologyFamily[]>([]);
   const [sceneThemes, setSceneThemes] = useState<SceneTheme[]>([]);
   const [phoneticGroups, setPhoneticGroups] = useState<PhoneticConfusableGroup[]>([]);
@@ -63,7 +86,7 @@ export default function App() {
   const [assemblyPuzzles, setAssemblyPuzzles] = useState<AssemblyPuzzle[]>([]);
   const [pictureQuizItems, setPictureQuizItems] = useState<PictureQuizItem[]>([]);
 
-  const [selectedStudyChar, setSelectedStudyChar] = useState<string | null>('木');
+  const [selectedStudyChar, setSelectedStudyChar] = useState<string>('木');
   const [etymologyTarget, setEtymologyTarget] = useState<{
     familyId: string | null;
     char: string | null;
@@ -77,13 +100,13 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const navigateTab = (tab: AppTab) => {
+  const navigateTab = useCallback((tab: AppTab) => {
     setActiveTab(tab);
     if (window.location.hash !== `#${tab}`) {
       window.location.hash = tab;
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
   useEffect(() => {
     storage.load().then((loaded) => {
@@ -97,9 +120,22 @@ export default function App() {
     storage.save(userState);
   }, [userState, hydrated, storage]);
 
-  // Effective UI dictionary respects dual UI Mode:
-  // 'immersive-zh' keeps UI chrome in Chinese (with bilingual hints) while meanings switch to userState.language!
-  // 'localized' translates the entire UI to userState.language.
+  // Trigger First-Time Onboarding right after Splash finishes on very first open
+  useEffect(() => {
+    if (hydrated && !showSplash && !userState.onboardingCompleted) {
+      setShowOnboarding(true);
+    }
+  }, [hydrated, showSplash, userState.onboardingCompleted]);
+
+  const handleFinishSplash = useCallback(() => {
+    try {
+      window.sessionStorage.setItem(SPLASH_SESSION_KEY, '1');
+    } catch {
+      // ignore
+    }
+    setShowSplash(false);
+  }, []);
+
   const effectiveUiLang: LangCode = userState.uiMode === 'immersive-zh' ? 'zh' : userState.language;
   const t = UI_TRANSLATIONS[effectiveUiLang];
 
@@ -107,10 +143,13 @@ export default function App() {
     document.documentElement.lang = effectiveUiLang;
   }, [effectiveUiLang]);
 
+  // Initial lightweight bundle load (core 306 + HSK 1 + 3,000-char search index + enrichments)
   useEffect(() => {
     Promise.all([
       loadDataIndex(),
+      loadCoreFeaturedChars(),
       loadHskLevelChars(1),
+      loadSearchIndex(),
       loadEtymologyFamilies(),
       loadSceneThemes(),
       loadPhoneticConfusables(),
@@ -118,10 +157,11 @@ export default function App() {
       loadAssemblyPuzzles(),
       loadPictureQuizItems(),
     ])
-      .then(([idx, hsk1, fams, scenes, phonetics, culture, puzzles, picQuiz]) => {
+      .then(([idx, core, hsk1, sIdx, fams, scenes, phonetics, culture, puzzles, picQuiz]) => {
         setDataIndex(idx);
-        setHsk1Chars(hsk1);
+        setCoreFeaturedChars(core);
         setLevelChars(hsk1);
+        setSearchIndex(sIdx);
         setEtymologyFamilies(fams);
         setSceneThemes(scenes);
         setPhoneticGroups(phonetics);
@@ -134,15 +174,52 @@ export default function App() {
       });
   }, []);
 
+  // Lazy-load the selected HSK 3.0 level shard (1..6 or 7-9) on demand
   useEffect(() => {
     if (!dataIndex) return;
     loadHskLevelChars(selectedLevel).then((chars) => {
       setLevelChars(chars);
-      if (chars.length > 0 && !chars.some((c) => c.char === selectedStudyChar)) {
+      if (
+        studyBrowseMode === 'hsk' &&
+        chars.length > 0 &&
+        !chars.some((c) => c.char === selectedStudyChar)
+      ) {
         setSelectedStudyChar(chars[0].char);
       }
     });
   }, [selectedLevel, dataIndex]);
+
+  // Unified lookup map across core 306 + current HSK level shard + any on-demand resolved chars
+  const charMap = useMemo(() => {
+    const map = new Map<string, HanziEntry>();
+    coreFeaturedChars.forEach((c) => map.set(c.char, c));
+    levelChars.forEach((c) => map.set(c.char, c));
+    Object.values(extraResolvedMap).forEach((c) => map.set(c.char, c));
+    return map;
+  }, [coreFeaturedChars, levelChars, extraResolvedMap]);
+
+  // Resolve active character even if selected from another HSK level
+  const activeStudyEntry = charMap.get(selectedStudyChar) ?? coreFeaturedChars[0] ?? levelChars[0] ?? null;
+
+  const handleSelectChar = useCallback(
+    (char: string, targetLevel?: HskLevel) => {
+      setSelectedStudyChar(char);
+      if (targetLevel && targetLevel !== selectedLevel) {
+        setSelectedLevel(targetLevel);
+      }
+      if (!charMap.has(char)) {
+        findCharacterEntry(char).then((found) => {
+          if (found) {
+            setExtraResolvedMap((prev) => ({ ...prev, [found.char]: found }));
+          }
+        });
+      }
+    },
+    [charMap, selectedLevel],
+  );
+
+  // Unified quiz pool combining core featured + currently loaded level chars
+  const quizCharacters = useMemo(() => [...charMap.values()], [charMap]);
 
   const dueReviewCount = useMemo(
     () => getDueReviewChars(userState.reviewSchedule ?? {}, userState.simulatedDaysOffset ?? 0).length,
@@ -155,6 +232,24 @@ export default function App() {
 
   const handleUiModeChange = (uiMode: UiMode) => {
     setUserState((prev) => ({ ...prev, uiMode }));
+  };
+
+  const handleCompleteOnboarding = (target?: {
+    tab: AppTab;
+    studyMode?: 'core50' | 'hsk' | 'scene';
+  }) => {
+    setUserState((prev) => ({ ...prev, onboardingCompleted: true }));
+    setShowOnboarding(false);
+    if (target) {
+      if (target.studyMode) setStudyBrowseMode(target.studyMode);
+      navigateTab(target.tab);
+    }
+  };
+
+  const handleSelectHskLevelFromHome = (level: HskLevel) => {
+    setStudyBrowseMode('hsk');
+    setSelectedLevel(level);
+    navigateTab('study');
   };
 
   const handleToggleVocab = (char: string) => {
@@ -204,7 +299,6 @@ export default function App() {
     });
   };
 
-  // Passed quiz characters automatically schedule a 7-day spaced review
   const handleRecordPassedChars = (chars: string[]) => {
     setUserState((prev) => {
       const nextSchedule = { ...(prev.reviewSchedule ?? {}) };
@@ -278,13 +372,24 @@ export default function App() {
   };
 
   const handleJumpToStudy = (char: string) => {
-    setSelectedLevel(1);
-    setSelectedStudyChar(char);
+    handleSelectChar(char);
     navigateTab('study');
   };
 
   return (
     <div className="min-h-screen flex flex-col">
+      {showSplash && <OpeningSplash onFinish={handleFinishSplash} />}
+
+      {showOnboarding && !showSplash && (
+        <OnboardingTour
+          language={userState.language}
+          uiMode={userState.uiMode}
+          onLanguageChange={handleLanguageChange}
+          onUiModeChange={handleUiModeChange}
+          onComplete={handleCompleteOnboarding}
+        />
+      )}
+
       <Navbar
         activeTab={activeTab}
         onTabChange={navigateTab}
@@ -292,6 +397,8 @@ export default function App() {
         onLanguageChange={handleLanguageChange}
         uiMode={userState.uiMode}
         onUiModeChange={handleUiModeChange}
+        onOpenGuide={() => setShowOnboarding(true)}
+        onReplaySplash={() => setShowSplash(true)}
         vocabCount={Object.keys(userState.vocabulary).length}
         dueReviewCount={dueReviewCount}
         t={t}
@@ -307,7 +414,9 @@ export default function App() {
             <div className="seal-stamp flex h-14 w-14 animate-pulse items-center justify-center rounded-2xl text-white">
               <span className="font-hanzi text-3xl font-bold">墨</span>
             </div>
-            <p className="mt-4 text-sm font-medium text-[#6B6358]">HanziFlow · Loading HSK 3.0...</p>
+            <p className="mt-4 text-sm font-medium text-[#6B6358]">
+              HanziFlow · Loading HSK 3.0 (3,000 chars)...
+            </p>
           </div>
         ) : (
           <>
@@ -316,6 +425,9 @@ export default function App() {
                 dataIndex={dataIndex}
                 userState={userState}
                 onNavigate={navigateTab}
+                onSelectHskLevelFromHome={handleSelectHskLevelFromHome}
+                onOpenGuide={() => setShowOnboarding(true)}
+                onReplaySplash={() => setShowSplash(true)}
                 onImportState={(next) => setUserState(next)}
                 t={t}
               />
@@ -324,18 +436,24 @@ export default function App() {
             {activeTab === 'study' && (
               <StudyModule
                 dataIndex={dataIndex}
-                characters={levelChars}
+                coreCharacters={coreFeaturedChars}
+                levelCharacters={levelChars}
+                activeEntry={activeStudyEntry}
+                charMap={charMap}
+                searchIndex={searchIndex}
                 scenes={sceneThemes}
                 phoneticGroups={phoneticGroups}
+                browseMode={studyBrowseMode}
+                onBrowseModeChange={setStudyBrowseMode}
                 selectedLevel={selectedLevel}
                 onSelectLevel={setSelectedLevel}
-                selectedChar={selectedStudyChar}
-                onSelectChar={setSelectedStudyChar}
+                onSelectChar={handleSelectChar}
                 language={userState.language}
                 userState={userState}
                 onToggleVocab={handleToggleVocab}
                 onToggleLearned={handleToggleLearned}
                 onOpenEtymology={handleOpenEtymology}
+                onGoToQuiz={() => navigateTab('quiz')}
                 t={t}
               />
             )}
@@ -354,7 +472,7 @@ export default function App() {
 
             {activeTab === 'quiz' && (
               <QuizAndVocabModule
-                characters={hsk1Chars}
+                characters={quizCharacters}
                 assemblyPuzzles={assemblyPuzzles}
                 pictureQuizItems={pictureQuizItems}
                 etymologyFamilies={etymologyFamilies}

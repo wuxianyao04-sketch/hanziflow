@@ -9,10 +9,13 @@ import type {
   PhoneticConfusableGroup,
   PictureQuizItem,
   SceneTheme,
+  SearchIndexRow,
 } from '../types/hanzi';
 
 const levelCache = new Map<HskLevel, HanziEntry[]>();
 let indexCache: DataIndex | null = null;
+let coreFeaturedCache: HanziEntry[] | null = null;
+let searchIndexCache: SearchIndexRow[] | null = null;
 let etymologyCache: EtymologyFamily[] | null = null;
 let confusableCache: ConfusableGroup[] | null = null;
 let phoneticCache: PhoneticConfusableGroup[] | null = null;
@@ -35,6 +38,18 @@ export async function loadDataIndex(): Promise<DataIndex> {
   return indexCache;
 }
 
+export async function loadCoreFeaturedChars(): Promise<HanziEntry[]> {
+  if (coreFeaturedCache) return coreFeaturedCache;
+  coreFeaturedCache = await fetchJson<HanziEntry[]>('core-featured.json');
+  return coreFeaturedCache;
+}
+
+export async function loadSearchIndex(): Promise<SearchIndexRow[]> {
+  if (searchIndexCache) return searchIndexCache;
+  searchIndexCache = await fetchJson<SearchIndexRow[]>('search-index.json');
+  return searchIndexCache;
+}
+
 export async function loadHskLevelChars(level: HskLevel): Promise<HanziEntry[]> {
   if (levelCache.has(level)) {
     return levelCache.get(level)!;
@@ -48,6 +63,20 @@ export async function loadHskLevelChars(level: HskLevel): Promise<HanziEntry[]> 
   const list = await fetchJson<HanziEntry[]>(meta.dataFile);
   levelCache.set(level, list);
   return list;
+}
+
+export async function findCharacterEntry(char: string): Promise<HanziEntry | null> {
+  // 1. Check core featured bundle first (instant for all 306 curated chars)
+  const core = await loadCoreFeaturedChars();
+  const inCore = core.find((c) => c.char === char);
+  if (inCore) return inCore;
+
+  // 2. Lookup level via global 3,000-char search index and lazy-load that exact HSK shard
+  const idx = await loadSearchIndex();
+  const row = idx.find((r) => r[0] === char);
+  if (!row) return null;
+  const levelChars = await loadHskLevelChars(row[3]);
+  return levelChars.find((c) => c.char === char) ?? null;
 }
 
 export async function loadEtymologyFamilies(): Promise<EtymologyFamily[]> {

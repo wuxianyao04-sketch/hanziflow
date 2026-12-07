@@ -101,10 +101,14 @@ export interface HanziEntry {
   confusableTip?: LocalizedText;
   phoneticConfusables?: string[];
   phoneticTip?: LocalizedText;
+  compositionHint?: LocalizedText;
   visualSceneKey?: string;
   etymologyFamilyId?: string;
   audioUrl?: string;
 }
+
+// Tuple: [char, pinyin, pinyinPlain, hskLevel, enShort, zhShort, isCore50 (0|1)]
+export type SearchIndexRow = [string, string, string, HskLevel, string, string, 0 | 1];
 
 export type EvolutionStageKey = 'oracle' | 'bronze' | 'seal' | 'clerical' | 'regular';
 
@@ -197,6 +201,7 @@ export interface UserLearningState {
   reviewSchedule: Record<string, ReviewScheduleItem>;
   unlockedCards: string[];
   simulatedDaysOffset: number;
+  onboardingCompleted: boolean;
   checkIns: Record<string, CheckInRecord>;
   dailyGoal: number;
   updatedAt: string;

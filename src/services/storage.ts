@@ -95,6 +95,7 @@ export function createDefaultState(): UserLearningState {
     },
     unlockedCards: ['木'],
     simulatedDaysOffset: 0,
+    onboardingCompleted: false,
     checkIns: {},
     dailyGoal: 8,
     updatedAt: now.toISOString(),
@@ -132,6 +133,7 @@ export class LocalStorageAdapter implements StorageAdapter {
         unlockedCards: Array.isArray(parsed.unlockedCards) ? parsed.unlockedCards : fallback.unlockedCards,
         simulatedDaysOffset:
           typeof parsed.simulatedDaysOffset === 'number' ? parsed.simulatedDaysOffset : 0,
+        onboardingCompleted: Boolean(parsed.onboardingCompleted),
         checkIns: parsed.checkIns && typeof parsed.checkIns === 'object' ? parsed.checkIns : {},
         dailyGoal: typeof parsed.dailyGoal === 'number' ? parsed.dailyGoal : fallback.dailyGoal,
         updatedAt: parsed.updatedAt ?? new Date().toISOString(),
@@ -247,6 +249,7 @@ export function validateImportedState(data: unknown): UserLearningState | null {
     reviewSchedule: (candidate.reviewSchedule as Record<string, ReviewScheduleItem>) ?? {},
     unlockedCards: Array.isArray(candidate.unlockedCards) ? candidate.unlockedCards : [],
     simulatedDaysOffset: typeof candidate.simulatedDaysOffset === 'number' ? candidate.simulatedDaysOffset : 0,
+    onboardingCompleted: Boolean(candidate.onboardingCompleted),
     checkIns: (candidate.checkIns as Record<string, CheckInRecord>) ?? {},
     dailyGoal: typeof candidate.dailyGoal === 'number' ? candidate.dailyGoal : 8,
     updatedAt: new Date().toISOString(),

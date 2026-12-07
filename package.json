@@ -5,10 +5,10 @@
   "type": "module",
   "description": "墨韵汉字 HanziFlow — 面向国际中文学习者的多语种汉字识记、字源探索与打卡自测系统",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "node scripts/copy-strokes.mjs && vite",
+    "build": "node scripts/copy-strokes.mjs && tsc -b && vite build",
     "preview": "vite preview",
-    "data:build": "node scripts/build-data.mjs",
+    "data:build": "node scripts/build-data.mjs && node scripts/copy-strokes.mjs",
     "data:validate": "node scripts/validate-data.mjs"
   },
   "dependencies": {

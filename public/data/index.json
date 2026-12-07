@@ -1,15 +1,15 @@
 {
-  "version": "2.0.0",
-  "standard": "HSK 3.0 (《国际中文教育中文水平等级标准》)",
+  "version": "3.0.0",
+  "standard": "HSK 3.0 (《国际中文教育中文水平等级标准》GF0025-2021)",
   "totalTargetChars": 3000,
-  "totalLoadedChars": 306,
+  "totalLoadedChars": 3000,
   "core50Count": 55,
   "levels": [
     {
       "level": 1,
       "label": "HSK 1",
       "totalStandardCount": 300,
-      "loadedCount": 306,
+      "loadedCount": 300,
       "status": "ready",
       "dataFile": "hsk-1.json"
     },
@@ -17,43 +17,49 @@
       "level": 2,
       "label": "HSK 2",
       "totalStandardCount": 300,
-      "loadedCount": 0,
-      "status": "expanding"
+      "loadedCount": 300,
+      "status": "ready",
+      "dataFile": "hsk-2.json"
     },
     {
       "level": 3,
       "label": "HSK 3",
       "totalStandardCount": 300,
-      "loadedCount": 0,
-      "status": "expanding"
+      "loadedCount": 300,
+      "status": "ready",
+      "dataFile": "hsk-3.json"
     },
     {
       "level": 4,
       "label": "HSK 4",
       "totalStandardCount": 300,
-      "loadedCount": 0,
-      "status": "expanding"
+      "loadedCount": 300,
+      "status": "ready",
+      "dataFile": "hsk-4.json"
     },
     {
       "level": 5,
       "label": "HSK 5",
       "totalStandardCount": 300,
-      "loadedCount": 0,
-      "status": "expanding"
+      "loadedCount": 300,
+      "status": "ready",
+      "dataFile": "hsk-5.json"
     },
     {
       "level": 6,
       "label": "HSK 6",
       "totalStandardCount": 300,
-      "loadedCount": 0,
-      "status": "expanding"
+      "loadedCount": 300,
+      "status": "ready",
+      "dataFile": "hsk-6.json"
     },
     {
       "level": 7,
       "label": "HSK 7-9",
       "totalStandardCount": 1200,
-      "loadedCount": 0,
-      "status": "expanding"
+      "loadedCount": 1200,
+      "status": "ready",
+      "dataFile": "hsk-7-9.json"
     }
   ]
 }

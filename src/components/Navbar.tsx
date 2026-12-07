@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { BookOpen, Compass, Globe, Home, CheckSquare, ChevronDown, Languages } from 'lucide-react';
+import {
+  BookOpen,
+  Compass,
+  Globe,
+  HelpCircle,
+  Home,
+  CheckSquare,
+  ChevronDown,
+  Languages,
+  Sparkles,
+} from 'lucide-react';
 import type { AppTab, LangCode, UiMode } from '../types/hanzi';
 import { LANGUAGES, type UiDictionary } from '../i18n/translations';
 
@@ -10,6 +20,8 @@ interface NavbarProps {
   onLanguageChange: (lang: LangCode) => void;
   uiMode: UiMode;
   onUiModeChange: (mode: UiMode) => void;
+  onOpenGuide: () => void;
+  onReplaySplash: () => void;
   vocabCount: number;
   dueReviewCount: number;
   t: UiDictionary;
@@ -22,6 +34,8 @@ export function Navbar({
   onLanguageChange,
   uiMode,
   onUiModeChange,
+  onOpenGuide,
+  onReplaySplash,
   vocabCount,
   dueReviewCount,
   t,
@@ -99,85 +113,109 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Gloss Language + UI Mode Switcher */}
-        <div className="relative">
+        {/* Guide + Gloss Language + UI Mode Switcher */}
+        <div className="flex items-center gap-2">
           <button
-            onClick={() => setLangMenuOpen((v) => !v)}
-            className="flex items-center gap-2 rounded-xl border border-[#DDD2C0] bg-[#FFFDF9] px-3 py-2 text-sm font-medium text-[#2A2621] shadow-xs transition hover:border-[#B83B2A]/50 hover:bg-[#FAF4EB]"
-            aria-label="Switch Language"
+            onClick={onOpenGuide}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD2C0] bg-[#FFFDF9] px-2.5 py-2 text-xs font-semibold text-[#574F45] shadow-xs transition hover:border-[#2F6F5E]/50 hover:text-[#235648]"
+            title="新手教学引导 / Quick Guide"
           >
-            <Globe className="h-4 w-4 text-[#B83B2A]" />
-            <span>{currentLang.flag}</span>
-            <span className="hidden sm:inline">
-              {uiMode === 'immersive-zh' ? `释义:${currentLang.shortLabel}` : currentLang.nativeName}
-            </span>
-            <span className="sm:hidden">{currentLang.shortLabel}</span>
-            <ChevronDown className="h-3.5 w-3.5 text-[#7A7165]" />
+            <HelpCircle className="h-4 w-4 text-[#2F6F5E]" />
+            <span className="hidden md:inline">新手引导</span>
           </button>
 
-          {langMenuOpen && (
-            <>
-              <div className="fixed inset-0 z-40" onClick={() => setLangMenuOpen(false)} />
-              <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[#E2D8C8] bg-[#FFFDF9] p-2 shadow-xl">
-                {/* UI Mode Toggle */}
-                <div className="mb-2 rounded-xl border border-[#EBE2D5] bg-[#FAF6EE] p-2">
-                  <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#6E6458]">
-                    <Languages className="h-3.5 w-3.5 text-[#B83B2A]" />
-                    <span>界面模式 / UI Mode</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1">
-                    <button
-                      onClick={() => onUiModeChange('immersive-zh')}
-                      className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
-                        uiMode === 'immersive-zh'
-                          ? 'bg-[#B83B2A] text-white shadow-xs'
-                          : 'bg-[#FFFDF9] text-[#5B5349] hover:bg-[#EFE7DA]'
-                      }`}
-                    >
-                      中文界面+双语
-                    </button>
-                    <button
-                      onClick={() => onUiModeChange('localized')}
-                      className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
-                        uiMode === 'localized'
-                          ? 'bg-[#2F6F5E] text-white shadow-xs'
-                          : 'bg-[#FFFDF9] text-[#5B5349] hover:bg-[#EFE7DA]'
-                      }`}
-                    >
-                      全母语界面
-                    </button>
-                  </div>
-                </div>
+          <div className="relative">
+            <button
+              onClick={() => setLangMenuOpen((v) => !v)}
+              className="flex items-center gap-2 rounded-xl border border-[#DDD2C0] bg-[#FFFDF9] px-3 py-2 text-sm font-medium text-[#2A2621] shadow-xs transition hover:border-[#B83B2A]/50 hover:bg-[#FAF4EB]"
+              aria-label="Switch Language"
+            >
+              <Globe className="h-4 w-4 text-[#B83B2A]" />
+              <span>{currentLang.flag}</span>
+              <span className="hidden sm:inline">
+                {uiMode === 'immersive-zh' ? `释义:${currentLang.shortLabel}` : currentLang.nativeName}
+              </span>
+              <span className="sm:hidden">{currentLang.shortLabel}</span>
+              <ChevronDown className="h-3.5 w-3.5 text-[#7A7165]" />
+            </button>
 
-                <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#8C8275]">
-                  释义语言 / Meaning Language
-                </div>
-                {LANGUAGES.map((lang) => {
-                  const selected = lang.code === language;
-                  return (
+            {langMenuOpen && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setLangMenuOpen(false)} />
+                <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[#E2D8C8] bg-[#FFFDF9] p-2 shadow-xl">
+                  {/* UI Mode Toggle */}
+                  <div className="mb-2 rounded-xl border border-[#EBE2D5] bg-[#FAF6EE] p-2">
+                    <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#6E6458]">
+                      <Languages className="h-3.5 w-3.5 text-[#B83B2A]" />
+                      <span>界面模式 / UI Mode</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1">
+                      <button
+                        onClick={() => onUiModeChange('immersive-zh')}
+                        className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
+                          uiMode === 'immersive-zh'
+                            ? 'bg-[#B83B2A] text-white shadow-xs'
+                            : 'bg-[#FFFDF9] text-[#5B5349] hover:bg-[#EFE7DA]'
+                        }`}
+                      >
+                        中文界面+双语
+                      </button>
+                      <button
+                        onClick={() => onUiModeChange('localized')}
+                        className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
+                          uiMode === 'localized'
+                            ? 'bg-[#2F6F5E] text-white shadow-xs'
+                            : 'bg-[#FFFDF9] text-[#5B5349] hover:bg-[#EFE7DA]'
+                        }`}
+                      >
+                        全母语界面
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#8C8275]">
+                    释义语言 / Meaning Language
+                  </div>
+                  {LANGUAGES.map((lang) => {
+                    const selected = lang.code === language;
+                    return (
+                      <button
+                        key={lang.code}
+                        onClick={() => {
+                          onLanguageChange(lang.code);
+                          setLangMenuOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition ${
+                          selected
+                            ? 'bg-[#B83B2A]/10 font-semibold text-[#9E2A1B]'
+                            : 'text-[#3A352E] hover:bg-[#F4EEE4]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <span>{lang.flag}</span>
+                          <span>{lang.nativeName}</span>
+                        </span>
+                        <span className="text-xs uppercase text-[#8A8074]">{lang.code}</span>
+                      </button>
+                    );
+                  })}
+
+                  <div className="mt-2 border-t border-[#EFE7DB] pt-2">
                     <button
-                      key={lang.code}
                       onClick={() => {
-                        onLanguageChange(lang.code);
                         setLangMenuOpen(false);
+                        onReplaySplash();
                       }}
-                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition ${
-                        selected
-                          ? 'bg-[#B83B2A]/10 font-semibold text-[#9E2A1B]'
-                          : 'text-[#3A352E] hover:bg-[#F4EEE4]'
-                      }`}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#6E6356] transition hover:bg-[#F4EEE4] hover:text-[#B83B2A]"
                     >
-                      <span className="flex items-center gap-2.5">
-                        <span>{lang.flag}</span>
-                        <span>{lang.nativeName}</span>
-                      </span>
-                      <span className="text-xs uppercase text-[#8A8074]">{lang.code}</span>
+                      <Sparkles className="h-3.5 w-3.5 text-[#C28C2C]" />
+                      <span>重播水墨开幕动画 · Replay Intro</span>
                     </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 

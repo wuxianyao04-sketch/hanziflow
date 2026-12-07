@@ -12,7 +12,7 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react';
-import type { AppTab, DataIndex, UserLearningState } from '../types/hanzi';
+import type { AppTab, DataIndex, HskLevel, UserLearningState } from '../types/hanzi';
 import type { UiDictionary } from '../i18n/translations';
 import { calculateStreak, validateImportedState } from '../services/storage';
 
@@ -20,6 +20,9 @@ interface HomeOverviewProps {
   dataIndex: DataIndex;
   userState: UserLearningState;
   onNavigate: (tab: AppTab) => void;
+  onSelectHskLevelFromHome: (level: HskLevel) => void;
+  onOpenGuide: () => void;
+  onReplaySplash: () => void;
   onImportState: (next: UserLearningState) => void;
   t: UiDictionary;
 }
@@ -28,6 +31,9 @@ export function HomeOverview({
   dataIndex,
   userState,
   onNavigate,
+  onSelectHskLevelFromHome,
+  onOpenGuide,
+  onReplaySplash,
   onImportState,
   t,
 }: HomeOverviewProps) {
@@ -123,7 +129,80 @@ export function HomeOverview({
               <Flame className="h-4 w-4 text-[#C28C2C]" />
               <span>{t.home.startCheckIn}</span>
             </button>
+            <button
+              onClick={onOpenGuide}
+              className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-3 text-xs font-semibold text-[#6A6054] transition hover:bg-[#EFE6D8] hover:text-[#1F1D1A]"
+            >
+              <span>新手教学引导</span>
+            </button>
+            <button
+              onClick={onReplaySplash}
+              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-3 text-xs font-semibold text-[#8A7D6D] transition hover:bg-[#EFE6D8] hover:text-[#B83B2A]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>重播开幕</span>
+            </button>
           </div>
+        </div>
+      </section>
+
+      {/* Recommended Closed-Loop Learning Flow Strip */}
+      <section className="rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-serif-cn text-base font-bold text-[#1F1D1A]">
+            推荐学习动线 · 以「木」为例的四步闭环
+          </h2>
+          <span className="text-xs text-[#7A7064]">各模块一键互通，点击任意步骤立即体验</span>
+        </div>
+        <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <button
+            onClick={() => onNavigate('study')}
+            className="flex items-center gap-3 rounded-xl border border-[#EAE1D4] bg-[#FAF7F1] p-3 text-left transition hover:border-[#B83B2A]"
+          >
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#B83B2A] text-xs font-bold text-white">
+              1
+            </span>
+            <div>
+              <div className="text-xs font-bold text-[#1F1D1A]">识记「木」· 笔顺与情景</div>
+              <div className="text-[11px] text-[#6E655A]">听双速读音 · 米字格描红</div>
+            </div>
+          </button>
+          <button
+            onClick={() => onNavigate('etymology')}
+            className="flex items-center gap-3 rounded-xl border border-[#EAE1D4] bg-[#FAF7F1] p-3 text-left transition hover:border-[#2F6F5E]"
+          >
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#2F6F5E] text-xs font-bold text-white">
+              2
+            </span>
+            <div>
+              <div className="text-xs font-bold text-[#1F1D1A]">探源演变 · 联学「林·森」</div>
+              <div className="text-[11px] text-[#6E655A]">五体演变 · 部件图谱跳转</div>
+            </div>
+          </button>
+          <button
+            onClick={() => onNavigate('quiz')}
+            className="flex items-center gap-3 rounded-xl border border-[#EAE1D4] bg-[#FAF7F1] p-3 text-left transition hover:border-[#C28C2C]"
+          >
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C28C2C] text-xs font-bold text-white">
+              3
+            </span>
+            <div>
+              <div className="text-xs font-bold text-[#1F1D1A]">趣味拼字与看图辨字</div>
+              <div className="text-[11px] text-[#6E655A]">木+木=林 · 集汉字收藏卡</div>
+            </div>
+          </button>
+          <button
+            onClick={() => onNavigate('quiz')}
+            className="flex items-center gap-3 rounded-xl border border-[#EAE1D4] bg-[#FAF7F1] p-3 text-left transition hover:border-[#2B4C7E]"
+          >
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#2B4C7E] text-xs font-bold text-white">
+              4
+            </span>
+            <div>
+              <div className="text-xs font-bold text-[#1F1D1A]">生词过关 & 7 天复现</div>
+              <div className="text-[11px] text-[#6E655A]">错字自动收录 · 科学巩固</div>
+            </div>
+          </button>
         </div>
       </section>
 
@@ -249,15 +328,19 @@ export function HomeOverview({
         </div>
       </section>
 
-      {/* HSK 3.0 3000-Char Roadmap */}
+      {/* HSK 3.0 3000-Char Full Matrix */}
       <section className="rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-6 shadow-xs">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
-            <h2 className="font-serif-cn text-lg font-bold text-[#1F1D1A]">{t.home.hskRoadmapTitle}</h2>
-            <p className="mt-1 text-sm text-[#635B51]">{t.home.hskRoadmapDesc}</p>
+            <h2 className="font-serif-cn text-lg font-bold text-[#1F1D1A]">
+              HSK 3.0 全量 1–9 级字库（全部 3,000 字已上线）
+            </h2>
+            <p className="mt-1 text-sm text-[#635B51]">
+              严格对标《国际中文教育中文水平等级标准》，按等级分片按需加载，点击任意等级直接进入学习。
+            </p>
           </div>
-          <span className="self-start rounded-full border border-[#2B4C7E]/25 bg-[#2B4C7E]/8 px-3 py-1 text-xs font-semibold text-[#2B4C7E] sm:self-auto">
-            {dataIndex.totalLoadedChars} / {dataIndex.totalTargetChars}
+          <span className="self-start rounded-full border border-[#2F6F5E]/30 bg-[#2F6F5E]/10 px-3 py-1 text-xs font-bold text-[#235648] sm:self-auto">
+            已全面上线 {dataIndex.totalLoadedChars} / {dataIndex.totalTargetChars} 字
           </span>
         </div>
 
@@ -268,10 +351,10 @@ export function HomeOverview({
             return (
               <button
                 key={lvl.level}
-                onClick={() => onNavigate('study')}
-                className={`rounded-xl border p-3 text-left transition ${
+                onClick={() => onSelectHskLevelFromHome(lvl.level)}
+                className={`rounded-xl border p-3 text-left transition hover:-translate-y-0.5 ${
                   ready
-                    ? 'border-[#2F6F5E]/40 bg-[#2F6F5E]/[0.06] hover:bg-[#2F6F5E]/12'
+                    ? 'border-[#2F6F5E]/40 bg-[#2F6F5E]/[0.06] hover:border-[#2F6F5E] hover:bg-[#2F6F5E]/12'
                     : 'border-[#EAE2D6] bg-[#FAF7F2] opacity-80 hover:opacity-100'
                 }`}
               >
