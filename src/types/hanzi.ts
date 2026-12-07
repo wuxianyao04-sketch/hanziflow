@@ -184,6 +184,17 @@ export interface CheckInRecord {
   completed: boolean;
 }
 
+export type ReviewSectionKey = 'visualScene' | 'examples' | 'confusables' | 'phonetic';
+export type ReviewStatus = 'verified' | 'issue';
+
+export interface SectionReviewRecord {
+  status: ReviewStatus;
+  comment: string;
+  updatedAt: string;
+}
+
+export type CharSectionReviews = Partial<Record<ReviewSectionKey, SectionReviewRecord>>;
+
 export interface UserLearningState {
   language: LangCode;
   uiMode: UiMode;
@@ -194,6 +205,7 @@ export interface UserLearningState {
   simulatedDaysOffset: number;
   onboardingCompleted: boolean;
   checkIns: Record<string, CheckInRecord>;
+  sectionReviews: Record<string, CharSectionReviews>;
   dailyGoal: number;
   updatedAt: string;
 }

@@ -1,4 +1,5 @@
 import type {
+  CharSectionReviews,
   CheckInRecord,
   LangCode,
   ReviewScheduleItem,
@@ -97,6 +98,7 @@ export function createDefaultState(): UserLearningState {
     simulatedDaysOffset: 0,
     onboardingCompleted: false,
     checkIns: {},
+    sectionReviews: {},
     dailyGoal: 8,
     updatedAt: now.toISOString(),
   };
@@ -135,6 +137,10 @@ export class LocalStorageAdapter implements StorageAdapter {
           typeof parsed.simulatedDaysOffset === 'number' ? parsed.simulatedDaysOffset : 0,
         onboardingCompleted: Boolean(parsed.onboardingCompleted),
         checkIns: parsed.checkIns && typeof parsed.checkIns === 'object' ? parsed.checkIns : {},
+        sectionReviews:
+          parsed.sectionReviews && typeof parsed.sectionReviews === 'object'
+            ? (parsed.sectionReviews as Record<string, CharSectionReviews>)
+            : {},
         dailyGoal: typeof parsed.dailyGoal === 'number' ? parsed.dailyGoal : fallback.dailyGoal,
         updatedAt: parsed.updatedAt ?? new Date().toISOString(),
       };
@@ -251,6 +257,10 @@ export function validateImportedState(data: unknown): UserLearningState | null {
     simulatedDaysOffset: typeof candidate.simulatedDaysOffset === 'number' ? candidate.simulatedDaysOffset : 0,
     onboardingCompleted: Boolean(candidate.onboardingCompleted),
     checkIns: (candidate.checkIns as Record<string, CheckInRecord>) ?? {},
+    sectionReviews:
+      candidate.sectionReviews && typeof candidate.sectionReviews === 'object'
+        ? (candidate.sectionReviews as Record<string, CharSectionReviews>)
+        : {},
     dailyGoal: typeof candidate.dailyGoal === 'number' ? candidate.dailyGoal : 8,
     updatedAt: new Date().toISOString(),
   };

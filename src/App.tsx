@@ -10,8 +10,10 @@ import type {
   LangCode,
   PhoneticConfusableGroup,
   PictureQuizItem,
+  ReviewSectionKey,
   SceneTheme,
   SearchIndexRow,
+  SectionReviewRecord,
   UiMode,
   UserLearningState,
 } from './types/hanzi';
@@ -376,6 +378,32 @@ export default function App() {
     navigateTab('study');
   };
 
+  const handleSaveSectionReview = (
+    char: string,
+    section: ReviewSectionKey,
+    nextRecord: SectionReviewRecord | null,
+  ) => {
+    setUserState((prev) => {
+      const nextAll = { ...(prev.sectionReviews ?? {}) };
+      const currentChar = { ...(nextAll[char] ?? {}) };
+      if (nextRecord === null) {
+        delete currentChar[section];
+      } else {
+        currentChar[section] = nextRecord;
+      }
+      if (Object.keys(currentChar).length === 0) {
+        delete nextAll[char];
+      } else {
+        nextAll[char] = currentChar;
+      }
+      return { ...prev, sectionReviews: nextAll };
+    });
+  };
+
+  const handleClearAllSectionReviews = () => {
+    setUserState((prev) => ({ ...prev, sectionReviews: {} }));
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       {showSplash && <OpeningSplash onFinish={handleFinishSplash} />}
@@ -455,6 +483,8 @@ export default function App() {
                 userState={userState}
                 onToggleVocab={handleToggleVocab}
                 onToggleLearned={handleToggleLearned}
+                onSaveSectionReview={handleSaveSectionReview}
+                onClearAllSectionReviews={handleClearAllSectionReviews}
                 onOpenEtymology={handleOpenEtymology}
                 onGoToQuiz={() => navigateTab('quiz')}
                 t={t}

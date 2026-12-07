@@ -7,6 +7,8 @@ import {
   BookmarkCheck,
   CheckCircle2,
   Compass,
+  Download,
+  FileSpreadsheet,
   Flame,
   GitCompare,
   Info,
@@ -24,15 +26,19 @@ import type {
   HskLevel,
   LangCode,
   PhoneticConfusableGroup,
+  ReviewSectionKey,
   SceneCategory,
   SceneTheme,
   SearchIndexRow,
+  SectionReviewRecord,
   UserLearningState,
 } from '../types/hanzi';
 import { LANGUAGES, type UiDictionary } from '../i18n/translations';
 import { speakChinese } from '../services/speech';
+import { exportReviewsSummaryCsv } from '../services/reviewExport';
 import { StrokePracticeBox } from './StrokePracticeBox';
 import { VisualSceneCanvas } from './VisualSceneCanvas';
+import { ReviewExportModal, SectionReviewBar } from './SectionReviewBar';
 
 export type StudyBrowseMode = 'hsk' | 'scene' | 'phonetic';
 
@@ -54,12 +60,18 @@ interface StudyModuleProps {
   userState: UserLearningState;
   onToggleVocab: (char: string) => void;
   onToggleLearned: (char: string) => void;
+  onSaveSectionReview: (
+    char: string,
+    section: ReviewSectionKey,
+    next: SectionReviewRecord | null,
+  ) => void;
+  onClearAllSectionReviews: () => void;
   onOpenEtymology: (familyId: string, char: string) => void;
   onGoToQuiz: () => void;
   t: UiDictionary;
 }
 
-type StatusFilter = 'all' | 'unlearned' | 'learned' | 'confusable' | 'vocab';
+type StatusFilter = 'all' | 'unlearned' | 'learned' | 'confusable' | 'vocab' | 'issues';
 
 const PAGE_SIZE = 120;
 
@@ -81,6 +93,8 @@ export function StudyModule({
   userState,
   onToggleVocab,
   onToggleLearned,
+  onSaveSectionReview,
+  onClearAllSectionReviews,
   onOpenEtymology,
   onGoToQuiz,
   t,
@@ -90,6 +104,22 @@ export function StudyModule({
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [showAllLangs, setShowAllLangs] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+
+  const sectionReviews = userState.sectionReviews ?? {};
+  const reviewStats = useMemo(() => {
+    let verified = 0;
+    let issues = 0;
+    for (const rec of Object.values(sectionReviews)) {
+      if (!rec) continue;
+      for (const item of Object.values(rec)) {
+        if (!item) continue;
+        if (item.status === 'verified') verified += 1;
+        else if (item.status === 'issue') issues += 1;
+      }
+    }
+    return { verified, issues, total: verified + issues };
+  }, [sectionReviews]);
 
   useEffect(() => {
     setVisibleLimit(PAGE_SIZE);
@@ -154,13 +184,18 @@ export function StudyModule({
         return false;
       }
       if (filter === 'vocab' && !userState.vocabulary[item.char]) return false;
+      if (filter === 'issues') {
+        const rec = sectionReviews[item.char];
+        const hasIssue = rec ? Object.values(rec).some((r) => r?.status === 'issue') : false;
+        if (!hasIssue) return false;
+      }
 
       if (!q) return true;
       if (item.char.includes(q)) return true;
       if (item.pinyin.toLowerCase().includes(q) || item.pinyinPlain.includes(q)) return true;
       return Object.values(item.meanings).some((m) => m.toLowerCase().includes(q));
     });
-  }, [basePool, filter, query, userState.learnedChars, userState.vocabulary]);
+  }, [basePool, filter, query, userState.learnedChars, userState.vocabulary, sectionReviews]);
 
   const visibleChars = useMemo(
     () => filteredChars.slice(0, visibleLimit),
@@ -192,9 +227,37 @@ export function StudyModule({
             <h1 className="font-serif-cn text-2xl font-bold text-[#1F1D1A]">{t.study.title}</h1>
             <p className="mt-0.5 text-sm text-[#665E54]">{t.study.subtitle}</p>
           </div>
-          <span className="self-start rounded-full bg-[#F2ECE1] px-3 py-1 text-xs font-semibold text-[#6E6356] sm:self-auto">
-            {t.study.showingCount}: {filteredChars.length} / 全库 {dataIndex.totalLoadedChars} 字
-          </span>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setReviewModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8CBB8] bg-[#FAF6EE] px-3 py-1.5 text-xs font-semibold text-[#3C362F] transition hover:border-[#2F6F5E] hover:text-[#235648]"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5 text-[#2F6F5E]" />
+              <span>
+                核查评价（已验证 {reviewStats.verified} · 问题{' '}
+                <strong className="text-[#B83B2A]">{reviewStats.issues}</strong>）
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (reviewStats.total === 0) {
+                  setReviewModalOpen(true);
+                } else {
+                  exportReviewsSummaryCsv(sectionReviews, searchIndex, false);
+                }
+              }}
+              className="inline-flex items-center gap-1 rounded-xl bg-[#2F6F5E] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#235648]"
+              title="将所有已评价和反馈记录导出为 Excel 兼容 CSV 表格"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>导出评价表格</span>
+            </button>
+            <span className="rounded-full bg-[#F2ECE1] px-3 py-1 text-xs font-semibold text-[#6E6356]">
+              {t.study.showingCount}: {filteredChars.length} / {dataIndex.totalLoadedChars} 字
+            </span>
+          </div>
         </div>
 
         {/* 3 Browse Dimension Tabs */}
@@ -443,6 +506,7 @@ export function StudyModule({
                   ['learned', t.study.filterLearned],
                   ['confusable', t.study.filterConfusable],
                   ['vocab', t.study.filterVocab],
+                  ['issues', `有问题反馈 (${reviewStats.issues})`],
                 ] as [StatusFilter, string][]
               ).map(([key, label]) => (
                 <button
@@ -704,14 +768,27 @@ export function StudyModule({
                     )}
                   </div>
 
-                  {activeEntry.visualSceneKey && (
-                    <div className="space-y-1">
-                      <span className="text-[11px] font-semibold text-[#6D6459]">
+                  {/* Area 1: Visual Meaning Scene + Inline Evaluation */}
+                  <div className="space-y-2 rounded-xl border border-[#E5DAC8] bg-[#FFFDF9] p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="text-[11px] font-bold text-[#6D6459]">
                         字义动态意象 / Visual Meaning
                       </span>
-                      <VisualSceneCanvas sceneKey={activeEntry.visualSceneKey} compact />
                     </div>
-                  )}
+                    {activeEntry.visualSceneKey ? (
+                      <VisualSceneCanvas sceneKey={activeEntry.visualSceneKey} compact />
+                    ) : (
+                      <div className="rounded-xl border border-dashed border-[#DDD2C0] bg-[#FAF6EE] px-3 py-3 text-center text-[11px] text-[#8A7E70]">
+                        当前汉字暂未配置动态意象画面
+                      </div>
+                    )}
+                    <SectionReviewBar
+                      char={activeEntry.char}
+                      section="visualScene"
+                      record={sectionReviews[activeEntry.char]?.visualScene}
+                      onSave={onSaveSectionReview}
+                    />
+                  </div>
 
                   {activeEntry.compositionHint && !activeEntry.visualSceneKey && (
                     <div className="flex items-start gap-2 rounded-xl border border-[#E4DACB] bg-[#FFFDF9] p-2.5 text-xs text-[#595046]">
@@ -839,11 +916,19 @@ export function StudyModule({
                 </div>
               )}
 
-              {/* Daily Example Sentences */}
+              {/* Area 2: Daily Example Sentences + Inline Evaluation */}
               <div className="space-y-2.5">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A7064]">
-                  {t.study.examplesTitle}
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A7064]">
+                    {t.study.examplesTitle}
+                  </h3>
+                </div>
+                <SectionReviewBar
+                  char={activeEntry.char}
+                  section="examples"
+                  record={sectionReviews[activeEntry.char]?.examples}
+                  onSave={onSaveSectionReview}
+                />
                 {activeEntry.examples.map((ex, idx) => (
                   <div key={idx} className="rounded-2xl border border-[#E6DDD0] bg-[#FAF6EE] p-4">
                     <div className="flex items-start justify-between gap-3">
@@ -866,74 +951,87 @@ export function StudyModule({
                 ))}
               </div>
 
-              {/* Visual Confusables */}
-              {activeEntry.confusables.length > 0 && (
-                <div className="rounded-2xl border border-[#E5C99B] bg-[#FFF9ED] p-4">
+              {/* Area 3: Visual Confusables + Inline Evaluation */}
+              <div className="space-y-3 rounded-2xl border border-[#E5C99B] bg-[#FFF9ED] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-sm font-bold text-[#8A5A10]">
                     <GitCompare className="h-4 w-4" />
                     <span>{t.study.confusablesTitle}</span>
                   </div>
-
-                  {activeEntry.confusableTip && (
-                    <p className="mt-2 text-xs leading-relaxed text-[#5E4A29]">
-                      {activeEntry.confusableTip[language]}
-                    </p>
-                  )}
-
-                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">
-                    <div className="rounded-xl border-2 border-[#B83B2A] bg-[#FFFDF9] p-3">
-                      <div className="flex items-center justify-between">
-                        <span className="font-hanzi text-3xl font-bold text-[#B83B2A]">
-                          {activeEntry.char}
-                        </span>
-                        <span className="text-xs font-semibold text-[#8C7E6E]">
-                          {activeEntry.pinyin}
-                        </span>
-                      </div>
-                      <p className="mt-1 truncate text-xs text-[#443D35]">
-                        {activeEntry.meanings[language]}
-                      </p>
-                    </div>
-
-                    {activeEntry.confusables.map((simChar) => {
-                      const sim = charMap.get(simChar);
-                      const idxRow = searchIndexMap.get(simChar);
-                      const peerPinyin = sim?.pinyin ?? idxRow?.[1] ?? '';
-                      const peerLevel = sim?.hskLevel ?? idxRow?.[3];
-                      const peerMeaning =
-                        sim?.meanings[language] ??
-                        (language === 'zh' ? idxRow?.[5] : idxRow?.[4]) ??
-                        '点击查看详情';
-                      return (
-                        <button
-                          key={simChar}
-                          onClick={() => onSelectChar(simChar, peerLevel)}
-                          className="rounded-xl border border-[#E4CFA8] bg-[#FFFDF9] p-3 text-left transition hover:border-[#B83B2A] hover:shadow-xs"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">
-                              {simChar}
-                            </span>
-                            <span className="text-xs font-semibold text-[#8C7E6E]">
-                              {peerPinyin}
-                            </span>
-                          </div>
-                          <p className="mt-1 truncate text-xs text-[#443D35]">{peerMeaning}</p>
-                        </button>
-                      );
-                    })}
-                  </div>
                 </div>
-              )}
 
-              {/* Phonetic Confusables */}
-              {activeEntry.phoneticConfusables && activeEntry.phoneticConfusables.length > 0 && (
-                <div className="rounded-2xl border border-[#C9D8EC] bg-[#F4F8FD] p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-sm font-bold text-[#234574]">
-                      <AudioLines className="h-4 w-4" />
-                      <span>易混读音对比 · Sound Contrast</span>
+                <SectionReviewBar
+                  char={activeEntry.char}
+                  section="confusables"
+                  record={sectionReviews[activeEntry.char]?.confusables}
+                  onSave={onSaveSectionReview}
+                />
+
+                {activeEntry.confusables.length > 0 ? (
+                  <>
+                    {activeEntry.confusableTip && (
+                      <p className="text-xs leading-relaxed text-[#5E4A29]">
+                        {activeEntry.confusableTip[language]}
+                      </p>
+                    )}
+
+                    <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+                      <div className="rounded-xl border-2 border-[#B83B2A] bg-[#FFFDF9] p-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-hanzi text-3xl font-bold text-[#B83B2A]">
+                            {activeEntry.char}
+                          </span>
+                          <span className="text-xs font-semibold text-[#8C7E6E]">
+                            {activeEntry.pinyin}
+                          </span>
+                        </div>
+                        <p className="mt-1 truncate text-xs text-[#443D35]">
+                          {activeEntry.meanings[language]}
+                        </p>
+                      </div>
+
+                      {activeEntry.confusables.map((simChar) => {
+                        const sim = charMap.get(simChar);
+                        const idxRow = searchIndexMap.get(simChar);
+                        const peerPinyin = sim?.pinyin ?? idxRow?.[1] ?? '';
+                        const peerLevel = sim?.hskLevel ?? idxRow?.[3];
+                        const peerMeaning =
+                          sim?.meanings[language] ??
+                          (language === 'zh' ? idxRow?.[5] : idxRow?.[4]) ??
+                          '点击查看详情';
+                        return (
+                          <button
+                            key={simChar}
+                            onClick={() => onSelectChar(simChar, peerLevel)}
+                            className="rounded-xl border border-[#E4CFA8] bg-[#FFFDF9] p-3 text-left transition hover:border-[#B83B2A] hover:shadow-xs"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">
+                                {simChar}
+                              </span>
+                              <span className="text-xs font-semibold text-[#8C7E6E]">
+                                {peerPinyin}
+                              </span>
+                            </div>
+                            <p className="mt-1 truncate text-xs text-[#443D35]">{peerMeaning}</p>
+                          </button>
+                        );
+                      })}
                     </div>
+                  </>
+                ) : (
+                  <p className="text-xs text-[#7D6846]">当前字暂无自动匹配形近字，可直接点击上方按钮反馈补充。</p>
+                )}
+              </div>
+
+              {/* Area 4: Phonetic Confusables + Inline Evaluation */}
+              <div className="space-y-3 rounded-2xl border border-[#C9D8EC] bg-[#F4F8FD] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#234574]">
+                    <AudioLines className="h-4 w-4" />
+                    <span>易混读音对比 · Sound Contrast</span>
+                  </div>
+                  {activeEntry.phoneticConfusables && activeEntry.phoneticConfusables.length > 0 && (
                     <button
                       onClick={() =>
                         speakAlternatingPair(activeEntry.char, activeEntry.phoneticConfusables![0])
@@ -943,58 +1041,71 @@ export function StudyModule({
                       <Volume2 className="h-3.5 w-3.5" />
                       <span>交替听读对比</span>
                     </button>
-                  </div>
-
-                  {activeEntry.phoneticTip && (
-                    <p className="mt-2 text-xs leading-relaxed text-[#394C66]">
-                      {activeEntry.phoneticTip[language]}
-                    </p>
                   )}
+                </div>
 
-                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                    <div className="flex items-center gap-3 rounded-xl border-2 border-[#2B4C7E] bg-white p-3">
-                      <span className="font-hanzi text-3xl font-bold text-[#2B4C7E]">
-                        {activeEntry.char}
-                      </span>
-                      <div>
-                        <div className="text-sm font-bold text-[#B83B2A]">{activeEntry.pinyin}</div>
-                        <div className="text-xs text-[#4C5563]">
-                          {activeEntry.meanings[language]}
+                <SectionReviewBar
+                  char={activeEntry.char}
+                  section="phonetic"
+                  record={sectionReviews[activeEntry.char]?.phonetic}
+                  onSave={onSaveSectionReview}
+                />
+
+                {activeEntry.phoneticConfusables && activeEntry.phoneticConfusables.length > 0 ? (
+                  <>
+                    {activeEntry.phoneticTip && (
+                      <p className="text-xs leading-relaxed text-[#394C66]">
+                        {activeEntry.phoneticTip[language]}
+                      </p>
+                    )}
+
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      <div className="flex items-center gap-3 rounded-xl border-2 border-[#2B4C7E] bg-white p-3">
+                        <span className="font-hanzi text-3xl font-bold text-[#2B4C7E]">
+                          {activeEntry.char}
+                        </span>
+                        <div>
+                          <div className="text-sm font-bold text-[#B83B2A]">{activeEntry.pinyin}</div>
+                          <div className="text-xs text-[#4C5563]">
+                            {activeEntry.meanings[language]}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {activeEntry.phoneticConfusables.map((pChar) => {
-                      const peer = charMap.get(pChar);
-                      const idxRow = searchIndexMap.get(pChar);
-                      const peerPinyin = peer?.pinyin ?? idxRow?.[1] ?? '';
-                      const peerLevel = peer?.hskLevel ?? idxRow?.[3];
-                      const peerMeaning =
-                        peer?.meanings[language] ??
-                        (language === 'zh' ? idxRow?.[5] : idxRow?.[4]) ??
-                        '点击对比';
-                      return (
-                        <button
-                          key={pChar}
-                          onClick={() => {
-                            onSelectChar(pChar, peerLevel);
-                            speakChinese(pChar);
-                          }}
-                          className="flex items-center gap-3 rounded-xl border border-[#CBD8EB] bg-white p-3 text-left transition hover:border-[#2B4C7E]"
-                        >
-                          <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">
-                            {pChar}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-sm font-bold text-[#B83B2A]">{peerPinyin}</div>
-                            <div className="truncate text-xs text-[#4C5563]">{peerMeaning}</div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+                      {activeEntry.phoneticConfusables.map((pChar) => {
+                        const peer = charMap.get(pChar);
+                        const idxRow = searchIndexMap.get(pChar);
+                        const peerPinyin = peer?.pinyin ?? idxRow?.[1] ?? '';
+                        const peerLevel = peer?.hskLevel ?? idxRow?.[3];
+                        const peerMeaning =
+                          peer?.meanings[language] ??
+                          (language === 'zh' ? idxRow?.[5] : idxRow?.[4]) ??
+                          '点击对比';
+                        return (
+                          <button
+                            key={pChar}
+                            onClick={() => {
+                              onSelectChar(pChar, peerLevel);
+                              speakChinese(pChar);
+                            }}
+                            className="flex items-center gap-3 rounded-xl border border-[#CBD8EB] bg-white p-3 text-left transition hover:border-[#2B4C7E]"
+                          >
+                            <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">
+                              {pChar}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-sm font-bold text-[#B83B2A]">{peerPinyin}</div>
+                              <div className="truncate text-xs text-[#4C5563]">{peerMeaning}</div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-xs text-[#4E6482]">当前字暂无自动匹配易混读音字，可直接点击上方按钮反馈补充。</p>
+                )}
+              </div>
 
               {/* Bottom Seamless Flow Bar (Closed-loop next step + Prev/Next char) */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFE7DB] pt-4">
@@ -1042,6 +1153,19 @@ export function StudyModule({
           )}
         </div>
       </div>
+
+      <ReviewExportModal
+        open={reviewModalOpen}
+        onClose={() => setReviewModalOpen(false)}
+        sectionReviews={sectionReviews}
+        searchIndex={searchIndex}
+        onJumpToChar={(ch, lvl) => {
+          onBrowseModeChange('hsk');
+          onSelectChar(ch, lvl);
+        }}
+        onDeleteReview={(ch, sec) => onSaveSectionReview(ch, sec, null)}
+        onClearAllReviews={onClearAllSectionReviews}
+      />
     </div>
   );
 }

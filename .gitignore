@@ -12,6 +12,7 @@ __pycache__/
 
 # Generated local stroke bundle (copied automatically from node_modules/hanzi-writer-data during dev/build)
 public/hanzi-writer-data/
+exports/
 
 # Local secrets & OS
 .env
