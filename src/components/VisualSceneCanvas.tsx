@@ -5,7 +5,7 @@ interface VisualSceneCanvasProps {
 }
 
 /**
- * Lightweight animated SVG scene illustrations for character meaning explanation
+ * 42 lightweight animated Xuan-paper SVG scene illustrations for character meaning visualization
  * and the "Look at Picture -> Choose Character" game. Zero external assets/video required.
  */
 export function VisualSceneCanvas({ sceneKey, compact = false, hideChar = false }: VisualSceneCanvasProps) {
@@ -24,6 +24,11 @@ export function VisualSceneCanvas({ sceneKey, compact = false, hideChar = false 
         @keyframes hfFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
         @keyframes hfSteam { 0% { transform: translateY(6px); opacity: 0; } 50% { opacity: 0.7; } 100% { transform: translateY(-10px); opacity: 0; } }
         @keyframes hfTrain { 0% { transform: translateX(-18px); } 100% { transform: translateX(18px); } }
+        @keyframes hfPulse { 0%,100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.09); opacity: 1; } }
+        @keyframes hfDrift { 0%,100% { transform: translateX(-6px); } 50% { transform: translateX(8px); } }
+        @keyframes hfTwinkle { 0%,100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+        @keyframes hfRipple { 0% { transform: scale(0.75); opacity: 0.85; } 100% { transform: scale(1.45); opacity: 0; } }
+        @keyframes hfSpinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
       `}</style>
 
       {sceneKey === 'river' && (
@@ -244,6 +249,324 @@ export function VisualSceneCanvas({ sceneKey, compact = false, hideChar = false 
             <rect x="94" y="62" width="22" height="11" rx="2" fill="#5D8BB0" />
             <rect x="124" y="62" width="22" height="11" rx="2" fill="#5D8BB0" />
             <line x1="54" y1="78" x2="192" y2="78" stroke="#B83B2A" strokeWidth="3" />
+          </g>
+        </svg>
+      )}
+
+      {/* === 25 NEW BESPOKE ANIMATED XUAN-PAPER VISUAL SCENES === */}
+
+      {sceneKey === 'cloud' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#E3EFF7" />
+          <g style={{ animation: 'hfDrift 4.2s ease-in-out infinite' }}>
+            <path d="M68 68 C56 68 50 58 54 48 C58 38 70 36 78 40 C86 26 112 24 124 38 C136 32 154 38 156 50 C168 52 174 62 166 68 Z" fill="#FFFDF9" stroke="#9DBBD1" strokeWidth="2" />
+          </g>
+          <path d="M36 86 Q86 78 134 86 T214 82" fill="none" stroke="#6E9CB8" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="16 8" style={{ animation: 'hfDrift 3.2s ease-in-out infinite reverse' }} />
+        </svg>
+      )}
+
+      {sceneKey === 'snow' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#E8F1F8" />
+          <path d="M0 94 Q60 80 120 92 T240 88 L240 120 L0 120 Z" fill="#FFFFFF" />
+          {[48, 86, 122, 158, 194, 68, 142].map((x, i) => (
+            <g key={x} style={{ animation: `hfFall 2.4s linear ${i * 0.32}s infinite` }}>
+              <circle cx={x} cy={22 + (i % 3) * 12} r="3.5" fill="#7CA8C9" />
+              <circle cx={x} cy={22 + (i % 3) * 12} r="1.5" fill="#FFFFFF" />
+            </g>
+          ))}
+        </svg>
+      )}
+
+      {sceneKey === 'lightning' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#232D3F" />
+          <path d="M72 44 C60 44 56 34 62 26 C68 18 84 16 94 22 C104 12 130 12 140 24 C154 20 170 28 168 40 C166 46 158 46 150 46 Z" fill="#50627D" />
+          <polygon points="124,42 106,72 120,72 110,104 142,64 126,64 136,42" fill="#F8D258" style={{ animation: 'hfPulse 1.3s ease-in-out infinite', transformOrigin: '124px 72px' }} />
+        </svg>
+      )}
+
+      {sceneKey === 'star' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#1C253B" />
+          {[
+            [120, 56, 16],
+            [62, 36, 8],
+            [180, 38, 9],
+            [82, 84, 7],
+            [164, 82, 8],
+          ].map(([cx, cy, r], i) => (
+            <polygon
+              key={i}
+              points={`${cx},${cy - r} ${cx + r * 0.28},${cy - r * 0.28} ${cx + r},${cy} ${cx + r * 0.28},${cy + r * 0.28} ${cx},${cy + r} ${cx - r * 0.28},${cy + r * 0.28} ${cx - r},${cy} ${cx - r * 0.28},${cy - r * 0.28}`}
+              fill="#FBE28A"
+              style={{ transformOrigin: `${cx}px ${cy}px`, animation: `hfTwinkle ${2 + i * 0.3}s ease-in-out ${i * 0.2}s infinite` }}
+            />
+          ))}
+        </svg>
+      )}
+
+      {sceneKey === 'flower' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#F9F3EA" />
+          <path d="M120 108 Q116 84 120 62" fill="none" stroke="#3D7A5A" strokeWidth="4" strokeLinecap="round" />
+          <path d="M120 88 Q96 80 88 68 Q106 70 120 82" fill="#4D8F6B" />
+          <path d="M120 84 Q144 76 152 64 Q134 66 120 78" fill="#3D7A5A" />
+          <g style={{ transformOrigin: '120px 52px', animation: 'hfPulse 3.2s ease-in-out infinite' }}>
+            {[0, 60, 120, 180, 240, 300].map((deg) => (
+              <ellipse key={deg} cx="120" cy="34" rx="9" ry="16" fill="#E07388" opacity="0.88" transform={`rotate(${deg} 120 52)`} />
+            ))}
+            <circle cx="120" cy="52" r="9" fill="#F4C753" />
+          </g>
+        </svg>
+      )}
+
+      {sceneKey === 'fruit' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#FAF2E4" />
+          <path d="M120 26 Q124 18 134 16" fill="none" stroke="#6E4A2F" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M122 24 Q138 14 148 26 Q134 34 122 24 Z" fill="#4A8A5F" />
+          <g style={{ transformOrigin: '120px 64px', animation: 'hfFloat 2.8s ease-in-out infinite' }}>
+            <path d="M120 34 C94 30 78 52 84 76 C88 94 104 102 120 98 C136 102 152 94 156 76 C162 52 146 30 120 34 Z" fill="#C94A34" />
+            <path d="M98 52 Q94 64 100 74" fill="none" stroke="#F4A893" strokeWidth="3.5" strokeLinecap="round" />
+          </g>
+        </svg>
+      )}
+
+      {sceneKey === 'food' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#FAF3E6" />
+          <path d="M74 62 Q120 34 166 62 Z" fill="#FFFDF9" stroke="#D9CEBC" strokeWidth="2" />
+          <path d="M68 62 L172 62 C170 88 152 100 120 100 C88 100 70 88 68 62 Z" fill="#2B4C7E" />
+          <rect x="96" y="98" width="48" height="6" rx="2" fill="#1E365C" />
+          <line x1="142" y1="30" x2="188" y2="54" stroke="#8A5A32" strokeWidth="3.2" strokeLinecap="round" />
+          <line x1="138" y1="38" x2="186" y2="60" stroke="#8A5A32" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M100 40 Q96 28 102 18" fill="none" stroke="#B5A897" strokeWidth="2.4" strokeLinecap="round" style={{ animation: 'hfSteam 2.2s ease-in-out infinite' }} />
+          <path d="M120 36 Q124 24 118 14" fill="none" stroke="#B5A897" strokeWidth="2.4" strokeLinecap="round" style={{ animation: 'hfSteam 2.2s ease-in-out 0.6s infinite' }} />
+        </svg>
+      )}
+
+      {sceneKey === 'house' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#F5EFE3" />
+          <rect y="98" width="240" height="22" fill="#DDD0B8" />
+          <path d="M54 56 Q120 20 186 56 L176 62 Q120 34 64 62 Z" fill="#B83B2A" />
+          <rect x="74" y="56" width="92" height="44" fill="#FFFDF9" stroke="#7A5438" strokeWidth="2.5" />
+          <rect x="108" y="70" width="24" height="30" rx="2" fill="#8A5A32" />
+          <rect x="82" y="68" width="16" height="16" rx="2" fill="#F4C768" style={{ animation: 'hfPulse 3s ease-in-out infinite' }} />
+          <rect x="142" y="68" width="16" height="16" rx="2" fill="#F4C768" style={{ animation: 'hfPulse 3s ease-in-out 0.5s infinite' }} />
+        </svg>
+      )}
+
+      {sceneKey === 'door' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#F4ECE0" />
+          <rect x="66" y="18" width="108" height="88" rx="4" fill="#5A3A24" />
+          <rect x="74" y="24" width="44" height="78" fill="#B83B2A" stroke="#E5B75B" strokeWidth="2" />
+          <rect x="122" y="24" width="44" height="78" fill="#A83223" stroke="#E5B75B" strokeWidth="2" />
+          <circle cx="110" cy="64" r="4.5" fill="#F6D87E" />
+          <circle cx="130" cy="64" r="4.5" fill="#F6D87E" />
+        </svg>
+      )}
+
+      {sceneKey === 'city' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#EFEAE0" />
+          <rect x="38" y="54" width="32" height="52" fill="#7D8C96" />
+          <rect x="80" y="34" width="38" height="72" fill="#3B536E" />
+          <path d="M126 52 L156 30 L186 52 Z" fill="#B83B2A" />
+          <rect x="134" y="52" width="44" height="54" fill="#5E6E78" />
+          <rect x="184" y="64" width="24" height="42" fill="#8B9AA3" />
+          <rect y="104" width="240" height="16" fill="#C9BEA8" />
+        </svg>
+      )}
+
+      {sceneKey === 'heart' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#FDF2EE" />
+          <circle cx="120" cy="60" r="34" fill="none" stroke="#E89A8C" strokeWidth="2" style={{ transformOrigin: '120px 60px', animation: 'hfRipple 2.4s ease-out infinite' }} />
+          <path
+            d="M120 92 C120 92 80 68 80 46 C80 34 90 26 102 26 C110 26 116 31 120 38 C124 31 130 26 138 26 C150 26 160 34 160 46 C160 68 120 92 120 92 Z"
+            fill="#C94436"
+            style={{ transformOrigin: '120px 60px', animation: 'hfPulse 1.8s ease-in-out infinite' }}
+          />
+        </svg>
+      )}
+
+      {sceneKey === 'eye' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#F2F4F7" />
+          <path d="M46 60 Q120 18 194 60 Q120 102 46 60 Z" fill="#FFFDF9" stroke="#2B4C7E" strokeWidth="3.5" />
+          <g style={{ animation: 'hfDrift 3.6s ease-in-out infinite' }}>
+            <circle cx="120" cy="60" r="20" fill="#2F6F5E" />
+            <circle cx="120" cy="60" r="9" fill="#1F1D1A" />
+            <circle cx="114" cy="54" r="3.5" fill="#FFFFFF" />
+          </g>
+        </svg>
+      )}
+
+      {sceneKey === 'speech' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#F5F1E8" />
+          <rect x="44" y="28" width="96" height="50" rx="16" fill="#2F6F5E" />
+          <polygon points="64,76 54,94 82,78" fill="#2F6F5E" />
+          <line x1="64" y1="46" x2="118" y2="46" stroke="#FFFDF9" strokeWidth="3.5" strokeLinecap="round" />
+          <line x1="64" y1="60" x2="100" y2="60" stroke="#CFE5DC" strokeWidth="3" strokeLinecap="round" />
+          <g style={{ animation: 'hfFloat 2.4s ease-in-out infinite' }}>
+            <rect x="116" y="48" width="82" height="44" rx="14" fill="#B83B2A" />
+            <polygon points="178,90 190,104 162,92" fill="#B83B2A" />
+            <line x1="134" y1="66" x2="180" y2="66" stroke="#FFFDF9" strokeWidth="3" strokeLinecap="round" />
+            <line x1="134" y1="78" x2="164" y2="78" stroke="#F8D2C8" strokeWidth="2.5" strokeLinecap="round" />
+          </g>
+        </svg>
+      )}
+
+      {sceneKey === 'hand' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#F6F0E4" />
+          <g style={{ transformOrigin: '120px 84px', animation: 'hfSway 2.6s ease-in-out infinite' }}>
+            <path d="M98 96 L98 56 C98 50 106 50 106 56 L106 36 C106 30 114 30 114 36 L114 30 C114 24 122 24 122 30 L122 36 C122 30 130 30 130 36 L130 58 L138 48 C144 42 152 48 146 56 L134 80 L132 96 Z" fill="#E3B58F" stroke="#8A5A32" strokeWidth="2.5" strokeLinejoin="round" />
+          </g>
+          <path d="M62 88 Q82 72 90 60" fill="none" stroke="#B83B2A" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="5 5" />
+        </svg>
+      )}
+
+      {sceneKey === 'walk' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#F2EFE5" />
+          <path d="M20 96 Q84 70 126 78 T224 44" fill="none" stroke="#8C7E6E" strokeWidth="4" strokeDasharray="8 6" strokeLinecap="round" />
+          <g style={{ animation: 'hfDrift 2.8s ease-in-out infinite' }}>
+            <circle cx="118" cy="36" r="9" fill="#1F1D1A" />
+            <path d="M118 46 L114 68 L100 88 M114 68 L130 86 M116 54 L100 64 M116 54 L132 62" fill="none" stroke="#B83B2A" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </svg>
+      )}
+
+      {sceneKey === 'bird' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#E6F1F6" />
+          <g style={{ animation: 'hfFloat 2.2s ease-in-out infinite' }}>
+            <path d="M72 64 Q96 36 120 56 Q144 36 168 64 Q142 54 120 66 Q98 54 72 64 Z" fill="#2B4C7E" />
+          </g>
+          <g style={{ animation: 'hfFloat 2.6s ease-in-out 0.5s infinite' }}>
+            <path d="M148 34 Q162 20 176 32 Q190 20 202 34 Q188 28 176 36 Q164 28 148 34 Z" fill="#5A7C9E" />
+          </g>
+        </svg>
+      )}
+
+      {sceneKey === 'animal' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#F2F3E8" />
+          <rect y="94" width="240" height="26" fill="#C4D4AE" />
+          <g style={{ animation: 'hfDrift 3s ease-in-out infinite' }}>
+            <ellipse cx="122" cy="64" rx="34" ry="18" fill="#8C5A34" />
+            <circle cx="156" cy="48" r="12" fill="#8C5A34" />
+            <polygon points="150,38 154,28 159,37" fill="#6E4424" />
+            <circle cx="160" cy="46" r="2" fill="#FFFDF9" />
+            <line x1="98" y1="78" x2="94" y2="98" stroke="#6E4424" strokeWidth="4.5" strokeLinecap="round" />
+            <line x1="112" y1="78" x2="112" y2="98" stroke="#6E4424" strokeWidth="4.5" strokeLinecap="round" />
+            <line x1="136" y1="78" x2="136" y2="98" stroke="#6E4424" strokeWidth="4.5" strokeLinecap="round" />
+            <line x1="146" y1="78" x2="152" y2="98" stroke="#6E4424" strokeWidth="4.5" strokeLinecap="round" />
+            <path d="M88 60 Q74 56 76 74" fill="none" stroke="#5A371C" strokeWidth="3.5" strokeLinecap="round" />
+          </g>
+        </svg>
+      )}
+
+      {sceneKey === 'boat' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#E1EFF6" />
+          <g style={{ animation: 'hfFloat 2.8s ease-in-out infinite' }}>
+            <line x1="120" y1="24" x2="120" y2="76" stroke="#6E4A2F" strokeWidth="3" />
+            <polygon points="122,26 164,66 122,66" fill="#FFFDF9" stroke="#B83B2A" strokeWidth="2" />
+            <polygon points="118,34 86,66 118,66" fill="#F5E4C8" stroke="#8C6A4A" strokeWidth="1.5" />
+            <path d="M72 74 L168 74 L154 90 L86 90 Z" fill="#7A4C2E" />
+          </g>
+          <path d="M0 90 Q30 84 60 90 T120 90 T180 90 T240 90 L240 120 L0 120 Z" fill="#3B7DA0" />
+        </svg>
+      )}
+
+      {sceneKey === 'flight' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#DDEEF9" />
+          <path d="M36 92 C28 92 26 84 32 80 C38 74 54 74 60 82 C68 80 76 86 72 92 Z" fill="#FFFFFF" opacity="0.85" />
+          <g style={{ animation: 'hfFloat 2.4s ease-in-out infinite' }}>
+            <path d="M68 62 L176 46 Q190 44 186 52 L168 62 L134 68 L112 92 L102 92 L114 68 L82 70 L66 80 L60 76 L72 64 L58 54 L66 52 Z" fill="#2B4C7E" />
+            <line x1="88" y1="62" x2="164" y2="52" stroke="#F8D258" strokeWidth="2.5" strokeLinecap="round" />
+          </g>
+        </svg>
+      )}
+
+      {sceneKey === 'money' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#FAF2DE" />
+          <g style={{ transformOrigin: '120px 60px', animation: 'hfPulse 2.8s ease-in-out infinite' }}>
+            <circle cx="120" cy="60" r="36" fill="#D9A036" stroke="#9C6B16" strokeWidth="4" />
+            <circle cx="120" cy="60" r="28" fill="none" stroke="#F6DC8C" strokeWidth="2" />
+            <rect x="109" y="49" width="22" height="22" fill="#FAF2DE" stroke="#9C6B16" strokeWidth="3" />
+          </g>
+        </svg>
+      )}
+
+      {sceneKey === 'clock' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#F4EFE4" />
+          <circle cx="120" cy="60" r="38" fill="#FFFDF9" stroke="#2B4C7E" strokeWidth="4" />
+          <circle cx="120" cy="60" r="3" fill="#B83B2A" />
+          <line x1="120" y1="60" x2="120" y2="34" stroke="#1F1D1A" strokeWidth="3" strokeLinecap="round" />
+          <line x1="120" y1="60" x2="142" y2="66" stroke="#B83B2A" strokeWidth="2.5" strokeLinecap="round" style={{ transformOrigin: '120px 60px', animation: 'hfSpinSlow 14s linear infinite' }} />
+        </svg>
+      )}
+
+      {sceneKey === 'music' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#F6F0FA" />
+          <line x1="28" y1="42" x2="212" y2="42" stroke="#D2C4DE" strokeWidth="1.8" />
+          <line x1="28" y1="58" x2="212" y2="58" stroke="#D2C4DE" strokeWidth="1.8" />
+          <line x1="28" y1="74" x2="212" y2="74" stroke="#D2C4DE" strokeWidth="1.8" />
+          <g style={{ animation: 'hfFloat 2.4s ease-in-out infinite' }}>
+            <line x1="100" y1="32" x2="100" y2="78" stroke="#7A3E8A" strokeWidth="3.5" />
+            <line x1="146" y1="24" x2="146" y2="70" stroke="#7A3E8A" strokeWidth="3.5" />
+            <line x1="100" y1="32" x2="146" y2="24" stroke="#B83B2A" strokeWidth="5" />
+            <ellipse cx="92" cy="80" rx="10" ry="7" fill="#7A3E8A" />
+            <ellipse cx="138" cy="72" rx="10" ry="7" fill="#B83B2A" />
+          </g>
+        </svg>
+      )}
+
+      {sceneKey === 'clothes' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#F7F1E9" />
+          <g style={{ transformOrigin: '120px 24px', animation: 'hfSway 3.4s ease-in-out infinite' }}>
+            <path d="M96 24 L144 24 L172 48 L156 62 L146 52 L146 98 L94 98 L94 52 L84 62 L68 48 Z" fill="#2F6F5E" stroke="#1E4D40" strokeWidth="2.5" strokeLinejoin="round" />
+            <path d="M106 24 L120 42 L134 24" fill="none" stroke="#F6D87E" strokeWidth="2.8" />
+            <line x1="120" y1="42" x2="120" y2="98" stroke="#F6D87E" strokeWidth="2" strokeDasharray="4 4" />
+          </g>
+        </svg>
+      )}
+
+      {sceneKey === 'health' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#EEF7F2" />
+          <circle cx="120" cy="60" r="34" fill="#FFFFFF" stroke="#2F6F5E" strokeWidth="3" />
+          <g style={{ transformOrigin: '120px 60px', animation: 'hfPulse 2.2s ease-in-out infinite' }}>
+            <rect x="113" y="40" width="14" height="40" rx="3" fill="#2F6F5E" />
+            <rect x="100" y="53" width="40" height="14" rx="3" fill="#2F6F5E" />
+          </g>
+          <path d="M24 64 L64 64 L74 46 L84 78 L92 64" fill="none" stroke="#B83B2A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M148 64 L158 64 L168 48 L178 76 L186 64 L216 64" fill="none" stroke="#B83B2A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+
+      {sceneKey === 'people' && (
+        <svg viewBox="0 0 240 120" className="h-full w-full">
+          <rect width="240" height="120" fill="#F6F0E6" />
+          <g style={{ animation: 'hfFloat 3s ease-in-out infinite' }}>
+            <circle cx="96" cy="44" r="13" fill="#2B4C7E" />
+            <path d="M72 96 C72 72 82 64 96 64 C110 64 120 72 120 96 Z" fill="#2B4C7E" />
+          </g>
+          <g style={{ animation: 'hfFloat 3s ease-in-out 0.4s infinite' }}>
+            <circle cx="144" cy="44" r="13" fill="#B83B2A" />
+            <path d="M120 96 C120 72 130 64 144 64 C158 64 168 72 168 96 Z" fill="#B83B2A" />
           </g>
         </svg>
       )}

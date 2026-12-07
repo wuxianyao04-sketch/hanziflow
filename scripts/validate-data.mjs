@@ -41,6 +41,11 @@ for (const lvl of index.levels) {
     assertLocalized(entry.meanings, `${entry.char}.meanings`);
     if (!entry.words || entry.words.length === 0) throw new Error(`Missing words on ${entry.char}`);
     if (!entry.examples || entry.examples.length === 0) throw new Error(`Missing examples on ${entry.char}`);
+    for (const ex of entry.examples) {
+      if (ex.zh.includes('请记住这个常用词') || ex.zh.includes('今天我们一起学习汉字')) {
+        throw new Error(`Templated placeholder sentence found on ${entry.char}: ${ex.zh}`);
+      }
+    }
   }
 }
 

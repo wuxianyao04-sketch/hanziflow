@@ -10,6 +10,12 @@ import { PART6_FEATURED } from './data-parts/part6_featured.mjs';
 import { CONFUSABLE_GROUPS } from './data-parts/confusables.mjs';
 import { ETYMOLOGY_FAMILIES } from './data-parts/etymology.mjs';
 import { EXTRA_ETYMOLOGY_FAMILIES, EXTRA_FAMILY_NODES } from './data-parts/etymology_extra.mjs';
+import {
+  attachAutoPhoneticConfusables,
+  attachAutoVisualConfusables,
+  loadRealSentenceCorpus,
+  resolveVisualSceneKey,
+} from './data-parts/enrichment_engine.mjs';
 import { loc, stripTone } from './data-parts/helpers.mjs';
 import {
   ASSEMBLY_PUZZLES,
@@ -36,7 +42,8 @@ for (const entry of curatedList) {
   curatedMap.set(entry.char, entry);
 }
 
-// 2. Load open-source official HSK 3.0 3,000-char CSV + 11,470 HSK words + MakeMeAHanzi dictionary
+// 2. Load open-source official HSK 3.0 3,000-char CSV + 11,470 HSK words + MakeMeAHanzi dictionary + 9,931 real HSK 1-9 sentences
+const sentenceCorpus = loadRealSentenceCorpus();
 const hskCsvPath = path.join(SCRATCH, 'hsk30-chars.csv');
 const mmahPath = path.join(SCRATCH, 'mmah-dictionary.txt');
 const completeHskPath = path.join(SCRATCH, 'complete-hsk.json');
@@ -182,7 +189,7 @@ function parseHskLevelNum(rawLevel) {
 function buildGeneratedEntry(ch, hskLevel, exampleWordsRaw) {
   const mmah = mmahMap.get(ch);
   const singleDict = wordDict.get(ch);
-  const pinyin = (singleDict?.pinyin || mmah?.pinyin?.[0] || '').trim() || ch;
+  const pinyin = (mmah?.pinyin?.[0] || singleDict?.pinyin || '').trim() || ch;
   const radical = mmah?.radical || ch;
   const enDef = cleanDefinition(mmah?.definition || singleDict?.en || 'Chinese character');
 
@@ -227,19 +234,13 @@ function buildGeneratedEntry(ch, hskLevel, exampleWordsRaw) {
           .join('、')}`
       : `HSK ${hskLevel === 7 ? '7-9' : hskLevel} 级常用汉字`;
 
-  const leadWord = words[0];
-  const exampleZh =
-    leadWord.word !== ch
-      ? `请记住这个常用词：“${leadWord.word}”。`
-      : `今天我们一起学习汉字“${ch}”。`;
-  const examplePinyin =
-    leadWord.word !== ch && leadWord.pinyin
-      ? `Qǐng jìzhù zhège chángyòngcí: "${leadWord.pinyin}".`
-      : `Jīntiān wǒmen yīqǐ xuéxí Hànzì "${pinyin}".`;
-  const exampleEn =
-    leadWord.word !== ch
-      ? `Common usage: "${leadWord.word}" — ${leadWord.translations.en}.`
-      : `Character "${ch}" (${pinyin}) means: ${enDef}.`;
+  // Pick 1-2 authentic, natural daily-life Chinese sentences from HSK 1-9 corpus (zero cookie-cutter templates!)
+  const realExamples = sentenceCorpus.pickDailySentences(
+    ch,
+    hskLevel,
+    words.map((w) => w.word),
+    2,
+  );
 
   const entry = {
     char: ch,
@@ -250,13 +251,7 @@ function buildGeneratedEntry(ch, hskLevel, exampleWordsRaw) {
     strokes: 1,
     meanings: loc([zhSummary, enDef, enDef, enDef, enDef, enDef]),
     words,
-    examples: [
-      {
-        zh: exampleZh,
-        pinyin: examplePinyin,
-        translations: loc([exampleZh, exampleEn, exampleEn, exampleEn, exampleEn, exampleEn]),
-      },
-    ],
+    examples: realExamples,
     confusables: [],
   };
 
@@ -319,17 +314,12 @@ for (const line of csvLines) {
 
   // Attach v2/v3 enrichments
   if (sceneMap.has(ch)) entry.scenes = [...sceneMap.get(ch)];
-  if (confusableMap.has(ch)) entry.confusables = [...confusableMap.get(ch)];
-  if (tipMap.has(ch)) entry.confusableTip = tipMap.get(ch);
-  if (phoneticMap.has(ch)) entry.phoneticConfusables = [...phoneticMap.get(ch)];
-  if (phoneticTipMap.has(ch)) entry.phoneticTip = phoneticTipMap.get(ch);
   if (CHAR_DIALOGUES[ch]) {
     entry.dialogue = {
       occasion: CHAR_DIALOGUES[ch].occasion,
       lines: CHAR_DIALOGUES[ch].lines,
     };
   }
-  if (VISUAL_SCENE_MAP[ch]) entry.visualSceneKey = VISUAL_SCENE_MAP[ch];
   if (etymologyMap.has(ch)) entry.etymologyFamilyId = etymologyMap.get(ch);
 
   levelBuckets[lvlNum].push(entry);
@@ -343,6 +333,19 @@ for (const [ch, entry] of curatedMap.entries()) {
     missingCurated.push(ch);
     levelBuckets[1].push(entry);
     all3000Map.set(ch, entry);
+  }
+}
+
+// Run full-3000 enrichment passes (visual confusables, phonetic confusables, animated visual meaning scenes)
+const allEntriesList = [...all3000Map.values()];
+const visualConfCount = attachAutoVisualConfusables(allEntriesList, mmahMap, confusableMap, tipMap);
+const phoneticConfCount = attachAutoPhoneticConfusables(allEntriesList, phoneticMap, phoneticTipMap);
+let visualSceneCount = 0;
+for (const entry of allEntriesList) {
+  const sceneKey = resolveVisualSceneKey(entry, VISUAL_SCENE_MAP);
+  if (sceneKey) {
+    entry.visualSceneKey = sceneKey;
+    visualSceneCount += 1;
   }
 }
 
@@ -422,6 +425,9 @@ fs.writeFileSync(path.join(DATA_OUT, 'picture-quiz.json'), JSON.stringify(PICTUR
 
 console.log(`Built FULL HSK 3.0 dataset: ${totalLoaded} characters across Levels 1–9!`);
 console.log('Breakdown:', Object.fromEntries(Object.entries(levelBuckets).map(([k, v]) => [`L${k}`, v.length])));
+console.log(
+  `Enrichment coverage: realSentences=${sentenceCorpus.totalLoaded} corpus, visualConfusables=${visualConfCount}/${totalLoaded}, phoneticConfusables=${phoneticConfCount}/${totalLoaded}, visualScenes=${visualSceneCount}/${totalLoaded}`,
+);
 console.log(`Core featured bundle: ${coreBundle.length} chars (curated 6-lang preserved: ${curatedMap.size}).`);
 if (missingCurated.length > 0) {
   console.log(`Non-HSK3.0 curated bonus chars appended to L1: ${missingCurated.join(', ')}`);

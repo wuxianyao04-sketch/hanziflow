@@ -106,6 +106,13 @@ export function StudyModule({
     return set;
   }, [phoneticGroups]);
 
+  // Cross-level instant metadata map for all 3,000 chars (used by visual & phonetic confusable cards)
+  const searchIndexMap = useMemo(() => {
+    const map = new Map<string, SearchIndexRow>();
+    for (const row of searchIndex) map.set(row[0], row);
+    return map;
+  }, [searchIndex]);
+
   // Global cross-level instant search across ALL 3,000 HSK 1-9 characters when query is non-empty!
   const globalSearchMatches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -890,10 +897,17 @@ export function StudyModule({
 
                     {activeEntry.confusables.map((simChar) => {
                       const sim = charMap.get(simChar);
+                      const idxRow = searchIndexMap.get(simChar);
+                      const peerPinyin = sim?.pinyin ?? idxRow?.[1] ?? '';
+                      const peerLevel = sim?.hskLevel ?? idxRow?.[3];
+                      const peerMeaning =
+                        sim?.meanings[language] ??
+                        (language === 'zh' ? idxRow?.[5] : idxRow?.[4]) ??
+                        '点击查看详情';
                       return (
                         <button
                           key={simChar}
-                          onClick={() => onSelectChar(simChar, sim?.hskLevel)}
+                          onClick={() => onSelectChar(simChar, peerLevel)}
                           className="rounded-xl border border-[#E4CFA8] bg-[#FFFDF9] p-3 text-left transition hover:border-[#B83B2A] hover:shadow-xs"
                         >
                           <div className="flex items-center justify-between">
@@ -901,12 +915,10 @@ export function StudyModule({
                               {simChar}
                             </span>
                             <span className="text-xs font-semibold text-[#8C7E6E]">
-                              {sim?.pinyin ?? ''}
+                              {peerPinyin}
                             </span>
                           </div>
-                          <p className="mt-1 truncate text-xs text-[#443D35]">
-                            {sim?.meanings[language] ?? '点击查看详情'}
-                          </p>
+                          <p className="mt-1 truncate text-xs text-[#443D35]">{peerMeaning}</p>
                         </button>
                       );
                     })}
@@ -954,11 +966,18 @@ export function StudyModule({
 
                     {activeEntry.phoneticConfusables.map((pChar) => {
                       const peer = charMap.get(pChar);
+                      const idxRow = searchIndexMap.get(pChar);
+                      const peerPinyin = peer?.pinyin ?? idxRow?.[1] ?? '';
+                      const peerLevel = peer?.hskLevel ?? idxRow?.[3];
+                      const peerMeaning =
+                        peer?.meanings[language] ??
+                        (language === 'zh' ? idxRow?.[5] : idxRow?.[4]) ??
+                        '点击对比';
                       return (
                         <button
                           key={pChar}
                           onClick={() => {
-                            onSelectChar(pChar, peer?.hskLevel);
+                            onSelectChar(pChar, peerLevel);
                             speakChinese(pChar);
                           }}
                           className="flex items-center gap-3 rounded-xl border border-[#CBD8EB] bg-white p-3 text-left transition hover:border-[#2B4C7E]"
@@ -966,13 +985,9 @@ export function StudyModule({
                           <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">
                             {pChar}
                           </span>
-                          <div>
-                            <div className="text-sm font-bold text-[#B83B2A]">
-                              {peer?.pinyin ?? ''}
-                            </div>
-                            <div className="text-xs text-[#4C5563]">
-                              {peer?.meanings[language] ?? '点击对比'}
-                            </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-bold text-[#B83B2A]">{peerPinyin}</div>
+                            <div className="truncate text-xs text-[#4C5563]">{peerMeaning}</div>
                           </div>
                         </button>
                       );
