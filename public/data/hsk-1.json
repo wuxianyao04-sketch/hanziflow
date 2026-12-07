@@ -281,7 +281,19 @@
           "th": "จากทุกสารทิศ"
         }
       }
-    ]
+    ],
+    "isCore50": true,
+    "phoneticConfusables": [
+      "是"
+    ],
+    "phoneticTip": {
+      "zh": "「四 sì」发平舌音 s（舌尖平伸靠近下齿背）；「是 shì」发翘舌音 sh（舌尖向上翘起靠近硬腭）。",
+      "en": "四 (sì) uses flat tongue s; 是 (shì) curls the tongue tip upward for retroflex sh.",
+      "ru": "В 四 (sì) язык плоский (s); в 是 (shì) кончик языка поднят вверх (sh).",
+      "ja": "「四 sì」は舌を平らにする s、「是 shì」は舌先を巻き上げる sh です。",
+      "ko": "「四 sì」는 혀를 편평하게(s), 「是 shì」는 혀끝을 말아 올려(sh) 발음합니다.",
+      "th": "四 (sì) วางลิ้นราบ (s) ส่วน 是 (shì) กระดกปลายลิ้นขึ้นด้านบน (sh)"
+    }
   },
   {
     "char": "五",
@@ -1157,6 +1169,9 @@
           "th": "ยิ่งมากยิ่งดี"
         }
       }
+    ],
+    "scenes": [
+      "shopping"
     ]
   },
   {
@@ -1214,7 +1229,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "shopping"
+    ]
   },
   {
     "char": "我",
@@ -2003,6 +2021,7 @@
         }
       }
     ],
+    "isCore50": true,
     "confusableTip": {
       "zh": "「日」中间只有一横（像太阳）；「目」中间有两横（像眼睛的两道眼睑）。",
       "en": "日 (sun) has ONE horizontal stroke inside; 目 (eye) has TWO horizontal strokes inside.",
@@ -2011,6 +2030,7 @@
       "ko": "「日」는 안쪽 가로획이 1개(해), 「目」는 2개(눈)입니다.",
       "th": "日 (พระอาทิตย์) มีขีดแนวนอนข้างใน 1 ขีด ส่วน 目 (ดวงตา) มี 2 ขีด"
     },
+    "visualSceneKey": "sun",
     "etymologyFamilyId": "family-ri"
   },
   {
@@ -2068,7 +2088,9 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "visualSceneKey": "moon"
   },
   {
     "char": "水",
@@ -2140,6 +2162,11 @@
         }
       }
     ],
+    "isCore50": true,
+    "scenes": [
+      "dining"
+    ],
+    "visualSceneKey": "water",
     "etymologyFamilyId": "family-shui"
   },
   {
@@ -2198,6 +2225,8 @@
       }
     ],
     "confusables": [],
+    "isCore50": true,
+    "visualSceneKey": "fire",
     "etymologyFamilyId": "family-huo"
   },
   {
@@ -2270,6 +2299,8 @@
         }
       }
     ],
+    "isCore50": true,
+    "visualSceneKey": "mountain",
     "etymologyFamilyId": "family-shan"
   },
   {
@@ -2331,6 +2362,7 @@
       "本",
       "禾"
     ],
+    "isCore50": true,
     "confusableTip": {
       "zh": "「木」是树；树根加一横是「本」（根本）；顶部加一撇像垂下的稻穗是「禾」。",
       "en": "木 is a tree; add a root bar → 本 (root/book); add a drooping grain stroke on top → 禾 (grain).",
@@ -2339,6 +2371,45 @@
       "ko": "「木」 뿌리에 한 획이면 「本」, 위에 벼 이삭 삐침이 있으면 「禾」입니다.",
       "th": "木 คือต้นไม้ เติมขีดที่รากเป็น 本 เติมขีดรวงข้าวด้านบนเป็น 禾"
     },
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：逛家具店或参观古建筑",
+        "en": "Context: Visiting traditional Chinese architecture",
+        "ru": "Ситуация: осмотр традиционной архитектуры",
+        "ja": "場面：伝統建築を見学する時",
+        "ko": "상황: 중국 전통 건축물 구경할 때",
+        "th": "สถานการณ์: ชมสถาปัตยกรรมจีนโบราณ"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "这座古建筑的柱子全是用木头做的吗？",
+          "pinyin": "Zhè zuò gǔjiànzhù de zhùzi quán shì yòng mùtou zuò de ma?",
+          "translations": {
+            "zh": "这座古建筑的柱子全是用木头做的吗？",
+            "en": "Are all the pillars of this ancient building made of wood?",
+            "ru": "Все колонны этого древнего здания сделаны из дерева?",
+            "ja": "この古建築の柱は全部木で作られているのですか？",
+            "ko": "이 고건축의 기둥은 모두 나무로 만들어졌나요?",
+            "th": "เสาของอาคารโบราณนี้ทำจากไม้ทั้งหมดเลยเหรอ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "是的！中国传统建筑特别擅长用木材。",
+          "pinyin": "Shì de! Zhōngguó chuántǒng jiànzhù tèbié shàncháng yòng mùcái.",
+          "translations": {
+            "zh": "是的！中国传统建筑特别擅长用木材。",
+            "en": "Yes! Traditional Chinese architecture excels in woodworking.",
+            "ru": "Да! Китайское зодчество славится работой по дереву.",
+            "ja": "はい！中国の伝統建築は木材を使うのが得意です。",
+            "ko": "네! 중국 전통 건축은 목재 활용이 아주 뛰어납니다.",
+            "th": "ใช่แล้ว! สถาปัตยกรรมจีนดั้งเดิมเก่งเรื่องงานไม้มาก"
+          }
+        }
+      ]
+    },
+    "visualSceneKey": "tree",
     "etymologyFamilyId": "family-mu"
   },
   {
@@ -2397,6 +2468,8 @@
       }
     ],
     "confusables": [],
+    "isCore50": true,
+    "visualSceneKey": "woods",
     "etymologyFamilyId": "family-mu"
   },
   {
@@ -2443,6 +2516,8 @@
       }
     ],
     "confusables": [],
+    "isCore50": true,
+    "visualSceneKey": "forest",
     "etymologyFamilyId": "family-mu"
   },
   {
@@ -2640,7 +2715,19 @@
           "th": "ลมอ่อนแดดสวย"
         }
       }
-    ]
+    ],
+    "phoneticConfusables": [
+      "分"
+    ],
+    "phoneticTip": {
+      "zh": "「分 fēn」（分钟）收前鼻音 -n；「风 fēng」（风景）收后鼻音 -ng，发音时口型略圆。",
+      "en": "分 (fēn, minute) finishes on -n; 风 (fēng, wind) opens slightly into back nasal -ng.",
+      "ru": "分 (fēn, минута) — передний -n; 风 (fēng, ветер) — задний -ng.",
+      "ja": "「分 fēn（分）」は前鼻音、「风 fēng（風）」は後鼻音で響かせます。",
+      "ko": "「分 fēn(분)」은 전비음 -n, 「风 fēng(바람)」은 후비음 -ng입니다.",
+      "th": "分 (fēn นาที) จบด้วย -n ส่วน 风 (fēng ลม) จบด้วยเสียงก้อง -ng"
+    },
+    "visualSceneKey": "rain"
   },
   {
     "char": "雨",
@@ -2697,7 +2784,9 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "visualSceneKey": "rain"
   },
   {
     "char": "云",
@@ -2764,7 +2853,8 @@
       "ja": "「去」の上は「土」、「云」の上は「二」です。",
       "ko": "「去」는 위가 「土」(세로획 있음), 「云」은 위가 「二」입니다.",
       "th": "去 (ไป) ด้านบนเป็น 土 (มีขีดตั้ง) ส่วน 云 (เมฆ) ด้านบนเป็น 二"
-    }
+    },
+    "visualSceneKey": "rain"
   },
   {
     "char": "天",
@@ -3005,7 +3095,19 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "phoneticConfusables": [
+      "新"
+    ],
+    "phoneticTip": {
+      "zh": "「新 xīn」（新年）是前鼻音 -in；「星 xīng」（星期/星星）是后鼻音 -ing。",
+      "en": "新 (xīn, new) uses front nasal -in; 星 (xīng, star/week) uses back nasal -ing.",
+      "ru": "新 (xīn, новый) — передний -in; 星 (xīng, звезда) — задний -ing.",
+      "ja": "「新 xīn（新しい）」は -in、「星 xīng（星・曜日）」は -ing です。",
+      "ko": "「新 xīn(새롭다)」은 -in, 「星 xīng(별·요일)」은 -ing입니다.",
+      "th": "新 (xīn ใหม่) เป็น -in ส่วน 星 (xīng ดาว/สัปดาห์) เป็น -ing"
+    },
+    "visualSceneKey": "moon"
   },
   {
     "char": "光",
@@ -3120,6 +3222,7 @@
       }
     ],
     "confusables": [],
+    "visualSceneKey": "sunmoon",
     "etymologyFamilyId": "family-ri"
   },
   {
@@ -3190,6 +3293,7 @@
       "ko": "부수로 구별: 讠(말)→请, 氵(물)→清, 忄(마음)→情, 日(해)→晴.",
       "th": "ดูหมวดนำข้างซ้าย: 讠(พูด)→请, 氵(น้ำ)→清, 忄(ใจ)→情, 日(แดด)→晴"
     },
+    "visualSceneKey": "sun",
     "etymologyFamilyId": "family-ri"
   },
   {
@@ -3293,6 +3397,7 @@
       }
     ],
     "confusables": [],
+    "visualSceneKey": "sun",
     "etymologyFamilyId": "family-ri"
   },
   {
@@ -3350,7 +3455,8 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "visualSceneKey": "moon"
   },
   {
     "char": "年",
@@ -3579,7 +3685,18 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "phoneticConfusables": [
+      "风"
+    ],
+    "phoneticTip": {
+      "zh": "「分 fēn」（分钟）收前鼻音 -n；「风 fēng」（风景）收后鼻音 -ng，发音时口型略圆。",
+      "en": "分 (fēn, minute) finishes on -n; 风 (fēng, wind) opens slightly into back nasal -ng.",
+      "ru": "分 (fēn, минута) — передний -n; 风 (fēng, ветер) — задний -ng.",
+      "ja": "「分 fēn（分）」は前鼻音、「风 fēng（風）」は後鼻音で響かせます。",
+      "ko": "「分 fēn(분)」은 전비음 -n, 「风 fēng(바람)」은 후비음 -ng입니다.",
+      "th": "分 (fēn นาที) จบด้วย -n ส่วน 风 (fēng ลม) จบด้วยเสียงก้อง -ng"
+    }
   },
   {
     "char": "半",
@@ -3693,7 +3810,18 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "phoneticConfusables": [
+      "京"
+    ],
+    "phoneticTip": {
+      "zh": "「今 jīn」（今天）收音短促靠前；「京 jīng」（北京）收音圆润靠后。对比读“今天去北京”最有效！",
+      "en": "今 (jīn, today) ends forward with -n; 京 (jīng, Beijing) resonates in the back with -ng. Practice “今天去北京”!",
+      "ru": "今 (jīn) заканчивается спереди на -n; 京 (jīng) резонирует сзади на -ng.",
+      "ja": "「今 jīn（今日）」は前鼻音、「京 jīng（北京）」は後鼻音。「今天去北京」で練習！",
+      "ko": "「今 jīn(오늘)」은 앞쪽 -n, 「京 jīng(베이징)」은 뒤쪽 -ng 울림입니다.",
+      "th": "今 (jīn วันนี้) เสียงจบด้านหน้า -n ส่วน 京 (jīng ปักกิ่ง) เสียงก้องท้าย -ng"
+    }
   },
   {
     "char": "昨",
@@ -4388,6 +4516,9 @@
     "confusables": [
       "右"
     ],
+    "scenes": [
+      "transport"
+    ],
     "confusableTip": {
       "zh": "口诀：左下「工」（左工），右下「口」（右口，右手吃饭喂进嘴里）。",
       "en": "左 (left) has 工 inside; 右 (right) has 口 (mouth) inside.",
@@ -4455,6 +4586,9 @@
     "confusables": [
       "左"
     ],
+    "scenes": [
+      "transport"
+    ],
     "confusableTip": {
       "zh": "口诀：左下「工」（左工），右下「口」（右口，右手吃饭喂进嘴里）。",
       "en": "左 (left) has 工 inside; 右 (right) has 口 (mouth) inside.",
@@ -4462,6 +4596,44 @@
       "ja": "「左」の下は「工」、「右」の下は「口」です。",
       "ko": "「左」 아래는 「工」, 「右」 아래는 「口」입니다.",
       "th": "左 (ซ้าย) ข้างล่างคือ 工 ส่วน 右 (ขวา) ข้างล่างคือ 口"
+    },
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：在街头询问去地铁站的路线",
+        "en": "Context: Asking for directions to the subway station",
+        "ru": "Ситуация: как пройти к метро",
+        "ja": "場面：街で地下鉄の駅への道を尋ねる",
+        "ko": "상황: 거리에서 지하철역 길 묻기",
+        "th": "สถานการณ์: ถามทางไปสถานีรถไฟฟ้าใต้ดิน"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "请问去地铁站怎么走？离这里远吗？",
+          "pinyin": "Qǐngwèn qù dìtiězhàn zěnme zǒu? Lí zhèlǐ yuǎn ma?",
+          "translations": {
+            "zh": "请问去地铁站怎么走？离这里远吗？",
+            "en": "Excuse me, how do I get to the subway station? Is it far?",
+            "ru": "Скажите, как пройти к станции метро? Это далеко?",
+            "ja": "すみません、地下鉄の駅へはどう行きますか？遠いですか？",
+            "ko": "실례지만 지하철역에 어떻게 가나요? 여기서 먼가요?",
+            "th": "ขอโทษครับ ไปสถานีรถไฟฟ้าใต้ดินอย่างไร ไกลจากที่นี่ไหมครับ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "不远！往前走到路口向右转，五分钟就能看见车站。",
+          "pinyin": "Bù yuǎn! Wǎng qián zǒu dào lùkǒu xiàng yòu zhuǎn, wǔ fēnzhōng jiù néng kànjiàn chēzhàn.",
+          "translations": {
+            "zh": "不远！往前走到路口向右转，五分钟就能看见车站。",
+            "en": "Not far! Walk straight to the corner and turn right—you will see the station in 5 minutes.",
+            "ru": "Недалеко! Идите прямо до перекрёстка и направо — через пять минут увидите станцию.",
+            "ja": "遠くありません！まっすぐ進んで角を右に曲がれば5分で駅が見えます。",
+            "ko": "멀지 않아요! 앞으로 쭉 가다 사거리에서 오른쪽으로 돌면 5분이면 역이 보여요.",
+            "th": "ไม่ไกลครับ เดินตรงไปถึงทางแยกแล้วเลี้ยวขวา เดินห้านาทีก็เห็นสถานีแล้ว"
+          }
+        }
+      ]
     }
   },
   {
@@ -4519,7 +4691,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "transport"
+    ]
   },
   {
     "char": "后",
@@ -5032,7 +5207,8 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true
   },
   {
     "char": "爸",
@@ -5477,6 +5653,7 @@
     "confusables": [
       "了"
     ],
+    "isCore50": true,
     "confusableTip": {
       "zh": "「子」中间有一长横（像孩子张开双臂）；「了」没有横画。",
       "en": "子 (child) has a horizontal bar across the middle; 了 (completed particle) has no bar.",
@@ -5484,6 +5661,17 @@
       "ja": "「子」には横線があり、「了」にはありません。",
       "ko": "「子」에는 가운데 가로획이 있고, 「了」에는 없습니다.",
       "th": "子 (เด็ก) มีขีดแนวนอนพาดกลาง ส่วน 了 ไม่มีขีดแนวนอน"
+    },
+    "phoneticConfusables": [
+      "只"
+    ],
+    "phoneticTip": {
+      "zh": "「子 zǐ」声母是平舌音 z；「只 zhǐ」声母是翘舌音 zh。试着交替读“孩子”和“只有”感受舌位！",
+      "en": "子 (zǐ) starts with flat z; 只 (zhǐ) starts with curled-back zh. Alternate reading 孩子 and 只有!",
+      "ru": "В 子 (zǐ) плоский z, в 只 (zhǐ) ретрофлексный zh. Попробуйте чередовать!",
+      "ja": "「子 zǐ」は平舌音 z、「只 zhǐ」はそり舌音 zh。交互に聴き比べてみましょう！",
+      "ko": "「子 zǐ」는 평설음 z, 「只 zhǐ」는 권설음 zh입니다. 번갈아 들으며 차이를 느껴 보세요!",
+      "th": "子 (zǐ) ออกเสียงลิ้นราบ z ส่วน 只 (zhǐ) กระดกลิ้น zh ลองกดฟังสลับกันดู!"
     }
   },
   {
@@ -5769,7 +5957,11 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "campus"
+    ]
   },
   {
     "char": "生",
@@ -5883,7 +6075,50 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "campus"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：汉语教室课前交流",
+        "en": "Context: Before Chinese class in the classroom",
+        "ru": "Ситуация: перед уроком в аудитории",
+        "ja": "場面：中国語クラスの授業前",
+        "ko": "상황: 중국어 수업 시작 전 교실",
+        "th": "สถานการณ์: ก่อนเข้าเรียนในห้องเรียนภาษาจีน"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "你好！你今天带汉语书了吗？我们马上要上课了。",
+          "pinyin": "Nǐ hǎo! Nǐ jīntiān dài Hànyǔ shū le ma? Wǒmen mǎshàng yào shàngkè le.",
+          "translations": {
+            "zh": "你好！你今天带汉语书了吗？我们马上要上课了。",
+            "en": "Hi! Did you bring your Chinese book today? Class is about to start.",
+            "ru": "Привет! Ты взял сегодня учебник китайского? Урок скоро начнётся.",
+            "ja": "こんにちは！今日中国語の教科書を持ってきましたか？もうすぐ授業です。",
+            "ko": "안녕! 오늘 중국어 책 가져왔어? 곧 수업 시작해.",
+            "th": "สวัสดี! วันนี้เอาหนังสือภาษาจีนมาไหม ใกล้จะเริ่มเรียนแล้วนะ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "带了！我想先读一遍课文，再练习写几个新字。",
+          "pinyin": "Dài le! Wǒ xiǎng xiān dú yībiàn kèwén, zài liànxí xiě jǐ gè xīnzì.",
+          "translations": {
+            "zh": "带了！我想先读一遍课文，再练习写几个新字。",
+            "en": "Yes! I want to read the text once first, then practice writing a few new characters.",
+            "ru": "Да! Сначала хочу прочитать текст, а потом потренироваться писать новые знаки.",
+            "ja": "持ってきたよ！まず本文を読んでから、新しい漢字をいくつか書く練習をするつもり。",
+            "ko": "가져왔어! 먼저 본문을 한 번 읽고 새 한자 몇 개 써 보려고 해.",
+            "th": "เอามาสิ! ฉันอยากอ่านบทเรียนหนึ่งรอบก่อน แล้วค่อยฝึกเขียนอักษรใหม่สักสองสามตัว"
+          }
+        }
+      ]
+    },
+    "visualSceneKey": "campus"
   },
   {
     "char": "校",
@@ -5940,7 +6175,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "campus"
+    ]
   },
   {
     "char": "班",
@@ -5997,7 +6235,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "campus"
+    ]
   },
   {
     "char": "课",
@@ -6054,7 +6295,50 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "campus"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：汉语教室课前交流",
+        "en": "Context: Before Chinese class in the classroom",
+        "ru": "Ситуация: перед уроком в аудитории",
+        "ja": "場面：中国語クラスの授業前",
+        "ko": "상황: 중국어 수업 시작 전 교실",
+        "th": "สถานการณ์: ก่อนเข้าเรียนในห้องเรียนภาษาจีน"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "你好！你今天带汉语书了吗？我们马上要上课了。",
+          "pinyin": "Nǐ hǎo! Nǐ jīntiān dài Hànyǔ shū le ma? Wǒmen mǎshàng yào shàngkè le.",
+          "translations": {
+            "zh": "你好！你今天带汉语书了吗？我们马上要上课了。",
+            "en": "Hi! Did you bring your Chinese book today? Class is about to start.",
+            "ru": "Привет! Ты взял сегодня учебник китайского? Урок скоро начнётся.",
+            "ja": "こんにちは！今日中国語の教科書を持ってきましたか？もうすぐ授業です。",
+            "ko": "안녕! 오늘 중국어 책 가져왔어? 곧 수업 시작해.",
+            "th": "สวัสดี! วันนี้เอาหนังสือภาษาจีนมาไหม ใกล้จะเริ่มเรียนแล้วนะ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "带了！我想先读一遍课文，再练习写几个新字。",
+          "pinyin": "Dài le! Wǒ xiǎng xiān dú yībiàn kèwén, zài liànxí xiě jǐ gè xīnzì.",
+          "translations": {
+            "zh": "带了！我想先读一遍课文，再练习写几个新字。",
+            "en": "Yes! I want to read the text once first, then practice writing a few new characters.",
+            "ru": "Да! Сначала хочу прочитать текст, а потом потренироваться писать новые знаки.",
+            "ja": "持ってきたよ！まず本文を読んでから、新しい漢字をいくつか書く練習をするつもり。",
+            "ko": "가져왔어! 먼저 본문을 한 번 읽고 새 한자 몇 개 써 보려고 해.",
+            "th": "เอามาสิ! ฉันอยากอ่านบทเรียนหนึ่งรอบก่อน แล้วค่อยฝึกเขียนอักษรใหม่สักสองสามตัว"
+          }
+        }
+      ]
+    },
+    "visualSceneKey": "campus"
   },
   {
     "char": "书",
@@ -6111,7 +6395,50 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "campus"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：汉语教室课前交流",
+        "en": "Context: Before Chinese class in the classroom",
+        "ru": "Ситуация: перед уроком в аудитории",
+        "ja": "場面：中国語クラスの授業前",
+        "ko": "상황: 중국어 수업 시작 전 교실",
+        "th": "สถานการณ์: ก่อนเข้าเรียนในห้องเรียนภาษาจีน"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "你好！你今天带汉语书了吗？我们马上要上课了。",
+          "pinyin": "Nǐ hǎo! Nǐ jīntiān dài Hànyǔ shū le ma? Wǒmen mǎshàng yào shàngkè le.",
+          "translations": {
+            "zh": "你好！你今天带汉语书了吗？我们马上要上课了。",
+            "en": "Hi! Did you bring your Chinese book today? Class is about to start.",
+            "ru": "Привет! Ты взял сегодня учебник китайского? Урок скоро начнётся.",
+            "ja": "こんにちは！今日中国語の教科書を持ってきましたか？もうすぐ授業です。",
+            "ko": "안녕! 오늘 중국어 책 가져왔어? 곧 수업 시작해.",
+            "th": "สวัสดี! วันนี้เอาหนังสือภาษาจีนมาไหม ใกล้จะเริ่มเรียนแล้วนะ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "带了！我想先读一遍课文，再练习写几个新字。",
+          "pinyin": "Dài le! Wǒ xiǎng xiān dú yībiàn kèwén, zài liànxí xiě jǐ gè xīnzì.",
+          "translations": {
+            "zh": "带了！我想先读一遍课文，再练习写几个新字。",
+            "en": "Yes! I want to read the text once first, then practice writing a few new characters.",
+            "ru": "Да! Сначала хочу прочитать текст, а потом потренироваться писать новые знаки.",
+            "ja": "持ってきたよ！まず本文を読んでから、新しい漢字をいくつか書く練習をするつもり。",
+            "ko": "가져왔어! 먼저 본문을 한 번 읽고 새 한자 몇 개 써 보려고 해.",
+            "th": "เอามาสิ! ฉันอยากอ่านบทเรียนหนึ่งรอบก่อน แล้วค่อยฝึกเขียนอักษรใหม่สักสองสามตัว"
+          }
+        }
+      ]
+    },
+    "visualSceneKey": "campus"
   },
   {
     "char": "字",
@@ -6168,7 +6495,11 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "campus"
+    ]
   },
   {
     "char": "词",
@@ -6225,7 +6556,60 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "campus"
+    ],
+    "phoneticConfusables": [
+      "吃"
+    ],
+    "phoneticTip": {
+      "zh": "「词 cí」发平舌送气音 c（生词）；「吃 chī」发翘舌送气音 ch（吃饭），两者都要送气但舌尖位置不同。",
+      "en": "Both c (词) and ch (吃) are aspirated, but 词 keeps the tongue flat while 吃 curls it upward.",
+      "ru": "Оба звука с придыханием, но при 词 язык плоский (c), а при 吃 — загнут вверх (ch).",
+      "ja": "どちらも有気音ですが、「词」は平舌 c、「吃」はそり舌 ch で舌の位置が違います。",
+      "ko": "둘 다 거센소리이지만 「词」는 평설음 c, 「吃」는 권설음 ch로 혀 위치가 다릅니다.",
+      "th": "ทั้งคู่พ่นลมเหมือนกัน แต่ 词 ลิ้นราบ ส่วน 吃 ต้องกระดกปลายลิ้นขึ้น"
+    },
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：向老师请教生词与发音",
+        "en": "Context: Asking the teacher about a new word",
+        "ru": "Ситуация: вопрос учителю о новом слове",
+        "ja": "場面：先生に単語や発音を質問する",
+        "ko": "상황: 선생님께 새 단어와 발음 여쭤보기",
+        "th": "สถานการณ์: ถามคำศัพท์และการออกเสียงกับครู"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "老师，请问“词”和“吃”怎么区分读音？",
+          "pinyin": "Lǎoshī, qǐngwèn \"cí\" hé \"chī\" zěnme qūfēn dúyīn?",
+          "translations": {
+            "zh": "老师，请问“词”和“吃”怎么区分读音？",
+            "en": "Teacher, how do we tell the pronunciation of 词 (cí) and 吃 (chī) apart?",
+            "ru": "Учитель, как различить произношение «词» (cí) и «吃» (chī)?",
+            "ja": "先生、「词（cí）」と「吃（chī）」の発音はどう区別しますか？",
+            "ko": "선생님, ‘词(cí)’와 ‘吃(chī)’ 발음을 어떻게 구별하나요?",
+            "th": "คุณครูครับ 词 (cí) กับ 吃 (chī) แยกเสียงอ่านอย่างไรครับ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "好问题！读“词”舌尖放平，读“吃”舌尖要轻轻翘起来。",
+          "pinyin": "Hǎo wèntí! Dú \"cí\" shéjiān fàngpíng, dú \"chī\" shéjiān yào qīngqīng qiàoqǐlái.",
+          "translations": {
+            "zh": "好问题！读“词”舌尖放平，读“吃”舌尖要轻轻翘起来。",
+            "en": "Great question! Keep your tongue flat for 词 (c), and curl it gently back for 吃 (ch).",
+            "ru": "Отличный вопрос! Для «词» язык плоский, а для «吃» кончик языка слегка загибается назад.",
+            "ja": "良い質問ですね！「词」は舌を平らに、「吃」は舌先を軽く巻き上げます。",
+            "ko": "좋은 질문이에요! ‘词’는 혀를 편평하게, ‘吃’는 혀끝을 살짝 말아 올려 발음해요.",
+            "th": "คำถามดีมาก! ออกเสียง 词 ให้ปลายลิ้นราบ ส่วน 吃 ให้กระดกปลายลิ้นขึ้นเบาๆ"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "语",
@@ -6413,6 +6797,7 @@
         }
       }
     ],
+    "isCore50": true,
     "confusableTip": {
       "zh": "「日」中间只有一横（像太阳）；「目」中间有两横（像眼睛的两道眼睑）。",
       "en": "日 (sun) has ONE horizontal stroke inside; 目 (eye) has TWO horizontal strokes inside.",
@@ -6866,7 +7251,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "dining"
+    ]
   },
   {
     "char": "身",
@@ -7220,6 +7608,9 @@
       "木",
       "禾"
     ],
+    "scenes": [
+      "campus"
+    ],
     "confusableTip": {
       "zh": "「木」是树；树根加一横是「本」（根本）；顶部加一撇像垂下的稻穗是「禾」。",
       "en": "木 is a tree; add a root bar → 本 (root/book); add a drooping grain stroke on top → 禾 (grain).",
@@ -7228,6 +7619,7 @@
       "ko": "「木」 뿌리에 한 획이면 「本」, 위에 벼 이삭 삐침이 있으면 「禾」입니다.",
       "th": "木 คือต้นไม้ เติมขีดที่รากเป็น 本 เติมขีดรวงข้าวด้านบนเป็น 禾"
     },
+    "visualSceneKey": "tree",
     "etymologyFamilyId": "family-mu"
   },
   {
@@ -7285,7 +7677,19 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "phoneticConfusables": [
+      "四"
+    ],
+    "phoneticTip": {
+      "zh": "「四 sì」发平舌音 s（舌尖平伸靠近下齿背）；「是 shì」发翘舌音 sh（舌尖向上翘起靠近硬腭）。",
+      "en": "四 (sì) uses flat tongue s; 是 (shì) curls the tongue tip upward for retroflex sh.",
+      "ru": "В 四 (sì) язык плоский (s); в 是 (shì) кончик языка поднят вверх (sh).",
+      "ja": "「四 sì」は舌を平らにする s、「是 shì」は舌先を巻き上げる sh です。",
+      "ko": "「四 sì」는 혀를 편평하게(s), 「是 shì」는 혀끝을 말아 올려(sh) 발음합니다.",
+      "th": "四 (sì) วางลิ้นราบ (s) ส่วน 是 (shì) กระดกปลายลิ้นขึ้นด้านบน (sh)"
+    }
   },
   {
     "char": "有",
@@ -7459,6 +7863,10 @@
     "confusables": [
       "云"
     ],
+    "isCore50": true,
+    "scenes": [
+      "transport"
+    ],
     "confusableTip": {
       "zh": "「去」上面是「土」（有竖画）；「云」上面是「二」（无竖画）。",
       "en": "去 (go) has 土 on top (with a vertical stroke); 云 (cloud) has 二 on top (no vertical stroke).",
@@ -7525,6 +7933,10 @@
     ],
     "confusables": [
       "米"
+    ],
+    "isCore50": true,
+    "scenes": [
+      "transport"
     ],
     "confusableTip": {
       "zh": "「来」最上面有一短横；「米」最上面是点、撇，没有顶部横画。",
@@ -7704,7 +8116,49 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "transport"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：在街头询问去地铁站的路线",
+        "en": "Context: Asking for directions to the subway station",
+        "ru": "Ситуация: как пройти к метро",
+        "ja": "場面：街で地下鉄の駅への道を尋ねる",
+        "ko": "상황: 거리에서 지하철역 길 묻기",
+        "th": "สถานการณ์: ถามทางไปสถานีรถไฟฟ้าใต้ดิน"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "请问去地铁站怎么走？离这里远吗？",
+          "pinyin": "Qǐngwèn qù dìtiězhàn zěnme zǒu? Lí zhèlǐ yuǎn ma?",
+          "translations": {
+            "zh": "请问去地铁站怎么走？离这里远吗？",
+            "en": "Excuse me, how do I get to the subway station? Is it far?",
+            "ru": "Скажите, как пройти к станции метро? Это далеко?",
+            "ja": "すみません、地下鉄の駅へはどう行きますか？遠いですか？",
+            "ko": "실례지만 지하철역에 어떻게 가나요? 여기서 먼가요?",
+            "th": "ขอโทษครับ ไปสถานีรถไฟฟ้าใต้ดินอย่างไร ไกลจากที่นี่ไหมครับ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "不远！往前走到路口向右转，五分钟就能看见车站。",
+          "pinyin": "Bù yuǎn! Wǎng qián zǒu dào lùkǒu xiàng yòu zhuǎn, wǔ fēnzhōng jiù néng kànjiàn chēzhàn.",
+          "translations": {
+            "zh": "不远！往前走到路口向右转，五分钟就能看见车站。",
+            "en": "Not far! Walk straight to the corner and turn right—you will see the station in 5 minutes.",
+            "ru": "Недалеко! Идите прямо до перекрёстка и направо — через пять минут увидите станцию.",
+            "ja": "遠くありません！まっすぐ進んで角を右に曲がれば5分で駅が見えます。",
+            "ko": "멀지 않아요! 앞으로 쭉 가다 사거리에서 오른쪽으로 돌면 5분이면 역이 보여요.",
+            "th": "ไม่ไกลครับ เดินตรงไปถึงทางแยกแล้วเลี้ยวขวา เดินห้านาทีก็เห็นสถานีแล้ว"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "跑",
@@ -7863,7 +8317,49 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "transport"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：在街头询问去地铁站的路线",
+        "en": "Context: Asking for directions to the subway station",
+        "ru": "Ситуация: как пройти к метро",
+        "ja": "場面：街で地下鉄の駅への道を尋ねる",
+        "ko": "상황: 거리에서 지하철역 길 묻기",
+        "th": "สถานการณ์: ถามทางไปสถานีรถไฟฟ้าใต้ดิน"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "请问去地铁站怎么走？离这里远吗？",
+          "pinyin": "Qǐngwèn qù dìtiězhàn zěnme zǒu? Lí zhèlǐ yuǎn ma?",
+          "translations": {
+            "zh": "请问去地铁站怎么走？离这里远吗？",
+            "en": "Excuse me, how do I get to the subway station? Is it far?",
+            "ru": "Скажите, как пройти к станции метро? Это далеко?",
+            "ja": "すみません、地下鉄の駅へはどう行きますか？遠いですか？",
+            "ko": "실례지만 지하철역에 어떻게 가나요? 여기서 먼가요?",
+            "th": "ขอโทษครับ ไปสถานีรถไฟฟ้าใต้ดินอย่างไร ไกลจากที่นี่ไหมครับ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "不远！往前走到路口向右转，五分钟就能看见车站。",
+          "pinyin": "Bù yuǎn! Wǎng qián zǒu dào lùkǒu xiàng yòu zhuǎn, wǔ fēnzhōng jiù néng kànjiàn chēzhàn.",
+          "translations": {
+            "zh": "不远！往前走到路口向右转，五分钟就能看见车站。",
+            "en": "Not far! Walk straight to the corner and turn right—you will see the station in 5 minutes.",
+            "ru": "Недалеко! Идите прямо до перекрёстка и направо — через пять минут увидите станцию.",
+            "ja": "遠くありません！まっすぐ進んで角を右に曲がれば5分で駅が見えます。",
+            "ko": "멀지 않아요! 앞으로 쭉 가다 사거리에서 오른쪽으로 돌면 5분이면 역이 보여요.",
+            "th": "ไม่ไกลครับ เดินตรงไปถึงทางแยกแล้วเลี้ยวขวา เดินห้านาทีก็เห็นสถานีแล้ว"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "住",
@@ -7977,7 +8473,60 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "dining"
+    ],
+    "phoneticConfusables": [
+      "词"
+    ],
+    "phoneticTip": {
+      "zh": "「词 cí」发平舌送气音 c（生词）；「吃 chī」发翘舌送气音 ch（吃饭），两者都要送气但舌尖位置不同。",
+      "en": "Both c (词) and ch (吃) are aspirated, but 词 keeps the tongue flat while 吃 curls it upward.",
+      "ru": "Оба звука с придыханием, но при 词 язык плоский (c), а при 吃 — загнут вверх (ch).",
+      "ja": "どちらも有気音ですが、「词」は平舌 c、「吃」はそり舌 ch で舌の位置が違います。",
+      "ko": "둘 다 거센소리이지만 「词」는 평설음 c, 「吃」는 권설음 ch로 혀 위치가 다릅니다.",
+      "th": "ทั้งคู่พ่นลมเหมือนกัน แต่ 词 ลิ้นราบ ส่วน 吃 ต้องกระดกปลายลิ้นขึ้น"
+    },
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：中午在学校食堂/餐馆点菜",
+        "en": "Context: Ordering lunch at a restaurant",
+        "ru": "Ситуация: заказ обеда в ресторане",
+        "ja": "場面：レストランで昼食を注文する",
+        "ko": "상황: 식당에서 점심 주문하기",
+        "th": "สถานการณ์: สั่งอาหารกลางวันที่ร้านอาหาร"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "中午想吃米饭还是面条？这家饭馆的青菜很好吃。",
+          "pinyin": "Zhōngwǔ xiǎng chī mǐfàn háishi miàntiáo? Zhè jiā fànguǎn de qīngcài hěn hǎochī.",
+          "translations": {
+            "zh": "中午想吃米饭还是面条？这家饭馆的青菜很好吃。",
+            "en": "Would you like rice or noodles for lunch? The greens here are delicious.",
+            "ru": "На обед хочешь рис или лапшу? Овощи в этом ресторане очень вкусные.",
+            "ja": "お昼はご飯と麺どちらがいい？ここの青菜炒めは美味しいよ。",
+            "ko": "점심에 밥 먹을래, 면 먹을래? 여기 채소 요리가 아주 맛있어.",
+            "th": "มื้อเที่ยงอยากกินข้าวหรือบะหมี่ดี ผัดผักร้านนี้อร่อยมากเลยนะ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "我要一碗米饭、一份青菜，再来一杯热茶！",
+          "pinyin": "Wǒ yào yī wǎn mǐfàn, yī fèn qīngcài, zài lái yī bēi rèchá!",
+          "translations": {
+            "zh": "我要一碗米饭、一份青菜，再来一杯热茶！",
+            "en": "I will have a bowl of rice, one plate of greens, and a cup of hot tea!",
+            "ru": "Мне тарелку риса, порцию овощей и чашку горячего чая!",
+            "ja": "ご飯一杯と青菜一皿、それに温かいお茶を一杯ください！",
+            "ko": "밥 한 공기랑 채소 요리 하나, 그리고 따뜻한 차 한 잔 주세요!",
+            "th": "เอาข้าวหนึ่งถ้วย ผัดผักหนึ่งจาน แล้วก็ชาร้อนอีกหนึ่งแก้วครับ!"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "喝",
@@ -8034,7 +8583,49 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "dining"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：中午在学校食堂/餐馆点菜",
+        "en": "Context: Ordering lunch at a restaurant",
+        "ru": "Ситуация: заказ обеда в ресторане",
+        "ja": "場面：レストランで昼食を注文する",
+        "ko": "상황: 식당에서 점심 주문하기",
+        "th": "สถานการณ์: สั่งอาหารกลางวันที่ร้านอาหาร"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "中午想吃米饭还是面条？这家饭馆的青菜很好吃。",
+          "pinyin": "Zhōngwǔ xiǎng chī mǐfàn háishi miàntiáo? Zhè jiā fànguǎn de qīngcài hěn hǎochī.",
+          "translations": {
+            "zh": "中午想吃米饭还是面条？这家饭馆的青菜很好吃。",
+            "en": "Would you like rice or noodles for lunch? The greens here are delicious.",
+            "ru": "На обед хочешь рис или лапшу? Овощи в этом ресторане очень вкусные.",
+            "ja": "お昼はご飯と麺どちらがいい？ここの青菜炒めは美味しいよ。",
+            "ko": "점심에 밥 먹을래, 면 먹을래? 여기 채소 요리가 아주 맛있어.",
+            "th": "มื้อเที่ยงอยากกินข้าวหรือบะหมี่ดี ผัดผักร้านนี้อร่อยมากเลยนะ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "我要一碗米饭、一份青菜，再来一杯热茶！",
+          "pinyin": "Wǒ yào yī wǎn mǐfàn, yī fèn qīngcài, zài lái yī bēi rèchá!",
+          "translations": {
+            "zh": "我要一碗米饭、一份青菜，再来一杯热茶！",
+            "en": "I will have a bowl of rice, one plate of greens, and a cup of hot tea!",
+            "ru": "Мне тарелку риса, порцию овощей и чашку горячего чая!",
+            "ja": "ご飯一杯と青菜一皿、それに温かいお茶を一杯ください！",
+            "ko": "밥 한 공기랑 채소 요리 하나, 그리고 따뜻한 차 한 잔 주세요!",
+            "th": "เอาข้าวหนึ่งถ้วย ผัดผักหนึ่งจาน แล้วก็ชาร้อนอีกหนึ่งแก้วครับ!"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "睡",
@@ -8320,7 +8911,49 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "campus"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：汉语教室课前交流",
+        "en": "Context: Before Chinese class in the classroom",
+        "ru": "Ситуация: перед уроком в аудитории",
+        "ja": "場面：中国語クラスの授業前",
+        "ko": "상황: 중국어 수업 시작 전 교실",
+        "th": "สถานการณ์: ก่อนเข้าเรียนในห้องเรียนภาษาจีน"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "你好！你今天带汉语书了吗？我们马上要上课了。",
+          "pinyin": "Nǐ hǎo! Nǐ jīntiān dài Hànyǔ shū le ma? Wǒmen mǎshàng yào shàngkè le.",
+          "translations": {
+            "zh": "你好！你今天带汉语书了吗？我们马上要上课了。",
+            "en": "Hi! Did you bring your Chinese book today? Class is about to start.",
+            "ru": "Привет! Ты взял сегодня учебник китайского? Урок скоро начнётся.",
+            "ja": "こんにちは！今日中国語の教科書を持ってきましたか？もうすぐ授業です。",
+            "ko": "안녕! 오늘 중국어 책 가져왔어? 곧 수업 시작해.",
+            "th": "สวัสดี! วันนี้เอาหนังสือภาษาจีนมาไหม ใกล้จะเริ่มเรียนแล้วนะ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "带了！我想先读一遍课文，再练习写几个新字。",
+          "pinyin": "Dài le! Wǒ xiǎng xiān dú yībiàn kèwén, zài liànxí xiě jǐ gè xīnzì.",
+          "translations": {
+            "zh": "带了！我想先读一遍课文，再练习写几个新字。",
+            "en": "Yes! I want to read the text once first, then practice writing a few new characters.",
+            "ru": "Да! Сначала хочу прочитать текст, а потом потренироваться писать новые знаки.",
+            "ja": "持ってきたよ！まず本文を読んでから、新しい漢字をいくつか書く練習をするつもり。",
+            "ko": "가져왔어! 먼저 본문을 한 번 읽고 새 한자 몇 개 써 보려고 해.",
+            "th": "เอามาสิ! ฉันอยากอ่านบทเรียนหนึ่งรอบก่อน แล้วค่อยฝึกเขียนอักษรใหม่สักสองสามตัว"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "写",
@@ -8377,7 +9010,49 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "campus"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：汉语教室课前交流",
+        "en": "Context: Before Chinese class in the classroom",
+        "ru": "Ситуация: перед уроком в аудитории",
+        "ja": "場面：中国語クラスの授業前",
+        "ko": "상황: 중국어 수업 시작 전 교실",
+        "th": "สถานการณ์: ก่อนเข้าเรียนในห้องเรียนภาษาจีน"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "你好！你今天带汉语书了吗？我们马上要上课了。",
+          "pinyin": "Nǐ hǎo! Nǐ jīntiān dài Hànyǔ shū le ma? Wǒmen mǎshàng yào shàngkè le.",
+          "translations": {
+            "zh": "你好！你今天带汉语书了吗？我们马上要上课了。",
+            "en": "Hi! Did you bring your Chinese book today? Class is about to start.",
+            "ru": "Привет! Ты взял сегодня учебник китайского? Урок скоро начнётся.",
+            "ja": "こんにちは！今日中国語の教科書を持ってきましたか？もうすぐ授業です。",
+            "ko": "안녕! 오늘 중국어 책 가져왔어? 곧 수업 시작해.",
+            "th": "สวัสดี! วันนี้เอาหนังสือภาษาจีนมาไหม ใกล้จะเริ่มเรียนแล้วนะ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "带了！我想先读一遍课文，再练习写几个新字。",
+          "pinyin": "Dài le! Wǒ xiǎng xiān dú yībiàn kèwén, zài liànxí xiě jǐ gè xīnzì.",
+          "translations": {
+            "zh": "带了！我想先读一遍课文，再练习写几个新字。",
+            "en": "Yes! I want to read the text once first, then practice writing a few new characters.",
+            "ru": "Да! Сначала хочу прочитать текст, а потом потренироваться писать новые знаки.",
+            "ja": "持ってきたよ！まず本文を読んでから、新しい漢字をいくつか書く練習をするつもり。",
+            "ko": "가져왔어! 먼저 본문을 한 번 읽고 새 한자 몇 개 써 보려고 해.",
+            "th": "เอามาสิ! ฉันอยากอ่านบทเรียนหนึ่งรอบก่อน แล้วค่อยฝึกเขียนอักษรใหม่สักสองสามตัว"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "问",
@@ -8438,6 +9113,10 @@
       "间",
       "闻"
     ],
+    "isCore50": true,
+    "scenes": [
+      "campus"
+    ],
     "confusableTip": {
       "zh": "都是「门」框：门里有「口」是问（提问），有「日」是间（房间/时间），有「耳」是闻（听闻）。",
       "en": "All inside 门 (door): 口 mouth → 问 (ask); 日 sun → 间 (room/time); 耳 ear → 闻 (hear/news).",
@@ -8445,6 +9124,44 @@
       "ja": "「门」の中身で区別：口→问（問う）、日→间（間）、耳→闻（聞く）。",
       "ko": "「门」 안의 글자로 구별: 口→问(묻다), 日→间(사이/방), 耳→闻(듣다).",
       "th": "กรอบ 门 เหมือนกัน ดูข้างใน: 口(ปาก)→问(ถาม), 日(อาทิตย์)→间(ห้อง/เวลา), 耳(หู)→闻(ได้ยิน/ข่าว)"
+    },
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：向老师请教生词与发音",
+        "en": "Context: Asking the teacher about a new word",
+        "ru": "Ситуация: вопрос учителю о новом слове",
+        "ja": "場面：先生に単語や発音を質問する",
+        "ko": "상황: 선생님께 새 단어와 발음 여쭤보기",
+        "th": "สถานการณ์: ถามคำศัพท์และการออกเสียงกับครู"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "老师，请问“词”和“吃”怎么区分读音？",
+          "pinyin": "Lǎoshī, qǐngwèn \"cí\" hé \"chī\" zěnme qūfēn dúyīn?",
+          "translations": {
+            "zh": "老师，请问“词”和“吃”怎么区分读音？",
+            "en": "Teacher, how do we tell the pronunciation of 词 (cí) and 吃 (chī) apart?",
+            "ru": "Учитель, как различить произношение «词» (cí) и «吃» (chī)?",
+            "ja": "先生、「词（cí）」と「吃（chī）」の発音はどう区別しますか？",
+            "ko": "선생님, ‘词(cí)’와 ‘吃(chī)’ 발음을 어떻게 구별하나요?",
+            "th": "คุณครูครับ 词 (cí) กับ 吃 (chī) แยกเสียงอ่านอย่างไรครับ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "好问题！读“词”舌尖放平，读“吃”舌尖要轻轻翘起来。",
+          "pinyin": "Hǎo wèntí! Dú \"cí\" shéjiān fàngpíng, dú \"chī\" shéjiān yào qīngqīng qiàoqǐlái.",
+          "translations": {
+            "zh": "好问题！读“词”舌尖放平，读“吃”舌尖要轻轻翘起来。",
+            "en": "Great question! Keep your tongue flat for 词 (c), and curl it gently back for 吃 (ch).",
+            "ru": "Отличный вопрос! Для «词» язык плоский, а для «吃» кончик языка слегка загибается назад.",
+            "ja": "良い質問ですね！「词」は舌を平らに、「吃」は舌先を軽く巻き上げます。",
+            "ko": "좋은 질문이에요! ‘词’는 혀를 편평하게, ‘吃’는 혀끝을 살짝 말아 올려 발음해요.",
+            "th": "คำถามดีมาก! ออกเสียง 词 ให้ปลายลิ้นราบ ส่วน 吃 ให้กระดกปลายลิ้นขึ้นเบาๆ"
+          }
+        }
+      ]
     },
     "etymologyFamilyId": "family-kou"
   },
@@ -8503,7 +9220,11 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "campus"
+    ]
   },
   {
     "char": "叫",
@@ -9921,6 +10642,10 @@
     "confusables": [
       "卖"
     ],
+    "isCore50": true,
+    "scenes": [
+      "shopping"
+    ],
     "confusableTip": {
       "zh": "记忆法：上面多一个「十」就是「卖」（卖出东西多赚十块钱），没有「十」是「买」。",
       "en": "买 (buy) has no top 十; 卖 (sell) adds 十 on top (selling earns extra ten!).",
@@ -9928,6 +10653,44 @@
       "ja": "「卖（売る）」は上に「十」が乗っています。「买（買う）」はありません。",
       "ko": "위에 「十」이 있으면 「卖(팔다)」, 없으면 「买(사다)」입니다.",
       "th": "卖 (ขาย) มี 十 อยู่ด้านบน ส่วน 买 (ซื้อ) ไม่มี"
+    },
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：在水果店/超市询问价格",
+        "en": "Context: Asking prices at a fruit shop",
+        "ru": "Ситуация: покупка фруктов в магазине",
+        "ja": "場面：果物屋で値段を聞く",
+        "ko": "상황: 과일 가게에서 가격 물어보기",
+        "th": "สถานการณ์: ถามราคาที่ร้านขายผลไม้"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "老板，这些苹果怎么卖？多少钱一斤？",
+          "pinyin": "Lǎobǎn, zhèxiē píngguǒ zěnme mài? Duōshao qián yī jīn?",
+          "translations": {
+            "zh": "老板，这些苹果怎么卖？多少钱一斤？",
+            "en": "Shopkeeper, how are these apples sold? How much per half-kilo?",
+            "ru": "Подскажите, почём эти яблоки? Сколько за полкило?",
+            "ja": "店員さん、このリンゴはいくらですか？一斤いくらですか？",
+            "ko": "사장님, 이 사과 얼마예요? 한 근에 얼마인가요?",
+            "th": "เถ้าแก่ครับ แอปเปิลพวกนี้ขายยังไง กี่หยวนครับ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "只要六块钱，不贵，非常便宜又新鲜！",
+          "pinyin": "Zhǐyào liù kuài qián, bù guì, fēicháng piányi yòu xīnxiān!",
+          "translations": {
+            "zh": "只要六块钱，不贵，非常便宜又新鲜！",
+            "en": "Only six yuan—not expensive at all, super cheap and fresh!",
+            "ru": "Всего шесть юаней, совсем недорого, дёшево и свежо!",
+            "ja": "たった六元ですよ、高くないし安くて新鮮です！",
+            "ko": "6위안밖에 안 해요, 안 비싸고 아주 싸고 신선해요!",
+            "th": "แค่หกหยวนเอง ไม่แพงเลย ถูกและสดมาก!"
+          }
+        }
+      ]
     }
   },
   {
@@ -9988,6 +10751,10 @@
     "confusables": [
       "买"
     ],
+    "isCore50": true,
+    "scenes": [
+      "shopping"
+    ],
     "confusableTip": {
       "zh": "记忆法：上面多一个「十」就是「卖」（卖出东西多赚十块钱），没有「十」是「买」。",
       "en": "买 (buy) has no top 十; 卖 (sell) adds 十 on top (selling earns extra ten!).",
@@ -9995,6 +10762,44 @@
       "ja": "「卖（売る）」は上に「十」が乗っています。「买（買う）」はありません。",
       "ko": "위에 「十」이 있으면 「卖(팔다)」, 없으면 「买(사다)」입니다.",
       "th": "卖 (ขาย) มี 十 อยู่ด้านบน ส่วน 买 (ซื้อ) ไม่มี"
+    },
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：在水果店/超市询问价格",
+        "en": "Context: Asking prices at a fruit shop",
+        "ru": "Ситуация: покупка фруктов в магазине",
+        "ja": "場面：果物屋で値段を聞く",
+        "ko": "상황: 과일 가게에서 가격 물어보기",
+        "th": "สถานการณ์: ถามราคาที่ร้านขายผลไม้"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "老板，这些苹果怎么卖？多少钱一斤？",
+          "pinyin": "Lǎobǎn, zhèxiē píngguǒ zěnme mài? Duōshao qián yī jīn?",
+          "translations": {
+            "zh": "老板，这些苹果怎么卖？多少钱一斤？",
+            "en": "Shopkeeper, how are these apples sold? How much per half-kilo?",
+            "ru": "Подскажите, почём эти яблоки? Сколько за полкило?",
+            "ja": "店員さん、このリンゴはいくらですか？一斤いくらですか？",
+            "ko": "사장님, 이 사과 얼마예요? 한 근에 얼마인가요?",
+            "th": "เถ้าแก่ครับ แอปเปิลพวกนี้ขายยังไง กี่หยวนครับ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "只要六块钱，不贵，非常便宜又新鲜！",
+          "pinyin": "Zhǐyào liù kuài qián, bù guì, fēicháng piányi yòu xīnxiān!",
+          "translations": {
+            "zh": "只要六块钱，不贵，非常便宜又新鲜！",
+            "en": "Only six yuan—not expensive at all, super cheap and fresh!",
+            "ru": "Всего шесть юаней, совсем недорого, дёшево и свежо!",
+            "ja": "たった六元ですよ、高くないし安くて新鮮です！",
+            "ko": "6위안밖에 안 해요, 안 비싸고 아주 싸고 신선해요!",
+            "th": "แค่หกหยวนเอง ไม่แพงเลย ถูกและสดมาก!"
+          }
+        }
+      ]
     }
   },
   {
@@ -10681,6 +11486,7 @@
     "confusables": [
       "体"
     ],
+    "isCore50": true,
     "confusableTip": {
       "zh": "「休」是人靠木（休息）；「体」右边是「本」，比「木」多一横（身体）。",
       "en": "休 = person 亻 + tree 木 (rest); 体 = person 亻 + root 本 (body, extra bottom bar).",
@@ -10689,6 +11495,7 @@
       "ko": "「休」는 亻+木(휴식), 「体」는 亻+本(신체, 아래 한 획 추가)입니다.",
       "th": "休 = คนพิงต้นไม้ 木 (พักผ่อน) ส่วน 体 = คน+本 (ร่างกาย มีขีดเพิ่มด้านล่าง)"
     },
+    "visualSceneKey": "tree",
     "etymologyFamilyId": "family-mu"
   },
   {
@@ -10746,7 +11553,49 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "dining"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：中午在学校食堂/餐馆点菜",
+        "en": "Context: Ordering lunch at a restaurant",
+        "ru": "Ситуация: заказ обеда в ресторане",
+        "ja": "場面：レストランで昼食を注文する",
+        "ko": "상황: 식당에서 점심 주문하기",
+        "th": "สถานการณ์: สั่งอาหารกลางวันที่ร้านอาหาร"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "中午想吃米饭还是面条？这家饭馆的青菜很好吃。",
+          "pinyin": "Zhōngwǔ xiǎng chī mǐfàn háishi miàntiáo? Zhè jiā fànguǎn de qīngcài hěn hǎochī.",
+          "translations": {
+            "zh": "中午想吃米饭还是面条？这家饭馆的青菜很好吃。",
+            "en": "Would you like rice or noodles for lunch? The greens here are delicious.",
+            "ru": "На обед хочешь рис или лапшу? Овощи в этом ресторане очень вкусные.",
+            "ja": "お昼はご飯と麺どちらがいい？ここの青菜炒めは美味しいよ。",
+            "ko": "점심에 밥 먹을래, 면 먹을래? 여기 채소 요리가 아주 맛있어.",
+            "th": "มื้อเที่ยงอยากกินข้าวหรือบะหมี่ดี ผัดผักร้านนี้อร่อยมากเลยนะ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "我要一碗米饭、一份青菜，再来一杯热茶！",
+          "pinyin": "Wǒ yào yī wǎn mǐfàn, yī fèn qīngcài, zài lái yī bēi rèchá!",
+          "translations": {
+            "zh": "我要一碗米饭、一份青菜，再来一杯热茶！",
+            "en": "I will have a bowl of rice, one plate of greens, and a cup of hot tea!",
+            "ru": "Мне тарелку риса, порцию овощей и чашку горячего чая!",
+            "ja": "ご飯一杯と青菜一皿、それに温かいお茶を一杯ください！",
+            "ko": "밥 한 공기랑 채소 요리 하나, 그리고 따뜻한 차 한 잔 주세요!",
+            "th": "เอาข้าวหนึ่งถ้วย ผัดผักหนึ่งจาน แล้วก็ชาร้อนอีกหนึ่งแก้วครับ!"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "菜",
@@ -10803,7 +11652,49 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "dining"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：中午在学校食堂/餐馆点菜",
+        "en": "Context: Ordering lunch at a restaurant",
+        "ru": "Ситуация: заказ обеда в ресторане",
+        "ja": "場面：レストランで昼食を注文する",
+        "ko": "상황: 식당에서 점심 주문하기",
+        "th": "สถานการณ์: สั่งอาหารกลางวันที่ร้านอาหาร"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "中午想吃米饭还是面条？这家饭馆的青菜很好吃。",
+          "pinyin": "Zhōngwǔ xiǎng chī mǐfàn háishi miàntiáo? Zhè jiā fànguǎn de qīngcài hěn hǎochī.",
+          "translations": {
+            "zh": "中午想吃米饭还是面条？这家饭馆的青菜很好吃。",
+            "en": "Would you like rice or noodles for lunch? The greens here are delicious.",
+            "ru": "На обед хочешь рис или лапшу? Овощи в этом ресторане очень вкусные.",
+            "ja": "お昼はご飯と麺どちらがいい？ここの青菜炒めは美味しいよ。",
+            "ko": "점심에 밥 먹을래, 면 먹을래? 여기 채소 요리가 아주 맛있어.",
+            "th": "มื้อเที่ยงอยากกินข้าวหรือบะหมี่ดี ผัดผักร้านนี้อร่อยมากเลยนะ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "我要一碗米饭、一份青菜，再来一杯热茶！",
+          "pinyin": "Wǒ yào yī wǎn mǐfàn, yī fèn qīngcài, zài lái yī bēi rèchá!",
+          "translations": {
+            "zh": "我要一碗米饭、一份青菜，再来一杯热茶！",
+            "en": "I will have a bowl of rice, one plate of greens, and a cup of hot tea!",
+            "ru": "Мне тарелку риса, порцию овощей и чашку горячего чая!",
+            "ja": "ご飯一杯と青菜一皿、それに温かいお茶を一杯ください！",
+            "ko": "밥 한 공기랑 채소 요리 하나, 그리고 따뜻한 차 한 잔 주세요!",
+            "th": "เอาข้าวหนึ่งถ้วย ผัดผักหนึ่งจาน แล้วก็ชาร้อนอีกหนึ่งแก้วครับ!"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "茶",
@@ -10860,7 +11751,50 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "dining"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：中午在学校食堂/餐馆点菜",
+        "en": "Context: Ordering lunch at a restaurant",
+        "ru": "Ситуация: заказ обеда в ресторане",
+        "ja": "場面：レストランで昼食を注文する",
+        "ko": "상황: 식당에서 점심 주문하기",
+        "th": "สถานการณ์: สั่งอาหารกลางวันที่ร้านอาหาร"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "中午想吃米饭还是面条？这家饭馆的青菜很好吃。",
+          "pinyin": "Zhōngwǔ xiǎng chī mǐfàn háishi miàntiáo? Zhè jiā fànguǎn de qīngcài hěn hǎochī.",
+          "translations": {
+            "zh": "中午想吃米饭还是面条？这家饭馆的青菜很好吃。",
+            "en": "Would you like rice or noodles for lunch? The greens here are delicious.",
+            "ru": "На обед хочешь рис или лапшу? Овощи в этом ресторане очень вкусные.",
+            "ja": "お昼はご飯と麺どちらがいい？ここの青菜炒めは美味しいよ。",
+            "ko": "점심에 밥 먹을래, 면 먹을래? 여기 채소 요리가 아주 맛있어.",
+            "th": "มื้อเที่ยงอยากกินข้าวหรือบะหมี่ดี ผัดผักร้านนี้อร่อยมากเลยนะ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "我要一碗米饭、一份青菜，再来一杯热茶！",
+          "pinyin": "Wǒ yào yī wǎn mǐfàn, yī fèn qīngcài, zài lái yī bēi rèchá!",
+          "translations": {
+            "zh": "我要一碗米饭、一份青菜，再来一杯热茶！",
+            "en": "I will have a bowl of rice, one plate of greens, and a cup of hot tea!",
+            "ru": "Мне тарелку риса, порцию овощей и чашку горячего чая!",
+            "ja": "ご飯一杯と青菜一皿、それに温かいお茶を一杯ください！",
+            "ko": "밥 한 공기랑 채소 요리 하나, 그리고 따뜻한 차 한 잔 주세요!",
+            "th": "เอาข้าวหนึ่งถ้วย ผัดผักหนึ่งจาน แล้วก็ชาร้อนอีกหนึ่งแก้วครับ!"
+          }
+        }
+      ]
+    },
+    "visualSceneKey": "tea"
   },
   {
     "char": "奶",
@@ -10917,7 +11851,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "dining"
+    ]
   },
   {
     "char": "糖",
@@ -10974,7 +11911,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "dining"
+    ]
   },
   {
     "char": "蛋",
@@ -11031,7 +11971,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "dining"
+    ]
   },
   {
     "char": "肉",
@@ -11088,7 +12031,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "dining"
+    ]
   },
   {
     "char": "鱼",
@@ -11259,7 +12205,11 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "dining"
+    ]
   },
   {
     "char": "苹",
@@ -11363,6 +12313,10 @@
     ],
     "confusables": [
       "来"
+    ],
+    "isCore50": true,
+    "scenes": [
+      "dining"
     ],
     "confusableTip": {
       "zh": "「来」最上面有一短横；「米」最上面是点、撇，没有顶部横画。",
@@ -11726,7 +12680,49 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "transport"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：在街头询问去地铁站的路线",
+        "en": "Context: Asking for directions to the subway station",
+        "ru": "Ситуация: как пройти к метро",
+        "ja": "場面：街で地下鉄の駅への道を尋ねる",
+        "ko": "상황: 거리에서 지하철역 길 묻기",
+        "th": "สถานการณ์: ถามทางไปสถานีรถไฟฟ้าใต้ดิน"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "请问去地铁站怎么走？离这里远吗？",
+          "pinyin": "Qǐngwèn qù dìtiězhàn zěnme zǒu? Lí zhèlǐ yuǎn ma?",
+          "translations": {
+            "zh": "请问去地铁站怎么走？离这里远吗？",
+            "en": "Excuse me, how do I get to the subway station? Is it far?",
+            "ru": "Скажите, как пройти к станции метро? Это далеко?",
+            "ja": "すみません、地下鉄の駅へはどう行きますか？遠いですか？",
+            "ko": "실례지만 지하철역에 어떻게 가나요? 여기서 먼가요?",
+            "th": "ขอโทษครับ ไปสถานีรถไฟฟ้าใต้ดินอย่างไร ไกลจากที่นี่ไหมครับ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "不远！往前走到路口向右转，五分钟就能看见车站。",
+          "pinyin": "Bù yuǎn! Wǎng qián zǒu dào lùkǒu xiàng yòu zhuǎn, wǔ fēnzhōng jiù néng kànjiàn chēzhàn.",
+          "translations": {
+            "zh": "不远！往前走到路口向右转，五分钟就能看见车站。",
+            "en": "Not far! Walk straight to the corner and turn right—you will see the station in 5 minutes.",
+            "ru": "Недалеко! Идите прямо до перекрёстка и направо — через пять минут увидите станцию.",
+            "ja": "遠くありません！まっすぐ進んで角を右に曲がれば5分で駅が見えます。",
+            "ko": "멀지 않아요! 앞으로 쭉 가다 사거리에서 오른쪽으로 돌면 5분이면 역이 보여요.",
+            "th": "ไม่ไกลครับ เดินตรงไปถึงทางแยกแล้วเลี้ยวขวา เดินห้านาทีก็เห็นสถานีแล้ว"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "车",
@@ -11783,7 +12779,12 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "transport"
+    ],
+    "visualSceneKey": "transport"
   },
   {
     "char": "飞",
@@ -11840,7 +12841,11 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "transport"
+    ]
   },
   {
     "char": "机",
@@ -11897,7 +12902,11 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "transport"
+    ]
   },
   {
     "char": "票",
@@ -11954,7 +12963,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "transport"
+    ]
   },
   {
     "char": "铁",
@@ -12011,7 +13023,12 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "transport"
+    ],
+    "visualSceneKey": "transport"
   },
   {
     "char": "店",
@@ -12068,7 +13085,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "shopping"
+    ]
   },
   {
     "char": "馆",
@@ -12125,7 +13145,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "dining"
+    ]
   },
   {
     "char": "院",
@@ -12353,7 +13376,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "shopping"
+    ]
   },
   {
     "char": "国",
@@ -12467,7 +13493,18 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "phoneticConfusables": [
+      "今"
+    ],
+    "phoneticTip": {
+      "zh": "「今 jīn」（今天）收音短促靠前；「京 jīng」（北京）收音圆润靠后。对比读“今天去北京”最有效！",
+      "en": "今 (jīn, today) ends forward with -n; 京 (jīng, Beijing) resonates in the back with -ng. Practice “今天去北京”!",
+      "ru": "今 (jīn) заканчивается спереди на -n; 京 (jīng) резонирует сзади на -ng.",
+      "ja": "「今 jīn（今日）」は前鼻音、「京 jīng（北京）」は後鼻音。「今天去北京」で練習！",
+      "ko": "「今 jīn(오늘)」은 앞쪽 -n, 「京 jīng(베이징)」은 뒤쪽 -ng 울림입니다.",
+      "th": "今 (jīn วันนี้) เสียงจบด้านหน้า -n ส่วน 京 (jīng ปักกิ่ง) เสียงก้องท้าย -ng"
+    }
   },
   {
     "char": "室",
@@ -12638,7 +13675,49 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "shopping"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：在水果店/超市询问价格",
+        "en": "Context: Asking prices at a fruit shop",
+        "ru": "Ситуация: покупка фруктов в магазине",
+        "ja": "場面：果物屋で値段を聞く",
+        "ko": "상황: 과일 가게에서 가격 물어보기",
+        "th": "สถานการณ์: ถามราคาที่ร้านขายผลไม้"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "老板，这些苹果怎么卖？多少钱一斤？",
+          "pinyin": "Lǎobǎn, zhèxiē píngguǒ zěnme mài? Duōshao qián yī jīn?",
+          "translations": {
+            "zh": "老板，这些苹果怎么卖？多少钱一斤？",
+            "en": "Shopkeeper, how are these apples sold? How much per half-kilo?",
+            "ru": "Подскажите, почём эти яблоки? Сколько за полкило?",
+            "ja": "店員さん、このリンゴはいくらですか？一斤いくらですか？",
+            "ko": "사장님, 이 사과 얼마예요? 한 근에 얼마인가요?",
+            "th": "เถ้าแก่ครับ แอปเปิลพวกนี้ขายยังไง กี่หยวนครับ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "只要六块钱，不贵，非常便宜又新鲜！",
+          "pinyin": "Zhǐyào liù kuài qián, bù guì, fēicháng piányi yòu xīnxiān!",
+          "translations": {
+            "zh": "只要六块钱，不贵，非常便宜又新鲜！",
+            "en": "Only six yuan—not expensive at all, super cheap and fresh!",
+            "ru": "Всего шесть юаней, совсем недорого, дёшево и свежо!",
+            "ja": "たった六元ですよ、高くないし安くて新鮮です！",
+            "ko": "6위안밖에 안 해요, 안 비싸고 아주 싸고 신선해요!",
+            "th": "แค่หกหยวนเอง ไม่แพงเลย ถูกและสดมาก!"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "块",
@@ -12695,7 +13774,49 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "shopping"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：在水果店/超市询问价格",
+        "en": "Context: Asking prices at a fruit shop",
+        "ru": "Ситуация: покупка фруктов в магазине",
+        "ja": "場面：果物屋で値段を聞く",
+        "ko": "상황: 과일 가게에서 가격 물어보기",
+        "th": "สถานการณ์: ถามราคาที่ร้านขายผลไม้"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "老板，这些苹果怎么卖？多少钱一斤？",
+          "pinyin": "Lǎobǎn, zhèxiē píngguǒ zěnme mài? Duōshao qián yī jīn?",
+          "translations": {
+            "zh": "老板，这些苹果怎么卖？多少钱一斤？",
+            "en": "Shopkeeper, how are these apples sold? How much per half-kilo?",
+            "ru": "Подскажите, почём эти яблоки? Сколько за полкило?",
+            "ja": "店員さん、このリンゴはいくらですか？一斤いくらですか？",
+            "ko": "사장님, 이 사과 얼마예요? 한 근에 얼마인가요?",
+            "th": "เถ้าแก่ครับ แอปเปิลพวกนี้ขายยังไง กี่หยวนครับ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "只要六块钱，不贵，非常便宜又新鲜！",
+          "pinyin": "Zhǐyào liù kuài qián, bù guì, fēicháng piányi yòu xīnxiān!",
+          "translations": {
+            "zh": "只要六块钱，不贵，非常便宜又新鲜！",
+            "en": "Only six yuan—not expensive at all, super cheap and fresh!",
+            "ru": "Всего шесть юаней, совсем недорого, дёшево и свежо!",
+            "ja": "たった六元ですよ、高くないし安くて新鮮です！",
+            "ko": "6위안밖에 안 해요, 안 비싸고 아주 싸고 신선해요!",
+            "th": "แค่หกหยวนเอง ไม่แพงเลย ถูกและสดมาก!"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "衣",
@@ -12752,7 +13873,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "shopping"
+    ]
   },
   {
     "char": "服",
@@ -12866,7 +13990,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "shopping"
+    ]
   },
   {
     "char": "包",
@@ -12923,7 +14050,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "shopping"
+    ]
   },
   {
     "char": "笔",
@@ -12980,7 +14110,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "campus"
+    ]
   },
   {
     "char": "纸",
@@ -14427,7 +15560,18 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "phoneticConfusables": [
+      "星"
+    ],
+    "phoneticTip": {
+      "zh": "「新 xīn」（新年）是前鼻音 -in；「星 xīng」（星期/星星）是后鼻音 -ing。",
+      "en": "新 (xīn, new) uses front nasal -in; 星 (xīng, star/week) uses back nasal -ing.",
+      "ru": "新 (xīn, новый) — передний -in; 星 (xīng, звезда) — задний -ing.",
+      "ja": "「新 xīn（新しい）」は -in、「星 xīng（星・曜日）」は -ing です。",
+      "ko": "「新 xīn(새롭다)」은 -in, 「星 xīng(별·요일)」은 -ing입니다.",
+      "th": "新 (xīn ใหม่) เป็น -in ส่วน 星 (xīng ดาว/สัปดาห์) เป็น -ing"
+    }
   },
   {
     "char": "旧",
@@ -14871,7 +16015,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "transport"
+    ]
   },
   {
     "char": "近",
@@ -15042,7 +16189,8 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "visualSceneKey": "fire"
   },
   {
     "char": "暖",
@@ -15566,7 +16714,49 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "shopping"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：在水果店/超市询问价格",
+        "en": "Context: Asking prices at a fruit shop",
+        "ru": "Ситуация: покупка фруктов в магазине",
+        "ja": "場面：果物屋で値段を聞く",
+        "ko": "상황: 과일 가게에서 가격 물어보기",
+        "th": "สถานการณ์: ถามราคาที่ร้านขายผลไม้"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "老板，这些苹果怎么卖？多少钱一斤？",
+          "pinyin": "Lǎobǎn, zhèxiē píngguǒ zěnme mài? Duōshao qián yī jīn?",
+          "translations": {
+            "zh": "老板，这些苹果怎么卖？多少钱一斤？",
+            "en": "Shopkeeper, how are these apples sold? How much per half-kilo?",
+            "ru": "Подскажите, почём эти яблоки? Сколько за полкило?",
+            "ja": "店員さん、このリンゴはいくらですか？一斤いくらですか？",
+            "ko": "사장님, 이 사과 얼마예요? 한 근에 얼마인가요?",
+            "th": "เถ้าแก่ครับ แอปเปิลพวกนี้ขายยังไง กี่หยวนครับ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "只要六块钱，不贵，非常便宜又新鲜！",
+          "pinyin": "Zhǐyào liù kuài qián, bù guì, fēicháng piányi yòu xīnxiān!",
+          "translations": {
+            "zh": "只要六块钱，不贵，非常便宜又新鲜！",
+            "en": "Only six yuan—not expensive at all, super cheap and fresh!",
+            "ru": "Всего шесть юаней, совсем недорого, дёшево и свежо!",
+            "ja": "たった六元ですよ、高くないし安くて新鮮です！",
+            "ko": "6위안밖에 안 해요, 안 비싸고 아주 싸고 신선해요!",
+            "th": "แค่หกหยวนเอง ไม่แพงเลย ถูกและสดมาก!"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "便",
@@ -15623,7 +16813,49 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true,
+    "scenes": [
+      "shopping"
+    ],
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：在水果店/超市询问价格",
+        "en": "Context: Asking prices at a fruit shop",
+        "ru": "Ситуация: покупка фруктов в магазине",
+        "ja": "場面：果物屋で値段を聞く",
+        "ko": "상황: 과일 가게에서 가격 물어보기",
+        "th": "สถานการณ์: ถามราคาที่ร้านขายผลไม้"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "老板，这些苹果怎么卖？多少钱一斤？",
+          "pinyin": "Lǎobǎn, zhèxiē píngguǒ zěnme mài? Duōshao qián yī jīn?",
+          "translations": {
+            "zh": "老板，这些苹果怎么卖？多少钱一斤？",
+            "en": "Shopkeeper, how are these apples sold? How much per half-kilo?",
+            "ru": "Подскажите, почём эти яблоки? Сколько за полкило?",
+            "ja": "店員さん、このリンゴはいくらですか？一斤いくらですか？",
+            "ko": "사장님, 이 사과 얼마예요? 한 근에 얼마인가요?",
+            "th": "เถ้าแก่ครับ แอปเปิลพวกนี้ขายยังไง กี่หยวนครับ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "只要六块钱，不贵，非常便宜又新鲜！",
+          "pinyin": "Zhǐyào liù kuài qián, bù guì, fēicháng piányi yòu xīnxiān!",
+          "translations": {
+            "zh": "只要六块钱，不贵，非常便宜又新鲜！",
+            "en": "Only six yuan—not expensive at all, super cheap and fresh!",
+            "ru": "Всего шесть юаней, совсем недорого, дёшево и свежо!",
+            "ja": "たった六元ですよ、高くないし安くて新鮮です！",
+            "ko": "6위안밖에 안 해요, 안 비싸고 아주 싸고 신선해요!",
+            "th": "แค่หกหยวนเอง ไม่แพงเลย ถูกและสดมาก!"
+          }
+        }
+      ]
+    }
   },
   {
     "char": "宜",
@@ -15680,7 +16912,10 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "scenes": [
+      "shopping"
+    ]
   },
   {
     "char": "真",
@@ -16580,7 +17815,8 @@
         }
       }
     ],
-    "confusables": []
+    "confusables": [],
+    "isCore50": true
   },
   {
     "char": "但",
@@ -16897,6 +18133,46 @@
       }
     ],
     "confusables": [],
+    "isCore50": true,
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：傍晚散步聊风景",
+        "en": "Context: Strolling near a river at dusk",
+        "ru": "Ситуация: вечерняя прогулка у реки",
+        "ja": "場面：夕方に川辺を散歩する時",
+        "ko": "상황: 저녁에 강변을 산책할 때",
+        "th": "สถานการณ์: เดินเล่นริมแม่น้ำยามเย็น"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "这条河的水真清澈，河边风也很凉快。",
+          "pinyin": "Zhè tiáo hé de shuǐ zhēn qīngchè, hébiān fēng yě hěn liángkuai.",
+          "translations": {
+            "zh": "这条河的水真清澈，河边风也很凉快。",
+            "en": "The water in this river is so clear, and the riverside breeze is cool.",
+            "ru": "Вода в реке такая прозрачная, а у берега прохладный ветер.",
+            "ja": "この川の水は澄んでいて、川辺の風も涼しいですね。",
+            "ko": "이 강물이 정말 맑고 강변 바람도 시원하네요.",
+            "th": "น้ำในแม่น้ำสายนี้ใสมาก ลมริมน้ำก็เย็นสบายด้วย"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "对呀，周末很多朋友都喜欢来河边散步。",
+          "pinyin": "Duì ya, zhōumò hěn duō péngyou dōu xǐhuan lái hébiān sànbù.",
+          "translations": {
+            "zh": "对呀，周末很多朋友都喜欢来河边散步。",
+            "en": "Right! Many friends love taking walks by the river on weekends.",
+            "ru": "Да, по выходным многие друзья любят гулять у реки.",
+            "ja": "ええ、週末は多くの友達が川辺へ散歩に来ますよ。",
+            "ko": "맞아요, 주말마다 친구들이 강변 산책을 좋아해요.",
+            "th": "ใช่เลย สุดสัปดาห์เพื่อนหลายคนชอบมาเดินเล่นริมแม่น้ำ"
+          }
+        }
+      ]
+    },
+    "visualSceneKey": "river",
     "etymologyFamilyId": "family-shui"
   },
   {
@@ -16955,6 +18231,7 @@
       }
     ],
     "confusables": [],
+    "visualSceneKey": "water",
     "etymologyFamilyId": "family-shui"
   },
   {
@@ -17013,6 +18290,7 @@
       }
     ],
     "confusables": [],
+    "visualSceneKey": "river",
     "etymologyFamilyId": "family-shui"
   },
   {
@@ -17117,6 +18395,7 @@
       }
     ],
     "confusables": [],
+    "visualSceneKey": "fire",
     "etymologyFamilyId": "family-huo"
   },
   {
@@ -17175,6 +18454,7 @@
       }
     ],
     "confusables": [],
+    "visualSceneKey": "fire",
     "etymologyFamilyId": "family-huo"
   },
   {
@@ -17233,6 +18513,7 @@
       }
     ],
     "confusables": [],
+    "visualSceneKey": "mountain",
     "etymologyFamilyId": "family-shan"
   },
   {
@@ -17416,7 +18697,8 @@
       "ja": "「木」の根元に一横で「本」、上に稲穂の一払いで「禾」。",
       "ko": "「木」 뿌리에 한 획이면 「本」, 위에 벼 이삭 삐침이 있으면 「禾」입니다.",
       "th": "木 คือต้นไม้ เติมขีดที่รากเป็น 本 เติมขีดรวงข้าวด้านบนเป็น 禾"
-    }
+    },
+    "visualSceneKey": "field"
   },
   {
     "char": "士",
@@ -17690,5 +18972,427 @@
       "ko": "「王」에 오른쪽 아래 점을 찍으면 「玉」, 맨 위에 찍으면 「主」입니다.",
       "th": "王 ไม่มีจุด เติมจุดขวาล่างเป็น 玉 (หยก) เติมจุดด้านบนเป็น 主 (เจ้าบ้าน/หลัก)"
     }
+  },
+  {
+    "char": "神",
+    "pinyin": "shén",
+    "pinyinPlain": "shen",
+    "hskLevel": 1,
+    "radical": "礻",
+    "strokes": 9,
+    "meanings": {
+      "zh": "精神；神奇；神仙",
+      "en": "spirit; magical; god",
+      "ru": "дух; волшебный",
+      "ja": "神・精神",
+      "ko": "정신; 신비하다",
+      "th": "จิตวิญญาณ; มหัศจรรย์"
+    },
+    "words": [
+      {
+        "word": "精神",
+        "pinyin": "jīng shén",
+        "translations": {
+          "zh": "精神",
+          "en": "spirit; energy",
+          "ru": "энергия; дух",
+          "ja": "元気・精神",
+          "ko": "정신; 활기",
+          "th": "กระปรี้กระเปร่า"
+        }
+      },
+      {
+        "word": "神奇",
+        "pinyin": "shén qí",
+        "translations": {
+          "zh": "神奇",
+          "en": "magical; amazing",
+          "ru": "удивительный",
+          "ja": "不思議だ",
+          "ko": "신기하다",
+          "th": "มหัศจรรย์"
+        }
+      }
+    ],
+    "examples": [
+      {
+        "zh": "汉字的造字规律真神奇！",
+        "pinyin": "Hànzì de zàozì guīlǜ zhēn shénqí!",
+        "translations": {
+          "zh": "汉字的造字规律真神奇！",
+          "en": "The formation logic of Chinese characters is amazing!",
+          "ru": "Логика создания иероглифов удивительна!",
+          "ja": "漢字の成り立ちは本当に不思議です！",
+          "ko": "한자의 조자 원리가 정말 신기해요!",
+          "th": "หลักการสร้างอักษรจีนช่างน่ามหัศจรรย์จริงๆ!"
+        }
+      }
+    ],
+    "confusables": [],
+    "isCore50": true,
+    "phoneticConfusables": [
+      "升"
+    ],
+    "phoneticTip": {
+      "zh": "「神 shén」是前鼻音 -n（舌尖抵住上齿龈）；「升 shēng」是后鼻音 -ng（舌根后缩抬起，共鸣靠后）。",
+      "en": "神 (shén) ends in front nasal -n (tongue tip forward); 升 (shēng) ends in back nasal -ng (back of tongue raised).",
+      "ru": "В 神 (shén) передний носовой -n; в 升 (shēng) задний носовой -ng.",
+      "ja": "「神 shén」は前鼻音 -n（舌先を前へ）、「升 shēng」は後鼻音 -ng（喉の奥で響かせる）。",
+      "ko": "「神 shén」은 전비음 -n(혀끝을 앞니 뒤에), 「升 shēng」은 후비음 -ng(목 안쪽 울림)입니다.",
+      "th": "神 (shén) สะกดแม่กน -n ปลายลิ้นแตะหน้า ส่วน 升 (shēng) สะกดแม่กง -ng ก้องในลำคอ"
+    }
+  },
+  {
+    "char": "升",
+    "pinyin": "shēng",
+    "pinyinPlain": "sheng",
+    "hskLevel": 1,
+    "radical": "十",
+    "strokes": 4,
+    "meanings": {
+      "zh": "上升；升起；升学",
+      "en": "rise; ascend; liter",
+      "ru": "подниматься; литр",
+      "ja": "昇る・上がる",
+      "ko": "오르다; 상승하다",
+      "th": "ขึ้น; ลอยขึ้น; ลิตร"
+    },
+    "words": [
+      {
+        "word": "升起",
+        "pinyin": "shēng qǐ",
+        "translations": {
+          "zh": "升起",
+          "en": "rise up",
+          "ru": "подниматься",
+          "ja": "昇る",
+          "ko": "떠오르다",
+          "th": "ลอยขึ้น"
+        }
+      },
+      {
+        "word": "上升",
+        "pinyin": "shàng shēng",
+        "translations": {
+          "zh": "上升",
+          "en": "increase; go up",
+          "ru": "расти",
+          "ja": "上昇する",
+          "ko": "상승하다",
+          "th": "เพิ่มขึ้น"
+        }
+      }
+    ],
+    "examples": [
+      {
+        "zh": "清晨的太阳慢慢从东方升起。",
+        "pinyin": "Qīngchén de tàiyáng mànmàn cóng dōngfāng shēngqǐ.",
+        "translations": {
+          "zh": "清晨的太阳慢慢从东方升起。",
+          "en": "The morning sun slowly rises in the east.",
+          "ru": "Утреннее солнце медленно встаёт на востоке.",
+          "ja": "朝の太陽が東からゆっくり昇ります。",
+          "ko": "아침 해가 동쪽에서 천천히 떠올라요.",
+          "th": "พระอาทิตย์ยามเช้าค่อยๆ ขึ้นทางทิศตะวันออก"
+        }
+      }
+    ],
+    "confusables": [],
+    "isCore50": true,
+    "phoneticConfusables": [
+      "神"
+    ],
+    "phoneticTip": {
+      "zh": "「神 shén」是前鼻音 -n（舌尖抵住上齿龈）；「升 shēng」是后鼻音 -ng（舌根后缩抬起，共鸣靠后）。",
+      "en": "神 (shén) ends in front nasal -n (tongue tip forward); 升 (shēng) ends in back nasal -ng (back of tongue raised).",
+      "ru": "В 神 (shén) передний носовой -n; в 升 (shēng) задний носовой -ng.",
+      "ja": "「神 shén」は前鼻音 -n（舌先を前へ）、「升 shēng」は後鼻音 -ng（喉の奥で響かせる）。",
+      "ko": "「神 shén」은 전비음 -n(혀끝을 앞니 뒤에), 「升 shēng」은 후비음 -ng(목 안쪽 울림)입니다.",
+      "th": "神 (shén) สะกดแม่กน -n ปลายลิ้นแตะหน้า ส่วน 升 (shēng) สะกดแม่กง -ng ก้องในลำคอ"
+    }
+  },
+  {
+    "char": "只",
+    "pinyin": "zhǐ",
+    "pinyinPlain": "zhi",
+    "hskLevel": 1,
+    "radical": "口",
+    "strokes": 5,
+    "meanings": {
+      "zh": "只有；仅仅；一只(zhī)",
+      "en": "only; just; MW for animals (zhī)",
+      "ru": "только; сч. слово",
+      "ja": "ただ・〜だけ",
+      "ko": "오직; ~마리",
+      "th": "เพียงแค่; ตัว (ลักษณนาม)"
+    },
+    "words": [
+      {
+        "word": "只有",
+        "pinyin": "zhǐ yǒu",
+        "translations": {
+          "zh": "只有",
+          "en": "only have",
+          "ru": "только есть",
+          "ja": "〜だけある",
+          "ko": "오직 ~만 있다",
+          "th": "มีเพียงแค่"
+        }
+      },
+      {
+        "word": "只要",
+        "pinyin": "zhǐ yào",
+        "translations": {
+          "zh": "只要",
+          "en": "as long as",
+          "ru": "стоит лишь",
+          "ja": "〜しさえすれば",
+          "ko": "~하기만 하면",
+          "th": "ขอเพียงแค่"
+        }
+      }
+    ],
+    "examples": [
+      {
+        "zh": "我书包里只有两本中文课本。",
+        "pinyin": "Wǒ shūbāo lǐ zhǐyǒu liǎng běn Zhōngwén kèběn.",
+        "translations": {
+          "zh": "我书包里只有两本中文课本。",
+          "en": "I only have two Chinese textbooks in my bag.",
+          "ru": "В моём рюкзаке только два учебника китайского.",
+          "ja": "カバンの中に中国語の教科書が二冊だけあります。",
+          "ko": "가방 안에 중국어 교과서가 두 권밖에 없어요.",
+          "th": "ในกระเป๋าฉันมีหนังสือเรียนภาษาจีนแค่สองเล่ม"
+        }
+      }
+    ],
+    "confusables": [],
+    "isCore50": true,
+    "phoneticConfusables": [
+      "子"
+    ],
+    "phoneticTip": {
+      "zh": "「子 zǐ」声母是平舌音 z；「只 zhǐ」声母是翘舌音 zh。试着交替读“孩子”和“只有”感受舌位！",
+      "en": "子 (zǐ) starts with flat z; 只 (zhǐ) starts with curled-back zh. Alternate reading 孩子 and 只有!",
+      "ru": "В 子 (zǐ) плоский z, в 只 (zhǐ) ретрофлексный zh. Попробуйте чередовать!",
+      "ja": "「子 zǐ」は平舌音 z、「只 zhǐ」はそり舌音 zh。交互に聴き比べてみましょう！",
+      "ko": "「子 zǐ」는 평설음 z, 「只 zhǐ」는 권설음 zh입니다. 번갈아 들으며 차이를 느껴 보세요!",
+      "th": "子 (zǐ) ออกเสียงลิ้นราบ z ส่วน 只 (zhǐ) กระดกลิ้น zh ลองกดฟังสลับกันดู!"
+    }
+  },
+  {
+    "char": "福",
+    "pinyin": "fú",
+    "pinyinPlain": "fu",
+    "hskLevel": 1,
+    "radical": "礻",
+    "strokes": 13,
+    "meanings": {
+      "zh": "幸福；福气；祝福",
+      "en": "blessing; good fortune",
+      "ru": "счастье; удача",
+      "ja": "福・幸福",
+      "ko": "복; 행복",
+      "th": "โชคลาภ; ความสุข"
+    },
+    "words": [
+      {
+        "word": "幸福",
+        "pinyin": "xìng fú",
+        "translations": {
+          "zh": "幸福",
+          "en": "happiness",
+          "ru": "счастье",
+          "ja": "幸せ",
+          "ko": "행복",
+          "th": "ความสุข"
+        }
+      },
+      {
+        "word": "祝福",
+        "pinyin": "zhù fú",
+        "translations": {
+          "zh": "祝福",
+          "en": "blessing; good wishes",
+          "ru": "пожелание добра",
+          "ja": "祝福",
+          "ko": "축복",
+          "th": "คำอวยพร"
+        }
+      }
+    ],
+    "examples": [
+      {
+        "zh": "春节时大家都会在门上贴“福”字。",
+        "pinyin": "Chūnjié shí dàjiā dōu huì zài ménshàng tiē \"Fú\" zì.",
+        "translations": {
+          "zh": "春节时大家都会在门上贴“福”字。",
+          "en": "Everyone pastes “福” on doors at Spring Festival.",
+          "ru": "На Праздник Весны на двери клеят иероглиф «福».",
+          "ja": "春節にはみんな玄関に「福」の字を貼ります。",
+          "ko": "춘절에는 모두 문에 ‘복(福)’자를 붙여요.",
+          "th": "ช่วงตรุษจีนทุกคนจะติดอักษร \"福\" ไว้ที่หน้าประตู"
+        }
+      }
+    ],
+    "confusables": [],
+    "isCore50": true,
+    "dialogue": {
+      "occasion": {
+        "zh": "场景：春节拜年贴“福”字",
+        "en": "Context: Pasting “福” during Spring Festival",
+        "ru": "Ситуация: Праздник Весны и иероглиф «福»",
+        "ja": "場面：春節に「福」の字を貼る時",
+        "ko": "상황: 춘절에 ‘福’자를 붙이며 대화할 때",
+        "th": "สถานการณ์: ติดอักษร \"福\" ช่วงตรุษจีน"
+      },
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "为什么大家把门上的“福”字倒着贴呢？",
+          "pinyin": "Wèishénme dàjiā bǎ ménshàng de \"Fú\" zì dàozhe tiē ne?",
+          "translations": {
+            "zh": "为什么大家把门上的“福”字倒着贴呢？",
+            "en": "Why do people paste the “福” character upside down on doors?",
+            "ru": "Почему люди клеят иероглиф «福» вверх ногами?",
+            "ja": "どうして「福」の字を逆さに貼るんですか？",
+            "ko": "왜 문에 ‘福’자를 거꾸로 붙이나요?",
+            "th": "ทำไมทุกคนถึงติดอักษร \"福\" กลับหัวไว้ที่ประตูละ"
+          }
+        },
+        {
+          "speaker": "B",
+          "zh": "因为“福倒了”和“福到了”读音一样，寓意幸福来到！",
+          "pinyin": "Yīnwèi \"fú dào le\" hé \"fú dào le\" dúyīn yīyàng, yùyì xìngfú láidào!",
+          "translations": {
+            "zh": "因为“福倒了”和“福到了”读音一样，寓意幸福来到！",
+            "en": "Because “upside down” (dào) sounds like “arrived” (dào)—meaning good fortune has arrived!",
+            "ru": "Потому что «перевёрнуто» и «пришло» звучат одинаково — «счастье пришло»!",
+            "ja": "「倒（逆さ）」と「到（届く）」が同じ発音で、「福が来た」という意味になるからです！",
+            "ko": "‘거꾸로(倒)’와 ‘도착하다(到)’의 발음이 같아 복이 찾아온다는 뜻이에요!",
+            "th": "เพราะคำว่า \"กลับหัว\" กับ \"มาถึงแล้ว\" ออกเสียงเหมือนกันว่า dào สื่อว่าโชคลาภมาถึงแล้ว!"
+          }
+        }
+      ]
+    },
+    "visualSceneKey": "fu"
+  },
+  {
+    "char": "春",
+    "pinyin": "chūn",
+    "pinyinPlain": "chun",
+    "hskLevel": 1,
+    "radical": "日",
+    "strokes": 9,
+    "meanings": {
+      "zh": "春天；春节",
+      "en": "spring; Spring Festival",
+      "ru": "весна",
+      "ja": "春・はる",
+      "ko": "봄; 춘절",
+      "th": "ฤดูใบไม้ผลิ"
+    },
+    "words": [
+      {
+        "word": "春天",
+        "pinyin": "chūn tiān",
+        "translations": {
+          "zh": "春天",
+          "en": "springtime",
+          "ru": "весна",
+          "ja": "春",
+          "ko": "봄",
+          "th": "ฤดูใบไม้ผลิ"
+        }
+      },
+      {
+        "word": "春节",
+        "pinyin": "Chūn jié",
+        "translations": {
+          "zh": "春节",
+          "en": "Spring Festival / Lunar New Year",
+          "ru": "Праздник Весны",
+          "ja": "春節",
+          "ko": "춘절(설날)",
+          "th": "เทศกาลตรุษจีน"
+        }
+      }
+    ],
+    "examples": [
+      {
+        "zh": "春天到了，校园里的花都开了。",
+        "pinyin": "Chūntiān dào le, xiàoyuán lǐ de huā dōu kāi le.",
+        "translations": {
+          "zh": "春天到了，校园里的花都开了。",
+          "en": "Spring has arrived and campus flowers are blooming.",
+          "ru": "Пришла весна, в кампусе расцвели цветы.",
+          "ja": "春が来てキャンパスの花が咲きました。",
+          "ko": "봄이 와서 캠퍼스에 꽃이 활짝 피었어요.",
+          "th": "ฤดูใบไม้ผลิมาถึงแล้ว ดอกไม้ในมหาวิทยาลัยบานสะพรั่ง"
+        }
+      }
+    ],
+    "confusables": [],
+    "isCore50": true,
+    "visualSceneKey": "spring"
+  },
+  {
+    "char": "田",
+    "pinyin": "tián",
+    "pinyinPlain": "tian",
+    "hskLevel": 1,
+    "radical": "田",
+    "strokes": 5,
+    "meanings": {
+      "zh": "田地；农田",
+      "en": "field; farmland",
+      "ru": "поле; пашня",
+      "ja": "田・た",
+      "ko": "밭; 논",
+      "th": "ทุ่งนา; ไร่นา"
+    },
+    "words": [
+      {
+        "word": "农田",
+        "pinyin": "nóng tián",
+        "translations": {
+          "zh": "农田",
+          "en": "farmland",
+          "ru": "сельхозугодья",
+          "ja": "農地",
+          "ko": "농지",
+          "th": "พื้นที่เกษตร"
+        }
+      },
+      {
+        "word": "田野",
+        "pinyin": "tián yě",
+        "translations": {
+          "zh": "田野",
+          "en": "open fields",
+          "ru": "поля и луга",
+          "ja": "田園",
+          "ko": "들판",
+          "th": "ทุ่งกว้าง"
+        }
+      }
+    ],
+    "examples": [
+      {
+        "zh": "一片金黄的田野在阳光下闪闪发光。",
+        "pinyin": "Yī piàn jīnhuáng de tiányě zài yángguāng xià shǎnshǎn fāguāng.",
+        "translations": {
+          "zh": "一片金黄的田野在阳光下闪闪发光。",
+          "en": "A golden field glistens under the sunlight.",
+          "ru": "Золотое поле блестит под солнцем.",
+          "ja": "黄金色の田園が日光の下で輝いています。",
+          "ko": "황금빛 들판이 햇살 아래 반짝여요.",
+          "th": "ทุ่งนาสีทองส่องประกายระยิบระยับใต้แสงแดด"
+        }
+      }
+    ],
+    "confusables": [],
+    "isCore50": true,
+    "visualSceneKey": "field"
   }
 ]

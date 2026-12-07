@@ -1,23 +1,36 @@
 import { useEffect, useMemo, useState } from 'react';
 import type {
   AppTab,
+  AssemblyPuzzle,
+  CultureCard,
   DataIndex,
   EtymologyFamily,
   HanziEntry,
   HskLevel,
   LangCode,
+  PhoneticConfusableGroup,
+  PictureQuizItem,
+  SceneTheme,
+  UiMode,
   UserLearningState,
 } from './types/hanzi';
 import { UI_TRANSLATIONS } from './i18n/translations';
 import {
   createDefaultState,
+  createNextWeekReview,
   createStorageAdapter,
+  getDueReviewChars,
   getTodayKey,
 } from './services/storage';
 import {
+  loadAssemblyPuzzles,
+  loadCultureCards,
   loadDataIndex,
   loadEtymologyFamilies,
   loadHskLevelChars,
+  loadPhoneticConfusables,
+  loadPictureQuizItems,
+  loadSceneThemes,
 } from './services/dataLoader';
 import { Navbar } from './components/Navbar';
 import { HomeOverview } from './components/HomeOverview';
@@ -44,8 +57,13 @@ export default function App() {
   const [levelChars, setLevelChars] = useState<HanziEntry[]>([]);
   const [hsk1Chars, setHsk1Chars] = useState<HanziEntry[]>([]);
   const [etymologyFamilies, setEtymologyFamilies] = useState<EtymologyFamily[]>([]);
+  const [sceneThemes, setSceneThemes] = useState<SceneTheme[]>([]);
+  const [phoneticGroups, setPhoneticGroups] = useState<PhoneticConfusableGroup[]>([]);
+  const [cultureCards, setCultureCards] = useState<CultureCard[]>([]);
+  const [assemblyPuzzles, setAssemblyPuzzles] = useState<AssemblyPuzzle[]>([]);
+  const [pictureQuizItems, setPictureQuizItems] = useState<PictureQuizItem[]>([]);
 
-  const [selectedStudyChar, setSelectedStudyChar] = useState<string | null>('日');
+  const [selectedStudyChar, setSelectedStudyChar] = useState<string | null>('木');
   const [etymologyTarget, setEtymologyTarget] = useState<{
     familyId: string | null;
     char: string | null;
@@ -53,7 +71,6 @@ export default function App() {
 
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Sync tab with URL hash so GitHub Pages deep links and Back/Forward work cleanly
   useEffect(() => {
     const onHashChange = () => setActiveTab(readTabFromHash());
     window.addEventListener('hashchange', onHashChange);
@@ -68,7 +85,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Load persisted user learning state
   useEffect(() => {
     storage.load().then((loaded) => {
       setUserState(loaded);
@@ -76,32 +92,48 @@ export default function App() {
     });
   }, [storage]);
 
-  // Persist user state on change
   useEffect(() => {
     if (!hydrated) return;
     storage.save(userState);
   }, [userState, hydrated, storage]);
 
-  // Keep <html lang="..."> synced for Thai/Russian/CJK typographic polish
-  useEffect(() => {
-    document.documentElement.lang = userState.language;
-  }, [userState.language]);
+  // Effective UI dictionary respects dual UI Mode:
+  // 'immersive-zh' keeps UI chrome in Chinese (with bilingual hints) while meanings switch to userState.language!
+  // 'localized' translates the entire UI to userState.language.
+  const effectiveUiLang: LangCode = userState.uiMode === 'immersive-zh' ? 'zh' : userState.language;
+  const t = UI_TRANSLATIONS[effectiveUiLang];
 
-  // Load index, HSK 1, and etymology families on mount
   useEffect(() => {
-    Promise.all([loadDataIndex(), loadHskLevelChars(1), loadEtymologyFamilies()])
-      .then(([idx, hsk1, fams]) => {
+    document.documentElement.lang = effectiveUiLang;
+  }, [effectiveUiLang]);
+
+  useEffect(() => {
+    Promise.all([
+      loadDataIndex(),
+      loadHskLevelChars(1),
+      loadEtymologyFamilies(),
+      loadSceneThemes(),
+      loadPhoneticConfusables(),
+      loadCultureCards(),
+      loadAssemblyPuzzles(),
+      loadPictureQuizItems(),
+    ])
+      .then(([idx, hsk1, fams, scenes, phonetics, culture, puzzles, picQuiz]) => {
         setDataIndex(idx);
         setHsk1Chars(hsk1);
         setLevelChars(hsk1);
         setEtymologyFamilies(fams);
+        setSceneThemes(scenes);
+        setPhoneticGroups(phonetics);
+        setCultureCards(culture);
+        setAssemblyPuzzles(puzzles);
+        setPictureQuizItems(picQuiz);
       })
       .catch((err) => {
         setLoadError(err instanceof Error ? err.message : 'Failed to load data');
       });
   }, []);
 
-  // Load characters whenever selected HSK level changes
   useEffect(() => {
     if (!dataIndex) return;
     loadHskLevelChars(selectedLevel).then((chars) => {
@@ -112,10 +144,17 @@ export default function App() {
     });
   }, [selectedLevel, dataIndex]);
 
-  const t = UI_TRANSLATIONS[userState.language];
+  const dueReviewCount = useMemo(
+    () => getDueReviewChars(userState.reviewSchedule ?? {}, userState.simulatedDaysOffset ?? 0).length,
+    [userState.reviewSchedule, userState.simulatedDaysOffset],
+  );
 
   const handleLanguageChange = (lang: LangCode) => {
     setUserState((prev) => ({ ...prev, language: lang }));
+  };
+
+  const handleUiModeChange = (uiMode: UiMode) => {
+    setUserState((prev) => ({ ...prev, uiMode }));
   };
 
   const handleToggleVocab = (char: string) => {
@@ -165,9 +204,21 @@ export default function App() {
     });
   };
 
-  const handleCompleteCheckIn = (questionsAnswered: number, correctCount: number) => {
-    const today = getTodayKey();
+  // Passed quiz characters automatically schedule a 7-day spaced review
+  const handleRecordPassedChars = (chars: string[]) => {
     setUserState((prev) => {
+      const nextSchedule = { ...(prev.reviewSchedule ?? {}) };
+      const offset = prev.simulatedDaysOffset ?? 0;
+      for (const ch of chars) {
+        nextSchedule[ch] = createNextWeekReview(ch, nextSchedule[ch], offset);
+      }
+      return { ...prev, reviewSchedule: nextSchedule };
+    });
+  };
+
+  const handleCompleteCheckIn = (questionsAnswered: number, correctCount: number) => {
+    setUserState((prev) => {
+      const today = getTodayKey(prev.simulatedDaysOffset ?? 0);
       const existing = prev.checkIns[today];
       return {
         ...prev,
@@ -206,6 +257,21 @@ export default function App() {
     });
   };
 
+  const handleUnlockCard = (char: string) => {
+    setUserState((prev) => {
+      const current = prev.unlockedCards ?? [];
+      if (current.includes(char)) return prev;
+      return { ...prev, unlockedCards: [...current, char] };
+    });
+  };
+
+  const handleShiftSimulatedDays = (delta: number) => {
+    setUserState((prev) => ({
+      ...prev,
+      simulatedDaysOffset: Math.max(0, (prev.simulatedDaysOffset ?? 0) + delta),
+    }));
+  };
+
   const handleOpenEtymology = (familyId: string, char: string) => {
     setEtymologyTarget({ familyId, char });
     navigateTab('etymology');
@@ -224,7 +290,10 @@ export default function App() {
         onTabChange={navigateTab}
         language={userState.language}
         onLanguageChange={handleLanguageChange}
+        uiMode={userState.uiMode}
+        onUiModeChange={handleUiModeChange}
         vocabCount={Object.keys(userState.vocabulary).length}
+        dueReviewCount={dueReviewCount}
         t={t}
       />
 
@@ -256,6 +325,8 @@ export default function App() {
               <StudyModule
                 dataIndex={dataIndex}
                 characters={levelChars}
+                scenes={sceneThemes}
+                phoneticGroups={phoneticGroups}
                 selectedLevel={selectedLevel}
                 onSelectLevel={setSelectedLevel}
                 selectedChar={selectedStudyChar}
@@ -272,6 +343,7 @@ export default function App() {
             {activeTab === 'etymology' && (
               <EtymologyModule
                 families={etymologyFamilies}
+                cultureCards={cultureCards}
                 initialFamilyId={etymologyTarget.familyId}
                 initialChar={etymologyTarget.char}
                 language={userState.language}
@@ -283,12 +355,18 @@ export default function App() {
             {activeTab === 'quiz' && (
               <QuizAndVocabModule
                 characters={hsk1Chars}
+                assemblyPuzzles={assemblyPuzzles}
+                pictureQuizItems={pictureQuizItems}
+                etymologyFamilies={etymologyFamilies}
                 language={userState.language}
                 userState={userState}
                 onRecordMistake={handleRecordMistake}
+                onRecordPassedChars={handleRecordPassedChars}
                 onCompleteCheckIn={handleCompleteCheckIn}
                 onToggleVocabMastered={handleToggleVocabMastered}
                 onRemoveVocab={handleRemoveVocab}
+                onUnlockCard={handleUnlockCard}
+                onShiftSimulatedDays={handleShiftSimulatedDays}
                 onJumpToStudy={handleJumpToStudy}
                 t={t}
               />

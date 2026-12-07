@@ -1,14 +1,15 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "standard": "HSK 3.0 (《国际中文教育中文水平等级标准》)",
   "totalTargetChars": 3000,
-  "totalLoadedChars": 300,
+  "totalLoadedChars": 306,
+  "core50Count": 55,
   "levels": [
     {
       "level": 1,
       "label": "HSK 1",
       "totalStandardCount": 300,
-      "loadedCount": 300,
+      "loadedCount": 306,
       "status": "ready",
       "dataFile": "hsk-1.json"
     },

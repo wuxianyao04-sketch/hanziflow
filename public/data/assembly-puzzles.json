@@ -1,0 +1,442 @@
+[
+  {
+    "id": "asm-lin",
+    "targetChar": "林",
+    "pinyin": "lín",
+    "components": [
+      "木",
+      "木"
+    ],
+    "distractors": [
+      "日",
+      "口"
+    ],
+    "formula": "木 + 木 = 林",
+    "hint": {
+      "zh": "两棵树并排成为树林",
+      "en": "Two trees side by side form woods",
+      "ru": "Два дерева рядом — роща",
+      "ja": "二つの木で林",
+      "ko": "나무 둘이 모여 수풀",
+      "th": "ต้นไม้สองต้นรวมเป็นป่า"
+    }
+  },
+  {
+    "id": "asm-ming",
+    "targetChar": "明",
+    "pinyin": "míng",
+    "components": [
+      "日",
+      "月"
+    ],
+    "distractors": [
+      "木",
+      "水"
+    ],
+    "formula": "日 + 月 = 明",
+    "hint": {
+      "zh": "太阳和月亮一起照耀：明亮",
+      "en": "Sun and moon shining together: bright",
+      "ru": "Солнце и луна вместе — светлый",
+      "ja": "太陽と月で「明るい」",
+      "ko": "해와 달이 함께 빛남: 밝다",
+      "th": "ดวงอาทิตย์คู่ดวงจันทร์: สว่าง"
+    }
+  },
+  {
+    "id": "asm-sen",
+    "targetChar": "森",
+    "pinyin": "sēn",
+    "components": [
+      "木",
+      "木",
+      "木"
+    ],
+    "distractors": [
+      "人"
+    ],
+    "formula": "木 + 木 + 木 = 森",
+    "hint": {
+      "zh": "三棵树汇聚成茂密森林",
+      "en": "Three trees form a dense forest",
+      "ru": "Три дерева — густой лес",
+      "ja": "三つの木で深い森",
+      "ko": "나무 셋이 모여 울창한 숲",
+      "th": "ต้นไม้สามต้นรวมเป็นป่าทึบ"
+    }
+  },
+  {
+    "id": "asm-xiu",
+    "targetChar": "休",
+    "pinyin": "xiū",
+    "components": [
+      "亻",
+      "木"
+    ],
+    "distractors": [
+      "口",
+      "日"
+    ],
+    "formula": "亻 + 木 = 休",
+    "hint": {
+      "zh": "人靠在树旁：休息",
+      "en": "A person leaning by a tree: rest",
+      "ru": "Человек у дерева — отдых",
+      "ja": "人が木に寄りかかって休む",
+      "ko": "사람이 나무에 기대어 쉼",
+      "th": "คนพิงต้นไม้: พักผ่อน"
+    }
+  },
+  {
+    "id": "asm-hao",
+    "targetChar": "好",
+    "pinyin": "hǎo",
+    "components": [
+      "女",
+      "子"
+    ],
+    "distractors": [
+      "人",
+      "口"
+    ],
+    "formula": "女 + 子 = 好",
+    "hint": {
+      "zh": "母亲与孩子相伴：美好",
+      "en": "Mother and child together: good",
+      "ru": "Мать и ребёнок — хорошо",
+      "ja": "女と子で「良い」",
+      "ko": "어머니와 아이가 함께: 좋다",
+      "th": "แม่และลูกอยู่ด้วยกัน: ดีงาม"
+    }
+  },
+  {
+    "id": "asm-wen",
+    "targetChar": "问",
+    "pinyin": "wèn",
+    "components": [
+      "门",
+      "口"
+    ],
+    "distractors": [
+      "日",
+      "耳"
+    ],
+    "formula": "门 + 口 = 问",
+    "hint": {
+      "zh": "站在门口张口打听：询问",
+      "en": "Opening mouth at the door: ask",
+      "ru": "Рот у двери — спрашивать",
+      "ja": "門の中で口を開いて問う",
+      "ko": "문 안에서 입으로 묻다",
+      "th": "เปิดปากที่ประตู: ถาม"
+    }
+  },
+  {
+    "id": "asm-jian",
+    "targetChar": "间",
+    "pinyin": "jiān",
+    "components": [
+      "门",
+      "日"
+    ],
+    "distractors": [
+      "口",
+      "耳"
+    ],
+    "formula": "门 + 日 = 间",
+    "hint": {
+      "zh": "阳光透过门缝照进房间",
+      "en": "Sunlight through a doorway: room/space",
+      "ru": "Солнце сквозь дверь — комната",
+      "ja": "門の隙間から日差し：間・部屋",
+      "ko": "문틈으로 비치는 햇살: 방/사이",
+      "th": "แสงอาทิตย์ลอดประตู: ห้อง/เวลา"
+    }
+  },
+  {
+    "id": "asm-wen2",
+    "targetChar": "闻",
+    "pinyin": "wén",
+    "components": [
+      "门",
+      "耳"
+    ],
+    "distractors": [
+      "口",
+      "目"
+    ],
+    "formula": "门 + 耳 = 闻",
+    "hint": {
+      "zh": "耳朵贴在门边倾听：听闻/新闻",
+      "en": "Ear listening at the door: hear/news",
+      "ru": "Ухо у двери — слышать/новости",
+      "ja": "門に耳を当てて聞く・ニュース",
+      "ko": "문에 귀를 대고 듣다: 뉴스",
+      "th": "แนบหูฟังที่ประตู: ได้ยิน/ข่าว"
+    }
+  },
+  {
+    "id": "asm-kan",
+    "targetChar": "看",
+    "pinyin": "kàn",
+    "components": [
+      "手",
+      "目"
+    ],
+    "distractors": [
+      "口",
+      "木"
+    ],
+    "formula": "手 + 目 = 看",
+    "hint": {
+      "zh": "手搭在眼睛上向远处眺望",
+      "en": "Hand shading the eye to look afar",
+      "ru": "Рука над глазом — смотреть",
+      "ja": "目の上に手をかざして見る",
+      "ko": "눈 위에 손을 얹고 바라보다",
+      "th": "ยกมือป้องตาดูไกล: มองดู"
+    }
+  },
+  {
+    "id": "asm-si",
+    "targetChar": "思",
+    "pinyin": "sī",
+    "components": [
+      "田",
+      "心"
+    ],
+    "distractors": [
+      "日",
+      "木"
+    ],
+    "formula": "田 + 心 = 思",
+    "hint": {
+      "zh": "头脑（田）与内心共同思考",
+      "en": "Mind (田) above heart (心): think",
+      "ru": "Разум (田) и сердце (心) — думать",
+      "ja": "頭と心で「思う・思考」",
+      "ko": "머리와 마음으로 생각하다",
+      "th": "สมอง (田) และหัวใจ (心): คิด"
+    }
+  },
+  {
+    "id": "asm-wang",
+    "targetChar": "忘",
+    "pinyin": "wàng",
+    "components": [
+      "亡",
+      "心"
+    ],
+    "distractors": [
+      "田",
+      "口"
+    ],
+    "formula": "亡 + 心 = 忘",
+    "hint": {
+      "zh": "从心里消失不见：忘记",
+      "en": "Vanished from the heart: forget",
+      "ru": "Исчезло из сердца — забыть",
+      "ja": "心から消えて忘れる",
+      "ko": "마음에서 사라지다: 잊다",
+      "th": "หายไปจากใจ: ลืม"
+    }
+  },
+  {
+    "id": "asm-na",
+    "targetChar": "拿",
+    "pinyin": "ná",
+    "components": [
+      "合",
+      "手"
+    ],
+    "distractors": [
+      "目",
+      "足"
+    ],
+    "formula": "合 + 手 = 拿",
+    "hint": {
+      "zh": "手指合拢抓紧：拿取",
+      "en": "Fingers closing together: hold/take",
+      "ru": "Сомкнуть пальцы — брать",
+      "ja": "手を合わせて掴む：持つ",
+      "ko": "손을 모아 잡다: 들다",
+      "th": "ประกบมือจับ: ถือ/หยิบ"
+    }
+  },
+  {
+    "id": "asm-cong",
+    "targetChar": "从",
+    "pinyin": "cóng",
+    "components": [
+      "人",
+      "人"
+    ],
+    "distractors": [
+      "木",
+      "口"
+    ],
+    "formula": "人 + 人 = 从",
+    "hint": {
+      "zh": "一人跟随另一人前行",
+      "en": "One person following another",
+      "ru": "Один человек идёт за другим",
+      "ja": "二人の人が続いて歩く",
+      "ko": "사람 둘이 뒤따라 걷다",
+      "th": "คนสองคนเดินตามกัน"
+    }
+  },
+  {
+    "id": "asm-zhong",
+    "targetChar": "众",
+    "pinyin": "zhòng",
+    "components": [
+      "人",
+      "人",
+      "人"
+    ],
+    "distractors": [
+      "木"
+    ],
+    "formula": "人 + 人 + 人 = 众",
+    "hint": {
+      "zh": "许多人聚在一起：大众",
+      "en": "Three people form a crowd",
+      "ru": "Трое вместе — толпа, публика",
+      "ja": "三人の人で「大衆」",
+      "ko": "사람 셋이 모여 대중",
+      "th": "คนสามคนรวมเป็นฝูงชน"
+    }
+  },
+  {
+    "id": "asm-yan",
+    "targetChar": "炎",
+    "pinyin": "yán",
+    "components": [
+      "火",
+      "火"
+    ],
+    "distractors": [
+      "水",
+      "日"
+    ],
+    "formula": "火 + 火 = 炎",
+    "hint": {
+      "zh": "两团火焰叠烧：炎热",
+      "en": "Two stacked flames: blazing hot",
+      "ru": "Два огня вместе — зной",
+      "ja": "二つの火が重なる猛暑",
+      "ko": "불 둘이 겹쳐 무더움",
+      "th": "ไฟสองกองซ้อนกัน: ร้อนระอุ"
+    }
+  },
+  {
+    "id": "asm-pin",
+    "targetChar": "品",
+    "pinyin": "pǐn",
+    "components": [
+      "口",
+      "口",
+      "口"
+    ],
+    "distractors": [
+      "日"
+    ],
+    "formula": "口 + 口 + 口 = 品",
+    "hint": {
+      "zh": "三个口细细品尝：品茶/品质",
+      "en": "Three mouths savoring: taste/quality",
+      "ru": "Три рта — пробовать, качество",
+      "ja": "三つの口でじっくり味わう",
+      "ko": "입 셋이 모여 음미하다",
+      "th": "ปากสามอัน: ลิ้มรส/คุณภาพ"
+    }
+  },
+  {
+    "id": "asm-an",
+    "targetChar": "安",
+    "pinyin": "ān",
+    "components": [
+      "宀",
+      "女"
+    ],
+    "distractors": [
+      "子",
+      "木"
+    ],
+    "formula": "宀 + 女 = 安",
+    "hint": {
+      "zh": "屋檐下安坐：平安、安心",
+      "en": "Safe under a roof: peaceful",
+      "ru": "Под крышей дома — покой",
+      "ja": "屋根の下で安心・安全",
+      "ko": "지붕 아래 평안하고 안전함",
+      "th": "อยู่ใต้ชายคาอย่างสงบปลอดภัย"
+    }
+  },
+  {
+    "id": "asm-quan",
+    "targetChar": "泉",
+    "pinyin": "quán",
+    "components": [
+      "白",
+      "水"
+    ],
+    "distractors": [
+      "日",
+      "火"
+    ],
+    "formula": "白 + 水 = 泉",
+    "hint": {
+      "zh": "清澈洁白的流水：泉水",
+      "en": "Pure white flowing water: spring",
+      "ru": "Чистая белая вода — родник",
+      "ja": "清らかな白い水：泉",
+      "ko": "맑고 흰 물: 샘물",
+      "th": "น้ำใสบริสุทธิ์: น้ำพุ"
+    }
+  },
+  {
+    "id": "asm-zao",
+    "targetChar": "早",
+    "pinyin": "zǎo",
+    "components": [
+      "日",
+      "十"
+    ],
+    "distractors": [
+      "月",
+      "木"
+    ],
+    "formula": "日 + 十 = 早",
+    "hint": {
+      "zh": "太阳刚升上草木：早晨",
+      "en": "Sun rising over grass: early/morning",
+      "ru": "Солнце над травой — утро",
+      "ja": "太陽が草の上に昇る朝",
+      "ko": "해가 풀 위로 솟은 아침",
+      "th": "พระอาทิตย์เพิ่งขึ้นเหนือยอดหญ้า: เช้า"
+    }
+  },
+  {
+    "id": "asm-qing",
+    "targetChar": "晴",
+    "pinyin": "qíng",
+    "components": [
+      "日",
+      "青"
+    ],
+    "distractors": [
+      "氵",
+      "忄"
+    ],
+    "formula": "日 + 青 = 晴",
+    "hint": {
+      "zh": "太阳照亮青天：晴天",
+      "en": "Sun in a blue sky: sunny",
+      "ru": "Солнце на синем небе — ясно",
+      "ja": "太陽と青空で「晴れ」",
+      "ko": "푸른 하늘에 해가 뜸: 맑다",
+      "th": "พระอาทิตย์คู่ฟ้าสีคราม: ฟ้าโปร่ง"
+    }
+  }
+]

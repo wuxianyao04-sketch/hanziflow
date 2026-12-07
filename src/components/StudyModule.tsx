@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  AudioLines,
   Bookmark,
   BookmarkCheck,
   CheckCircle2,
   Compass,
   GitCompare,
   Languages,
+  MapPin,
+  MessageSquare,
   Search,
   Sparkles,
   Volume2,
@@ -16,15 +19,21 @@ import type {
   HanziEntry,
   HskLevel,
   LangCode,
+  PhoneticConfusableGroup,
+  SceneCategory,
+  SceneTheme,
   UserLearningState,
 } from '../types/hanzi';
 import { LANGUAGES, type UiDictionary } from '../i18n/translations';
 import { speakChinese } from '../services/speech';
 import { StrokePracticeBox } from './StrokePracticeBox';
+import { VisualSceneCanvas } from './VisualSceneCanvas';
 
 interface StudyModuleProps {
   dataIndex: DataIndex;
   characters: HanziEntry[];
+  scenes: SceneTheme[];
+  phoneticGroups: PhoneticConfusableGroup[];
   selectedLevel: HskLevel;
   onSelectLevel: (level: HskLevel) => void;
   selectedChar: string | null;
@@ -37,11 +46,14 @@ interface StudyModuleProps {
   t: UiDictionary;
 }
 
+type BrowseMode = 'core50' | 'hsk' | 'scene' | 'phonetic';
 type StatusFilter = 'all' | 'unlearned' | 'learned' | 'confusable' | 'vocab';
 
 export function StudyModule({
   dataIndex,
   characters,
+  scenes,
+  phoneticGroups,
   selectedLevel,
   onSelectLevel,
   selectedChar,
@@ -53,6 +65,8 @@ export function StudyModule({
   onOpenEtymology,
   t,
 }: StudyModuleProps) {
+  const [browseMode, setBrowseMode] = useState<BrowseMode>('core50');
+  const [selectedScene, setSelectedScene] = useState<SceneCategory>('campus');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [showAllLangs, setShowAllLangs] = useState(false);
@@ -63,12 +77,31 @@ export function StudyModule({
     return map;
   }, [characters]);
 
+  const activeSceneTheme = useMemo(
+    () => scenes.find((s) => s.id === selectedScene) ?? scenes[0] ?? null,
+    [scenes, selectedScene],
+  );
+
+  const phoneticCharSet = useMemo(() => {
+    const set = new Set<string>();
+    phoneticGroups.forEach((g) => g.chars.forEach((c) => set.add(c)));
+    return set;
+  }, [phoneticGroups]);
+
   const filteredChars = useMemo(() => {
     const q = query.trim().toLowerCase();
     return characters.filter((item) => {
+      if (browseMode === 'core50' && !item.isCore50) return false;
+      if (browseMode === 'scene' && activeSceneTheme && !activeSceneTheme.chars.includes(item.char)) {
+        return false;
+      }
+      if (browseMode === 'phonetic' && !phoneticCharSet.has(item.char)) return false;
+
       if (filter === 'learned' && !userState.learnedChars.includes(item.char)) return false;
       if (filter === 'unlearned' && userState.learnedChars.includes(item.char)) return false;
-      if (filter === 'confusable' && item.confusables.length === 0) return false;
+      if (filter === 'confusable' && item.confusables.length === 0 && !(item.phoneticConfusables?.length)) {
+        return false;
+      }
       if (filter === 'vocab' && !userState.vocabulary[item.char]) return false;
 
       if (!q) return true;
@@ -76,7 +109,16 @@ export function StudyModule({
       if (item.pinyin.toLowerCase().includes(q) || item.pinyinPlain.includes(q)) return true;
       return Object.values(item.meanings).some((m) => m.toLowerCase().includes(q));
     });
-  }, [characters, filter, query, userState.learnedChars, userState.vocabulary]);
+  }, [
+    characters,
+    browseMode,
+    activeSceneTheme,
+    phoneticCharSet,
+    filter,
+    query,
+    userState.learnedChars,
+    userState.vocabulary,
+  ]);
 
   const activeEntry = useMemo(() => {
     if (selectedChar && charMap.has(selectedChar)) {
@@ -87,16 +129,20 @@ export function StudyModule({
 
   useEffect(() => {
     if (!selectedChar && characters.length > 0) {
-      onSelectChar(characters[0].char);
+      onSelectChar('木');
     }
   }, [selectedChar, characters, onSelectChar]);
 
   const levelMeta = dataIndex.levels.find((l) => l.level === selectedLevel);
-  const isLevelReady = levelMeta?.status === 'ready';
+  const isLevelReady = browseMode !== 'hsk' || levelMeta?.status === 'ready';
+
+  const speakAlternatingPair = (charA: string, charB: string) => {
+    speakChinese(`${charA}，${charB}`);
+  };
 
   return (
     <div className="animate-fade-up space-y-6 pb-12">
-      {/* Header + HSK 3.0 Level Selector */}
+      {/* Header + Mode Switcher */}
       <div className="flex flex-col gap-4 rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
@@ -108,43 +154,227 @@ export function StudyModule({
           </span>
         </div>
 
-        {/* HSK 3.0 Levels 1-9 */}
-        <div className="flex flex-wrap gap-2">
-          {dataIndex.levels.map((lvl) => {
-            const active = lvl.level === selectedLevel;
-            const ready = lvl.status === 'ready';
-            return (
-              <button
-                key={lvl.level}
-                onClick={() => onSelectLevel(lvl.level)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? 'border-[#B83B2A] bg-[#B83B2A] text-white shadow-xs'
-                    : ready
-                      ? 'border-[#D8CBB8] bg-[#FAF6EE] text-[#2F2A24] hover:border-[#B83B2A]/45'
-                      : 'border-[#EAE2D6] bg-[#F8F5EF] text-[#8B8276] hover:text-[#4D463E]'
-                }`}
-              >
-                <span>
-                  {lvl.level === 7 ? t.common.hsk79 : t.common.hskLevel.replace('{n}', String(lvl.level))}
-                </span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                    active
-                      ? 'bg-white/25 text-white'
-                      : ready
-                        ? 'bg-[#2F6F5E]/14 text-[#235648]'
-                        : 'bg-[#E7DFD2] text-[#7D756A]'
-                  }`}
-                >
-                  {ready ? `${lvl.loadedCount}` : `${lvl.totalStandardCount}`}
-                </span>
-              </button>
-            );
-          })}
+        {/* 4 Browse Dimension Tabs */}
+        <div className="flex flex-wrap gap-2 border-b border-[#EFE7DB] pb-3">
+          {(
+            [
+              ['core50', '50 标杆示范字', 'Core 50+'],
+              ['scene', '生活场景分类', 'Scenes'],
+              ['phonetic', '易混读音对比', 'Sounds'],
+              ['hsk', 'HSK 3.0 分级', 'HSK 1–9'],
+            ] as [BrowseMode, string, string][]
+          ).map(([id, zhLabel, enLabel]) => (
+            <button
+              key={id}
+              onClick={() => {
+                setBrowseMode(id);
+                if (id !== 'hsk') onSelectLevel(1);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                browseMode === id
+                  ? 'bg-[#B83B2A] text-white shadow-xs'
+                  : 'border border-[#E3D9C9] bg-[#FAF6EE] text-[#4C453D] hover:border-[#B83B2A]/40'
+              }`}
+            >
+              <span>{zhLabel}</span>
+              <span className={`text-[10px] ${browseMode === id ? 'text-white/80' : 'text-[#8C8275]'}`}>
+                {enLabel}
+              </span>
+            </button>
+          ))}
         </div>
 
-        {/* Search & Filter Row */}
+        {/* Sub-bar: HSK Levels */}
+        {browseMode === 'hsk' && (
+          <div className="flex flex-wrap gap-2">
+            {dataIndex.levels.map((lvl) => {
+              const active = lvl.level === selectedLevel;
+              const ready = lvl.status === 'ready';
+              return (
+                <button
+                  key={lvl.level}
+                  onClick={() => onSelectLevel(lvl.level)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? 'border-[#1F1D1A] bg-[#1F1D1A] text-white'
+                      : ready
+                        ? 'border-[#D8CBB8] bg-[#FAF6EE] text-[#2F2A24] hover:border-[#B83B2A]/45'
+                        : 'border-[#EAE2D6] bg-[#F8F5EF] text-[#8B8276]'
+                  }`}
+                >
+                  <span>
+                    {lvl.level === 7 ? t.common.hsk79 : t.common.hskLevel.replace('{n}', String(lvl.level))}
+                  </span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                      active
+                        ? 'bg-white/25 text-white'
+                        : ready
+                          ? 'bg-[#2F6F5E]/14 text-[#235648]'
+                          : 'bg-[#E7DFD2] text-[#7D756A]'
+                    }`}
+                  >
+                    {ready ? `${lvl.loadedCount}` : `${lvl.totalStandardCount}`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Sub-bar: Life Scenes Selector */}
+        {browseMode === 'scene' && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {scenes.map((sc) => {
+                const active = sc.id === selectedScene;
+                return (
+                  <button
+                    key={sc.id}
+                    onClick={() => {
+                      setSelectedScene(sc.id);
+                      if (sc.chars[0]) onSelectChar(sc.chars[0]);
+                    }}
+                    className={`rounded-2xl border p-3 text-left transition ${
+                      active
+                        ? 'border-[#2F6F5E] bg-[#2F6F5E]/[0.09] ring-1 ring-[#2F6F5E]/40'
+                        : 'border-[#E6DDD0] bg-[#FAF7F1] hover:border-[#CBBBA4]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-1.5 text-sm font-bold text-[#1F1D1A]">
+                        <MapPin className="h-3.5 w-3.5 text-[#2F6F5E]" />
+                        {sc.title.zh}
+                      </span>
+                      <span className="rounded-full bg-[#EFE7DA] px-1.5 py-0.5 text-[10px] font-semibold text-[#6B6256]">
+                        {sc.chars.length}字
+                      </span>
+                    </div>
+                    <p className="mt-1 truncate text-[11px] text-[#6E655A]">{sc.title[language]}</p>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Scene Situational Dialogue Banner */}
+            {activeSceneTheme && activeSceneTheme.dialogues.length > 0 && (
+              <div className="rounded-2xl border border-[#DCE5DE] bg-[#F4F9F6] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#235648]">
+                    <MessageSquare className="h-4 w-4" />
+                    <span>{activeSceneTheme.dialogues[0].occasion.zh}</span>
+                    {language !== 'zh' && (
+                      <span className="font-normal text-[#4E7568]">
+                        · {activeSceneTheme.dialogues[0].occasion[language]}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {activeSceneTheme.dialogues[0].featuredChars.map((ch) => (
+                      <button
+                        key={ch}
+                        onClick={() => onSelectChar(ch)}
+                        className="rounded-lg border border-[#2F6F5E]/30 bg-white px-2 py-0.5 font-hanzi text-sm font-bold text-[#235648] hover:bg-[#2F6F5E] hover:text-white"
+                      >
+                        {ch}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-3 grid gap-2.5 md:grid-cols-2">
+                  {activeSceneTheme.dialogues[0].lines.map((line, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-start justify-between gap-2 rounded-xl border border-[#DDE7E0] bg-white p-3"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-1.5">
+                          <span className="rounded-md bg-[#2F6F5E]/12 px-1.5 py-0.5 text-[10px] font-bold text-[#235648]">
+                            {line.speaker}
+                          </span>
+                          <span className="font-serif-cn text-sm font-semibold text-[#1F1D1A]">
+                            {line.zh}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#8A7E70]">{line.pinyin}</p>
+                        {language !== 'zh' && (
+                          <p className="text-xs text-[#4C5550]">{line.translations[language]}</p>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => speakChinese(line.zh)}
+                        className="shrink-0 rounded-lg p-1.5 text-[#2F6F5E] hover:bg-[#EAF3EE]"
+                        aria-label="Play dialogue line"
+                      >
+                        <Volume2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Sub-bar: Phonetic Confusable Pairs Panel */}
+        {browseMode === 'phonetic' && (
+          <div className="grid gap-3 md:grid-cols-2">
+            {phoneticGroups.map((pg) => (
+              <div
+                key={pg.id}
+                className="flex flex-col justify-between rounded-2xl border border-[#D8E1EE] bg-[#F5F8FC] p-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#2B4C7E]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#2B4C7E]">
+                      {pg.contrastLabel.zh}
+                    </span>
+                    <button
+                      onClick={() => speakAlternatingPair(pg.chars[0], pg.chars[1])}
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#2B4C7E] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#1E3A63]"
+                    >
+                      <AudioLines className="h-3.5 w-3.5" />
+                      <span>交替听读</span>
+                    </button>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    {pg.chars.map((ch) => {
+                      const entry = charMap.get(ch);
+                      if (!entry) return null;
+                      return (
+                        <button
+                          key={ch}
+                          onClick={() => {
+                            onSelectChar(ch);
+                            speakChinese(ch);
+                          }}
+                          className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition ${
+                            activeEntry?.char === ch
+                              ? 'border-[#B83B2A] bg-white ring-1 ring-[#B83B2A]/40'
+                              : 'border-[#DCE3EE] bg-white hover:border-[#2B4C7E]'
+                          }`}
+                        >
+                          <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">{ch}</span>
+                          <div className="min-w-0">
+                            <div className="text-sm font-bold text-[#B83B2A]">{entry.pinyin}</div>
+                            <div className="truncate text-[11px] text-[#5B544C]">
+                              {entry.meanings[language]}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#425066]">{pg.tip[language]}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Search & Status Filters */}
         {isLevelReady && (
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="relative flex-1 max-w-md">
@@ -219,12 +449,12 @@ export function StudyModule({
               {filteredChars.length === 0 ? (
                 <div className="py-12 text-center text-sm text-[#7B7266]">{t.study.noResults}</div>
               ) : (
-                <div className="grid max-h-[680px] grid-cols-4 gap-2 overflow-y-auto pr-1 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5">
+                <div className="grid max-h-[760px] grid-cols-4 gap-2 overflow-y-auto pr-1 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5">
                   {filteredChars.map((item) => {
                     const isSelected = activeEntry?.char === item.char;
                     const isLearned = userState.learnedChars.includes(item.char);
                     const inVocab = Boolean(userState.vocabulary[item.char]);
-                    const hasConf = item.confusables.length > 0;
+                    const hasConf = item.confusables.length > 0 || Boolean(item.phoneticConfusables?.length);
                     return (
                       <button
                         key={item.char}
@@ -242,18 +472,8 @@ export function StudyModule({
                             <span className="h-1.5 w-1.5 rounded-full bg-transparent" />
                           )}
                           <div className="flex items-center gap-0.5">
-                            {hasConf && (
-                              <span
-                                className="h-1.5 w-1.5 rounded-full bg-[#C28C2C]"
-                                title={t.study.filterConfusable}
-                              />
-                            )}
-                            {inVocab && (
-                              <span
-                                className="h-1.5 w-1.5 rounded-full bg-[#B83B2A]"
-                                title={t.study.inVocab}
-                              />
-                            )}
+                            {hasConf && <span className="h-1.5 w-1.5 rounded-full bg-[#C28C2C]" />}
+                            {inVocab && <span className="h-1.5 w-1.5 rounded-full bg-[#B83B2A]" />}
                           </div>
                         </div>
                         <span className="font-hanzi mt-0.5 text-2xl font-bold text-[#1F1D1A]">
@@ -289,6 +509,11 @@ export function StudyModule({
                         <span className="rounded-full bg-[#F3ECE0] px-2.5 py-0.5 text-xs font-semibold text-[#6F6558]">
                           {t.common.hskLevel.replace('{n}', String(activeEntry.hskLevel))}
                         </span>
+                        {activeEntry.isCore50 && (
+                          <span className="rounded-full bg-[#2F6F5E]/12 px-2 py-0.5 text-[10px] font-bold text-[#235648]">
+                            核心标杆字
+                          </span>
+                        )}
                       </div>
 
                       <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[#6B6358]">
@@ -300,7 +525,6 @@ export function StudyModule({
                         </span>
                       </div>
 
-                      {/* Speech Controls */}
                       <div className="mt-3 flex flex-wrap gap-2">
                         <button
                           onClick={() => speakChinese(activeEntry.char, { audioUrl: activeEntry.audioUrl })}
@@ -360,11 +584,11 @@ export function StudyModule({
                   </div>
                 </div>
 
-                {/* Stroke Box + Multilingual Meaning Side-by-Side */}
+                {/* Stroke Box + Multilingual Meaning + Embedded Dynamic Visual Scene */}
                 <div className="grid gap-4 md:grid-cols-2">
                   <StrokePracticeBox char={activeEntry.char} t={t} />
 
-                  <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E6DDD0] bg-[#FAF6EE] p-4">
+                  <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E6DDD0] bg-[#FAF6EE] p-4">
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-[#5E564C]">
@@ -379,22 +603,22 @@ export function StudyModule({
                         </button>
                       </div>
 
-                      <p className="mt-2.5 text-lg font-bold text-[#1F1D1A]">
+                      <p className="mt-2 text-lg font-bold text-[#1F1D1A]">
                         {activeEntry.meanings[language]}
                       </p>
                       {language !== 'zh' && (
-                        <p className="mt-1 text-xs text-[#6F665B]">🇨🇳 {activeEntry.meanings.zh}</p>
+                        <p className="mt-0.5 text-xs text-[#6F665B]">🇨🇳 {activeEntry.meanings.zh}</p>
                       )}
                       {language !== 'en' && (
                         <p className="mt-0.5 text-xs text-[#6F665B]">🇬🇧 {activeEntry.meanings.en}</p>
                       )}
 
                       {showAllLangs && (
-                        <div className="mt-3 grid grid-cols-1 gap-1.5 rounded-xl border border-[#E4DACB] bg-[#FFFDF9] p-2.5 text-xs">
+                        <div className="mt-2.5 grid grid-cols-1 gap-1 rounded-xl border border-[#E4DACB] bg-[#FFFDF9] p-2.5 text-xs">
                           {LANGUAGES.map((l) => (
                             <div key={l.code} className="flex items-baseline gap-2">
                               <span className="shrink-0">{l.flag}</span>
-                              <span className="w-8 shrink-0 font-semibold uppercase text-[#8A8073]">
+                              <span className="w-7 shrink-0 font-semibold uppercase text-[#8A8073]">
                                 {l.code}
                               </span>
                               <span className="text-[#2D2822]">{activeEntry.meanings[l.code]}</span>
@@ -404,7 +628,17 @@ export function StudyModule({
                       )}
                     </div>
 
-                    {/* Etymology Jump Link if available */}
+                    {/* Embedded Lightweight Dynamic Scene (no video needed!) */}
+                    {activeEntry.visualSceneKey && (
+                      <div className="space-y-1">
+                        <span className="text-[11px] font-semibold text-[#6D6459]">
+                          字义动态意象 / Visual Meaning
+                        </span>
+                        <VisualSceneCanvas sceneKey={activeEntry.visualSceneKey} compact />
+                      </div>
+                    )}
+
+                    {/* Etymology Jump Link */}
                     {activeEntry.etymologyFamilyId && (
                       <button
                         onClick={() =>
@@ -485,16 +719,52 @@ export function StudyModule({
                   )}
                 </div>
 
+                {/* Situational Dialogue Card (when available) */}
+                {activeEntry.dialogue && (
+                  <div className="rounded-2xl border border-[#D4E3DA] bg-[#F3FAF6] p-4">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#235648]">
+                      <MessageSquare className="h-4 w-4" />
+                      <span>日常情景对话 · {activeEntry.dialogue.occasion[language]}</span>
+                    </div>
+                    <div className="mt-3 space-y-2">
+                      {activeEntry.dialogue.lines.map((line, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-start justify-between gap-2 rounded-xl border border-[#DCE8E0] bg-white p-3"
+                        >
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="rounded bg-[#2F6F5E]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#235648]">
+                                {line.speaker}
+                              </span>
+                              <span className="font-serif-cn text-sm font-semibold text-[#1F1D1A]">
+                                {line.zh}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-[11px] text-[#8A7E70]">{line.pinyin}</p>
+                            <p className="mt-0.5 text-xs text-[#434D47]">
+                              {line.translations[language]}
+                            </p>
+                          </div>
+                          <button
+                            onClick={() => speakChinese(line.zh)}
+                            className="shrink-0 rounded-lg p-1.5 text-[#2F6F5E] hover:bg-[#EAF4EE]"
+                          >
+                            <Volume2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Daily Example Sentences */}
                 <div className="space-y-2.5">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A7064]">
                     {t.study.examplesTitle}
                   </h3>
                   {activeEntry.examples.map((ex, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-2xl border border-[#E6DDD0] bg-[#FAF6EE] p-4"
-                    >
+                    <div key={idx} className="rounded-2xl border border-[#E6DDD0] bg-[#FAF6EE] p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1">
                           <p className="font-serif-cn text-base font-semibold text-[#1F1D1A]">
@@ -515,7 +785,7 @@ export function StudyModule({
                   ))}
                 </div>
 
-                {/* Confusable Character Comparison */}
+                {/* Visual Confusable Character Comparison */}
                 {activeEntry.confusables.length > 0 && (
                   <div className="rounded-2xl border border-[#E5C99B] bg-[#FFF9ED] p-4">
                     <div className="flex items-center gap-2 text-sm font-bold text-[#8A5A10]">
@@ -530,7 +800,6 @@ export function StudyModule({
                     )}
 
                     <div className="mt-3 grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">
-                      {/* Current char card */}
                       <div className="rounded-xl border-2 border-[#B83B2A] bg-[#FFFDF9] p-3">
                         <div className="flex items-center justify-between">
                           <span className="font-hanzi text-3xl font-bold text-[#B83B2A]">
@@ -548,7 +817,6 @@ export function StudyModule({
                         </p>
                       </div>
 
-                      {/* Similar char cards */}
                       {activeEntry.confusables.map((simChar) => {
                         const sim = charMap.get(simChar);
                         if (!sim) return null;
@@ -580,6 +848,68 @@ export function StudyModule({
                     <p className="mt-2.5 text-[11px] text-[#8D744C]">
                       {t.study.confusableCompareHint}
                     </p>
+                  </div>
+                )}
+
+                {/* Phonetic Confusable Comparison (平翘舌 / 前后鼻音) */}
+                {activeEntry.phoneticConfusables && activeEntry.phoneticConfusables.length > 0 && (
+                  <div className="rounded-2xl border border-[#C9D8EC] bg-[#F4F8FD] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-sm font-bold text-[#234574]">
+                        <AudioLines className="h-4 w-4" />
+                        <span>易混读音对比 · Sound Contrast</span>
+                      </div>
+                      <button
+                        onClick={() =>
+                          speakAlternatingPair(activeEntry.char, activeEntry.phoneticConfusables![0])
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#2B4C7E] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#1E3A63]"
+                      >
+                        <Volume2 className="h-3.5 w-3.5" />
+                        <span>交替听读对比</span>
+                      </button>
+                    </div>
+
+                    {activeEntry.phoneticTip && (
+                      <p className="mt-2 text-xs leading-relaxed text-[#394C66]">
+                        {activeEntry.phoneticTip[language]}
+                      </p>
+                    )}
+
+                    <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                      <div className="flex items-center gap-3 rounded-xl border-2 border-[#2B4C7E] bg-white p-3">
+                        <span className="font-hanzi text-3xl font-bold text-[#2B4C7E]">
+                          {activeEntry.char}
+                        </span>
+                        <div>
+                          <div className="text-sm font-bold text-[#B83B2A]">{activeEntry.pinyin}</div>
+                          <div className="text-xs text-[#4C5563]">{activeEntry.meanings[language]}</div>
+                        </div>
+                      </div>
+
+                      {activeEntry.phoneticConfusables.map((pChar) => {
+                        const peer = charMap.get(pChar);
+                        if (!peer) return null;
+                        return (
+                          <button
+                            key={pChar}
+                            onClick={() => {
+                              onSelectChar(peer.char);
+                              speakChinese(peer.char);
+                            }}
+                            className="flex items-center gap-3 rounded-xl border border-[#CBD8EB] bg-white p-3 text-left transition hover:border-[#2B4C7E]"
+                          >
+                            <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">
+                              {peer.char}
+                            </span>
+                            <div>
+                              <div className="text-sm font-bold text-[#B83B2A]">{peer.pinyin}</div>
+                              <div className="text-xs text-[#4C5563]">{peer.meanings[language]}</div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>

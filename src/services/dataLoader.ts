@@ -1,15 +1,25 @@
 import type {
+  AssemblyPuzzle,
   ConfusableGroup,
+  CultureCard,
   DataIndex,
   EtymologyFamily,
   HanziEntry,
   HskLevel,
+  PhoneticConfusableGroup,
+  PictureQuizItem,
+  SceneTheme,
 } from '../types/hanzi';
 
 const levelCache = new Map<HskLevel, HanziEntry[]>();
 let indexCache: DataIndex | null = null;
 let etymologyCache: EtymologyFamily[] | null = null;
 let confusableCache: ConfusableGroup[] | null = null;
+let phoneticCache: PhoneticConfusableGroup[] | null = null;
+let scenesCache: SceneTheme[] | null = null;
+let cultureCardsCache: CultureCard[] | null = null;
+let assemblyPuzzlesCache: AssemblyPuzzle[] | null = null;
+let pictureQuizCache: PictureQuizItem[] | null = null;
 
 async function fetchJson<T>(relativePath: string): Promise<T> {
   const res = await fetch(`./data/${relativePath}`);
@@ -50,4 +60,34 @@ export async function loadConfusableGroups(): Promise<ConfusableGroup[]> {
   if (confusableCache) return confusableCache;
   confusableCache = await fetchJson<ConfusableGroup[]>('confusables.json');
   return confusableCache;
+}
+
+export async function loadPhoneticConfusables(): Promise<PhoneticConfusableGroup[]> {
+  if (phoneticCache) return phoneticCache;
+  phoneticCache = await fetchJson<PhoneticConfusableGroup[]>('phonetic-confusables.json');
+  return phoneticCache;
+}
+
+export async function loadSceneThemes(): Promise<SceneTheme[]> {
+  if (scenesCache) return scenesCache;
+  scenesCache = await fetchJson<SceneTheme[]>('scenes.json');
+  return scenesCache;
+}
+
+export async function loadCultureCards(): Promise<CultureCard[]> {
+  if (cultureCardsCache) return cultureCardsCache;
+  cultureCardsCache = await fetchJson<CultureCard[]>('culture-cards.json');
+  return cultureCardsCache;
+}
+
+export async function loadAssemblyPuzzles(): Promise<AssemblyPuzzle[]> {
+  if (assemblyPuzzlesCache) return assemblyPuzzlesCache;
+  assemblyPuzzlesCache = await fetchJson<AssemblyPuzzle[]>('assembly-puzzles.json');
+  return assemblyPuzzlesCache;
+}
+
+export async function loadPictureQuizItems(): Promise<PictureQuizItem[]> {
+  if (pictureQuizCache) return pictureQuizCache;
+  pictureQuizCache = await fetchJson<PictureQuizItem[]>('picture-quiz.json');
+  return pictureQuizCache;
 }

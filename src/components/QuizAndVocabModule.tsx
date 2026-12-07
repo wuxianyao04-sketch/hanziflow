@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react';
 import {
+  AudioLines,
   Award,
   BookMarked,
   BookOpen,
   Calendar,
   CheckCircle2,
+  Clock,
+  FastForward,
   Flame,
+  Gamepad2,
   GitCompare,
   Play,
   RotateCcw,
@@ -15,41 +19,50 @@ import {
   XCircle,
 } from 'lucide-react';
 import type {
+  AssemblyPuzzle,
+  EtymologyFamily,
   HanziEntry,
   LangCode,
+  PictureQuizItem,
   UserLearningState,
 } from '../types/hanzi';
 import type { UiDictionary } from '../i18n/translations';
-import { calculateStreak, getTodayKey } from '../services/storage';
+import { calculateStreak, getDueReviewChars, getTodayKey } from '../services/storage';
 import { speakChinese } from '../services/speech';
+import { InteractiveGames } from './InteractiveGames';
 
 interface QuizAndVocabModuleProps {
   characters: HanziEntry[];
+  assemblyPuzzles: AssemblyPuzzle[];
+  pictureQuizItems: PictureQuizItem[];
+  etymologyFamilies: EtymologyFamily[];
   language: LangCode;
   userState: UserLearningState;
   onRecordMistake: (char: string) => void;
+  onRecordPassedChars: (chars: string[]) => void;
   onCompleteCheckIn: (questionsAnswered: number, correctCount: number) => void;
   onToggleVocabMastered: (char: string) => void;
   onRemoveVocab: (char: string) => void;
+  onUnlockCard: (char: string) => void;
+  onShiftSimulatedDays: (delta: number) => void;
   onJumpToStudy: (char: string) => void;
   t: UiDictionary;
 }
 
-type QuizSubTab = 'checkin' | 'vocab';
-type QuizMode = 'pinyin' | 'confusable' | 'mixed';
-type QuizScope = 'hsk1' | 'vocab' | 'confusableOnly';
+type QuizSubTab = 'checkin' | 'games' | 'vocab';
+type QuizMode = 'pinyin' | 'confusable' | 'phonetic' | 'mixed';
+type QuizScope = 'vocabFirst10' | 'dueReview' | 'core50' | 'hsk1' | 'confusableOnly';
 type VocabFilter = 'all' | 'review' | 'mastered';
 
 interface QuizQuestion {
   id: string;
-  kind: 'pinyin' | 'confusable';
+  kind: 'pinyin' | 'confusable' | 'phonetic';
   target: HanziEntry;
-  options: { label: string; sub?: string; value: string }[];
+  options: { label: string; value: string }[];
   correctValue: string;
   clozeSentence?: string;
 }
 
-// Generate realistic tone variants for a pinyin string so pinyin distractors feel authentic
 const TONE_MAP: Record<string, string[]> = {
   a: ['ā', 'á', 'ǎ', 'à'],
   o: ['ō', 'ó', 'ǒ', 'ò'],
@@ -65,9 +78,7 @@ function generateToneVariants(pinyin: string): string[] {
     for (const tonedChar of tones) {
       if (pinyin.includes(tonedChar)) {
         for (const alt of tones) {
-          if (alt !== tonedChar) {
-            variants.add(pinyin.replace(tonedChar, alt));
-          }
+          if (alt !== tonedChar) variants.add(pinyin.replace(tonedChar, alt));
         }
         return [...variants];
       }
@@ -85,9 +96,10 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-function getLast14Days(): string[] {
+function getLast14Days(offsetDays = 0): string[] {
   const days: string[] = [];
   const today = new Date();
+  today.setDate(today.getDate() + offsetDays);
   for (let i = 13; i >= 0; i -= 1) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
@@ -101,26 +113,32 @@ function getLast14Days(): string[] {
 
 export function QuizAndVocabModule({
   characters,
+  assemblyPuzzles,
+  pictureQuizItems,
+  etymologyFamilies,
   language,
   userState,
   onRecordMistake,
+  onRecordPassedChars,
   onCompleteCheckIn,
   onToggleVocabMastered,
   onRemoveVocab,
+  onUnlockCard,
+  onShiftSimulatedDays,
   onJumpToStudy,
   t,
 }: QuizAndVocabModuleProps) {
   const [subTab, setSubTab] = useState<QuizSubTab>('checkin');
   const [mode, setMode] = useState<QuizMode>('mixed');
-  const [scope, setScope] = useState<QuizScope>('hsk1');
+  const [scope, setScope] = useState<QuizScope>('vocabFirst10');
   const [questionCount, setQuestionCount] = useState<number>(8);
   const [vocabFilter, setVocabFilter] = useState<VocabFilter>('all');
 
-  // Active quiz session state
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [score, setScore] = useState<number>(0);
+  const [passedInSession, setPassedInSession] = useState<string[]>([]);
   const [finished, setFinished] = useState<boolean>(false);
   const [scopeWarning, setScopeWarning] = useState<string | null>(null);
 
@@ -130,10 +148,26 @@ export function QuizAndVocabModule({
     return map;
   }, [characters]);
 
-  const todayKey = getTodayKey();
+  const offset = userState.simulatedDaysOffset ?? 0;
+  const todayKey = getTodayKey(offset);
   const checkedInToday = Boolean(userState.checkIns[todayKey]?.completed);
-  const streak = calculateStreak(userState.checkIns);
-  const last14Days = useMemo(() => getLast14Days(), []);
+  const streak = calculateStreak(userState.checkIns, offset);
+  const last14Days = useMemo(() => getLast14Days(offset), [offset]);
+
+  const dueReviews = useMemo(
+    () => getDueReviewChars(userState.reviewSchedule ?? {}, offset),
+    [userState.reviewSchedule, offset],
+  );
+
+  // Recent unmastered vocab (up to 10 — Baicizhan style priority pass!)
+  const recentUnmasteredVocab = useMemo(
+    () =>
+      Object.values(userState.vocabulary)
+        .filter((v) => !v.mastered)
+        .sort((a, b) => new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime())
+        .slice(0, 10),
+    [userState.vocabulary],
+  );
 
   const historyStats = useMemo(() => {
     const records = Object.values(userState.checkIns);
@@ -156,41 +190,69 @@ export function QuizAndVocabModule({
 
   const buildQuestions = (chosenMode: QuizMode, chosenScope: QuizScope, count: number) => {
     let pool: HanziEntry[] = [];
-    if (chosenScope === 'vocab') {
-      const vocabChars = Object.keys(userState.vocabulary);
-      pool = vocabChars.map((c) => charMap.get(c)).filter((x): x is HanziEntry => Boolean(x));
+
+    if (chosenScope === 'vocabFirst10') {
+      // Priority pass: take up to 10 recent unmastered vocab chars first, pad with Core 50 if fewer than desired
+      const vocabEntriesList = recentUnmasteredVocab
+        .map((v) => charMap.get(v.char))
+        .filter((x): x is HanziEntry => Boolean(x));
+      if (vocabEntriesList.length === 0) {
+        pool = characters.filter((c) => c.isCore50);
+      } else {
+        pool = vocabEntriesList;
+      }
+    } else if (chosenScope === 'dueReview') {
+      pool = dueReviews
+        .map((r) => charMap.get(r.char))
+        .filter((x): x is HanziEntry => Boolean(x));
+      if (pool.length === 0) {
+        setScopeWarning('目前还没有满 7 天到期的复习生字，你可以点击上方「+7天模拟」体验周复现机制，或切换其他出题范围。');
+        return;
+      }
+    } else if (chosenScope === 'core50') {
+      pool = characters.filter((c) => c.isCore50);
     } else if (chosenScope === 'confusableOnly') {
-      pool = characters.filter((c) => c.confusables.length > 0);
+      pool = characters.filter((c) => c.confusables.length > 0 || (c.phoneticConfusables?.length ?? 0) > 0);
     } else {
       pool = characters;
     }
 
     if (chosenMode === 'confusable') {
       const confPool = pool.filter((c) => c.confusables.length > 0);
-      if (confPool.length >= 4) {
-        pool = confPool;
-      }
-    }
-
-    if (pool.length < 4) {
-      setScopeWarning(t.quiz.needMoreVocab);
-      return;
+      if (confPool.length >= 2) pool = confPool;
+    } else if (chosenMode === 'phonetic') {
+      const pPool = characters.filter((c) => (c.phoneticConfusables?.length ?? 0) > 0);
+      if (pPool.length >= 2) pool = pPool;
     }
 
     setScopeWarning(null);
-    const selectedTargets = shuffle(pool).slice(0, Math.min(count, pool.length));
-    const generated: QuizQuestion[] = selectedTargets.map((target, idx) => {
-      const useConfusable =
-        chosenMode === 'confusable' ||
-        (chosenMode === 'mixed' && target.confusables.length > 0 && idx % 2 === 1);
+    const selectedTargets =
+      chosenScope === 'vocabFirst10' || chosenScope === 'dueReview'
+        ? pool.slice(0, Math.min(count, pool.length))
+        : shuffle(pool).slice(0, Math.min(count, pool.length));
 
-      if (useConfusable) {
+    const generated: QuizQuestion[] = selectedTargets.map((target, idx) => {
+      const hasPhonetic = (target.phoneticConfusables?.length ?? 0) > 0;
+      const hasVisual = target.confusables.length > 0;
+
+      let kind: 'pinyin' | 'confusable' | 'phonetic' = 'pinyin';
+      if (chosenMode === 'phonetic' && hasPhonetic) {
+        kind = 'phonetic';
+      } else if (chosenMode === 'confusable' && hasVisual) {
+        kind = 'confusable';
+      } else if (chosenMode === 'mixed') {
+        if (hasPhonetic && idx % 3 === 2) kind = 'phonetic';
+        else if (hasVisual && idx % 2 === 1) kind = 'confusable';
+      }
+
+      if (kind === 'confusable' || kind === 'phonetic') {
         const optionChars = new Set<string>([target.char]);
-        for (const sim of target.confusables) {
+        const primaryPeers =
+          kind === 'phonetic' ? target.phoneticConfusables ?? [] : target.confusables;
+        for (const sim of primaryPeers) {
           if (charMap.has(sim) && optionChars.size < 4) optionChars.add(sim);
         }
-        const fallbackPool = shuffle(characters);
-        for (const f of fallbackPool) {
+        for (const f of shuffle(characters)) {
           if (optionChars.size >= 4) break;
           if (f.char !== target.char) optionChars.add(f.char);
         }
@@ -200,29 +262,22 @@ export function QuizAndVocabModule({
           ? rawSentence.replaceAll(target.char, '（  ）')
           : undefined;
 
-        const options = shuffle([...optionChars]).map((ch) => ({
-          label: ch,
-          value: ch,
-        }));
-
         return {
           id: `${target.char}-${idx}`,
-          kind: 'confusable',
+          kind,
           target,
-          options,
+          options: shuffle([...optionChars]).map((ch) => ({ label: ch, value: ch })),
           correctValue: target.char,
           clozeSentence,
         };
       }
 
-      // Pinyin recognition question (hide pinyin, pick correct reading)
+      // Pinyin recognition (hide pinyin, choose correct tone & syllable)
       const pinyinSet = new Set<string>([target.pinyin]);
-      const toneVariants = shuffle(generateToneVariants(target.pinyin));
-      for (const tv of toneVariants) {
+      for (const tv of shuffle(generateToneVariants(target.pinyin))) {
         if (pinyinSet.size < 3) pinyinSet.add(tv);
       }
-      const otherPinyins = shuffle(characters);
-      for (const other of otherPinyins) {
+      for (const other of shuffle(characters)) {
         if (pinyinSet.size >= 4) break;
         if (other.pinyin !== target.pinyin) pinyinSet.add(other.pinyin);
       }
@@ -240,6 +295,7 @@ export function QuizAndVocabModule({
     setCurrentIdx(0);
     setSelectedAnswer(null);
     setScore(0);
+    setPassedInSession([]);
     setFinished(false);
   };
 
@@ -250,6 +306,7 @@ export function QuizAndVocabModule({
     setSelectedAnswer(val);
     if (val === activeQuestion.correctValue) {
       setScore((s) => s + 1);
+      setPassedInSession((prev) => [...prev, activeQuestion.target.char]);
     } else {
       onRecordMistake(activeQuestion.target.char);
     }
@@ -260,6 +317,9 @@ export function QuizAndVocabModule({
     if (currentIdx + 1 >= questions.length) {
       setFinished(true);
       onCompleteCheckIn(questions.length, score);
+      if (passedInSession.length > 0) {
+        onRecordPassedChars(passedInSession);
+      }
     } else {
       setCurrentIdx((i) => i + 1);
       setSelectedAnswer(null);
@@ -274,17 +334,17 @@ export function QuizAndVocabModule({
 
   return (
     <div className="animate-fade-up space-y-6 pb-12">
-      {/* Header & Sub-tabs */}
+      {/* Header & 3 Sub-tabs */}
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs sm:flex-row sm:items-center">
         <div>
           <h1 className="font-serif-cn text-2xl font-bold text-[#1F1D1A]">{t.quiz.title}</h1>
           <p className="mt-0.5 text-sm text-[#665E54]">{t.quiz.subtitle}</p>
         </div>
 
-        <div className="inline-flex self-start rounded-xl border border-[#E3D9C9] bg-[#F6F0E6] p-1 sm:self-auto">
+        <div className="inline-flex flex-wrap self-start rounded-xl border border-[#E3D9C9] bg-[#F6F0E6] p-1 sm:self-auto">
           <button
             onClick={() => setSubTab('checkin')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
               subTab === 'checkin'
                 ? 'bg-[#B83B2A] text-white shadow-xs'
                 : 'text-[#5A5248] hover:text-[#1F1D1A]'
@@ -293,14 +353,30 @@ export function QuizAndVocabModule({
             <Flame className="h-3.5 w-3.5" />
             <span>{t.quiz.tabCheckIn}</span>
           </button>
+
+          <button
+            onClick={() => {
+              setSubTab('games');
+              handleQuitQuiz();
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+              subTab === 'games'
+                ? 'bg-[#2F6F5E] text-white shadow-xs'
+                : 'text-[#5A5248] hover:text-[#1F1D1A]'
+            }`}
+          >
+            <Gamepad2 className="h-3.5 w-3.5" />
+            <span>趣味互动游戏</span>
+          </button>
+
           <button
             onClick={() => {
               setSubTab('vocab');
               handleQuitQuiz();
             }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
               subTab === 'vocab'
-                ? 'bg-[#B83B2A] text-white shadow-xs'
+                ? 'bg-[#1F1D1A] text-white shadow-xs'
                 : 'text-[#5A5248] hover:text-[#1F1D1A]'
             }`}
           >
@@ -312,23 +388,18 @@ export function QuizAndVocabModule({
         </div>
       </div>
 
-      {/* TAB 1: DAILY CHECK-IN & QUIZ */}
+      {/* TAB 1: DAILY CHECK-IN, BAICIZHAN VOCAB PASS & 7-DAY REVIEW */}
       {subTab === 'checkin' && (
         <>
-          {/* If inside an active quiz */}
           {questions.length > 0 && !finished && activeQuestion ? (
             <div className="mx-auto max-w-2xl rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-6 shadow-sm sm:p-8">
-              {/* Progress header */}
               <div className="flex items-center justify-between text-xs font-semibold text-[#6F665B]">
                 <span>
                   {t.quiz.questionProgress
                     .replace('{current}', String(currentIdx + 1))
                     .replace('{total}', String(questions.length))}
                 </span>
-                <button
-                  onClick={handleQuitQuiz}
-                  className="text-[#9E2A1B] hover:underline"
-                >
+                <button onClick={handleQuitQuiz} className="text-[#9E2A1B] hover:underline">
                   {t.common.close}
                 </button>
               </div>
@@ -339,25 +410,26 @@ export function QuizAndVocabModule({
                 />
               </div>
 
-              {/* Question Prompt */}
               <div className="mt-6 text-center">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5EFE4] px-3 py-1 text-xs font-semibold text-[#7A5438]">
-                  {activeQuestion.kind === 'pinyin' ? (
-                    <Sparkles className="h-3.5 w-3.5 text-[#B83B2A]" />
-                  ) : (
-                    <GitCompare className="h-3.5 w-3.5 text-[#2F6F5E]" />
-                  )}
+                  {activeQuestion.kind === 'pinyin' && <Sparkles className="h-3.5 w-3.5 text-[#B83B2A]" />}
+                  {activeQuestion.kind === 'confusable' && <GitCompare className="h-3.5 w-3.5 text-[#2F6F5E]" />}
+                  {activeQuestion.kind === 'phonetic' && <AudioLines className="h-3.5 w-3.5 text-[#2B4C7E]" />}
                   <span>
                     {activeQuestion.kind === 'pinyin'
                       ? t.quiz.modePinyin
-                      : t.quiz.modeConfusable}
+                      : activeQuestion.kind === 'phonetic'
+                        ? '易混读音辨析（平翘舌/前后鼻音）'
+                        : t.quiz.modeConfusable}
                   </span>
                 </span>
 
                 <p className="mt-3 text-sm font-medium text-[#5A5248]">
                   {activeQuestion.kind === 'pinyin'
                     ? t.quiz.promptChoosePinyin
-                    : t.quiz.promptChooseConfusable}
+                    : activeQuestion.kind === 'phonetic'
+                      ? '请听读音并结合释义，选出正确的汉字：'
+                      : t.quiz.promptChooseConfusable}
                 </p>
 
                 {activeQuestion.kind === 'pinyin' ? (
@@ -400,7 +472,6 @@ export function QuizAndVocabModule({
                 )}
               </div>
 
-              {/* 4 Options */}
               <div className="mt-6 grid grid-cols-2 gap-3">
                 {activeQuestion.options.map((opt) => {
                   const isChosen = selectedAnswer === opt.value;
@@ -425,7 +496,7 @@ export function QuizAndVocabModule({
                       disabled={revealed}
                       onClick={() => handleAnswer(opt.value)}
                       className={`flex items-center justify-center rounded-2xl border px-4 py-4 transition-all ${style} ${
-                        activeQuestion.kind === 'confusable'
+                        activeQuestion.kind !== 'pinyin'
                           ? 'font-hanzi text-4xl font-bold'
                           : 'text-xl font-bold'
                       }`}
@@ -436,7 +507,6 @@ export function QuizAndVocabModule({
                 })}
               </div>
 
-              {/* Answer Feedback & Next Button */}
               {selectedAnswer !== null && (
                 <div className="mt-5 space-y-3">
                   <div
@@ -450,7 +520,7 @@ export function QuizAndVocabModule({
                       {selectedAnswer === activeQuestion.correctValue ? (
                         <>
                           <CheckCircle2 className="h-4 w-4 shrink-0" />
-                          <span>{t.quiz.correctFeedback}</span>
+                          <span>{t.quiz.correctFeedback}（已加入 7 天后自动复现复习）</span>
                         </>
                       ) : (
                         <>
@@ -472,6 +542,12 @@ export function QuizAndVocabModule({
                         💡 {activeQuestion.target.confusableTip[language]}
                       </p>
                     )}
+
+                    {activeQuestion.kind === 'phonetic' && activeQuestion.target.phoneticTip && (
+                      <p className="mt-1.5 text-xs text-[#394C66]">
+                        🔊 {activeQuestion.target.phoneticTip[language]}
+                      </p>
+                    )}
                   </div>
 
                   <button
@@ -484,7 +560,6 @@ export function QuizAndVocabModule({
               )}
             </div>
           ) : finished ? (
-            /* Result Summary Card */
             <div className="mx-auto max-w-xl rounded-3xl border border-[#E5DAC8] bg-[#FFFDF9] p-8 text-center shadow-sm">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#C28C2C]/15 text-[#A17018]">
                 <Award className="h-9 w-9" />
@@ -494,7 +569,7 @@ export function QuizAndVocabModule({
               </h2>
               <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#2F6F5E]/12 px-3.5 py-1 text-xs font-semibold text-[#235648]">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>{t.quiz.resultCheckInDone}</span>
+                <span>{t.quiz.resultCheckInDone} · 通过生字已安排 7 天后复现</span>
               </p>
 
               <div className="mt-6 grid grid-cols-2 gap-4">
@@ -533,177 +608,272 @@ export function QuizAndVocabModule({
               </div>
             </div>
           ) : (
-            /* Check-in Dashboard + Configurator */
-            <div className="grid gap-6 lg:grid-cols-12">
-              {/* Left: Streak & 14-day Calendar */}
-              <div className="space-y-4 lg:col-span-5">
-                <div className="rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                        checkedInToday
-                          ? 'bg-[#2F6F5E]/15 text-[#235648]'
-                          : 'bg-[#C28C2C]/15 text-[#8D6114]'
-                      }`}
-                    >
-                      <Flame className="h-3.5 w-3.5" />
-                      <span>
-                        {checkedInToday ? t.quiz.todayStatusDone : t.quiz.todayStatusPending}
-                      </span>
-                    </span>
-                    <Calendar className="h-4 w-4 text-[#8C8275]" />
-                  </div>
-
-                  <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-                    <div className="rounded-2xl bg-[#FAF6EE] p-3">
-                      <div className="text-2xl font-bold text-[#B83B2A]">{streak}</div>
-                      <div className="mt-0.5 text-[11px] text-[#6F665B]">{t.quiz.streakLabel}</div>
-                    </div>
-                    <div className="rounded-2xl bg-[#FAF6EE] p-3">
-                      <div className="text-2xl font-bold text-[#2F6F5E]">
-                        {historyStats.accuracy}%
-                      </div>
-                      <div className="mt-0.5 text-[11px] text-[#6F665B]">
-                        {t.quiz.accuracyLabel}
-                      </div>
-                    </div>
-                    <div className="rounded-2xl bg-[#FAF6EE] p-3">
-                      <div className="text-2xl font-bold text-[#1F1D1A]">
-                        {historyStats.totalDays}
-                      </div>
-                      <div className="mt-0.5 text-[11px] text-[#6F665B]">
-                        {t.quiz.totalCheckedDays}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-5">
-                    <h3 className="text-xs font-bold text-[#6B6358]">{t.quiz.calendarTitle}</h3>
-                    <div className="mt-2.5 grid grid-cols-7 gap-2">
-                      {last14Days.map((dayStr) => {
-                        const rec = userState.checkIns[dayStr];
-                        const done = Boolean(rec?.completed);
-                        const isToday = dayStr === todayKey;
-                        return (
-                          <div
-                            key={dayStr}
-                            title={`${dayStr}${rec ? ` (${rec.correctCount}/${rec.questionsAnswered})` : ''}`}
-                            className={`flex flex-col items-center justify-center rounded-xl border py-2 text-[11px] font-semibold ${
-                              done
-                                ? 'border-[#2F6F5E] bg-[#2F6F5E] text-white'
-                                : isToday
-                                  ? 'border-dashed border-[#B83B2A] bg-[#B83B2A]/8 text-[#B83B2A]'
-                                  : 'border-[#EAE1D4] bg-[#FAF7F2] text-[#8E8477]'
-                            }`}
-                          >
-                            <span>{dayStr.slice(8)}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right: Mode & Scope Configurator */}
-              <div className="lg:col-span-7">
-                <div className="space-y-5 rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-6 shadow-xs">
-                  {/* Quiz Mode */}
+            <div className="space-y-5">
+              {/* Baicizhan Priority Vocab Pass + 7-Day Spaced Review Banner */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="flex flex-col justify-between rounded-2xl border border-[#E5C99B] bg-gradient-to-br from-[#FFFBF2] to-[#FAF0DC] p-5">
                   <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A7064]">
-                      {t.quiz.modeTitle}
+                    <div className="flex items-center justify-between">
+                      <span className="rounded-full bg-[#B83B2A] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                        百词斩式优先过关
+                      </span>
+                      <span className="text-xs font-bold text-[#8E5B13]">
+                        待过关 {recentUnmasteredVocab.length} / 10 字
+                      </span>
+                    </div>
+                    <h3 className="mt-2 font-serif-cn text-base font-bold text-[#1F1D1A]">
+                      优先检测生词本最近收藏的 10 个生字
                     </h3>
-                    <div className="mt-2.5 grid gap-3 sm:grid-cols-3">
-                      {(
-                        [
-                          ['pinyin', t.quiz.modePinyin, t.quiz.modePinyinDesc],
-                          ['confusable', t.quiz.modeConfusable, t.quiz.modeConfusableDesc],
-                          ['mixed', t.quiz.modeMixed, t.quiz.modeMixedDesc],
-                        ] as [QuizMode, string, string][]
-                      ).map(([id, title, desc]) => (
-                        <button
-                          key={id}
-                          onClick={() => setMode(id)}
-                          className={`rounded-2xl border p-3.5 text-left transition ${
-                            mode === id
-                              ? 'border-[#B83B2A] bg-[#B83B2A]/[0.07] ring-1 ring-[#B83B2A]/50'
-                              : 'border-[#EAE1D4] bg-[#FAF7F1] hover:border-[#CBBBA4]'
-                          }`}
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {recentUnmasteredVocab.map((v) => (
+                        <span
+                          key={v.char}
+                          className="rounded-lg border border-[#E5CFA6] bg-white px-2 py-0.5 font-hanzi text-base font-bold text-[#1F1D1A]"
                         >
-                          <div className="text-sm font-bold text-[#1F1D1A]">{title}</div>
-                          <p className="mt-1 text-xs leading-relaxed text-[#6B6358]">{desc}</p>
-                        </button>
+                          {v.char}
+                        </span>
                       ))}
                     </div>
                   </div>
+                  <button
+                    onClick={() =>
+                      buildQuestions('mixed', 'vocabFirst10', Math.max(recentUnmasteredVocab.length, 6))
+                    }
+                    className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#B83B2A] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#9C2E1F]"
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    <span>立即过关生词本</span>
+                  </button>
+                </div>
 
-                  {/* Scope & Count */}
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A7064]">
-                        {t.quiz.scopeTitle}
-                      </h3>
-                      <div className="mt-2 flex flex-col gap-2">
-                        {(
-                          [
-                            ['hsk1', t.quiz.scopeHsk1],
-                            ['vocab', `${t.quiz.scopeVocab} (${Object.keys(userState.vocabulary).length})`],
-                            ['confusableOnly', t.quiz.scopeConfusableOnly],
-                          ] as [QuizScope, string][]
-                        ).map(([id, label]) => (
+                <div className="flex flex-col justify-between rounded-2xl border border-[#C9DED4] bg-gradient-to-br from-[#F5FBF8] to-[#E9F5EE] p-5">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#2F6F5E] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                        <Clock className="h-3 w-3" />7 天周期复现复习
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => onShiftSimulatedDays(7)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#2F6F5E]/30 bg-white px-2 py-0.5 text-[10px] font-semibold text-[#235648] hover:bg-[#E2F0E8]"
+                          title="比赛演示快捷按钮：快进 7 天观察生字自动到期复现"
+                        >
+                          <FastForward className="h-3 w-3" />
+                          <span>模拟 +7 天</span>
+                        </button>
+                        {offset > 0 && (
                           <button
-                            key={id}
-                            onClick={() => {
-                              setScope(id);
-                              setScopeWarning(null);
-                            }}
-                            className={`rounded-xl border px-3.5 py-2 text-left text-xs font-semibold transition ${
-                              scope === id
-                                ? 'border-[#2F6F5E] bg-[#2F6F5E]/10 text-[#1F5143]'
-                                : 'border-[#E6DDD0] bg-[#FAF7F1] text-[#554E45] hover:bg-[#F2EBE0]'
-                            }`}
+                            onClick={() => onShiftSimulatedDays(-offset)}
+                            className="rounded-lg bg-white/80 px-1.5 py-0.5 text-[10px] text-[#6E665B]"
                           >
-                            {label}
+                            还原(+{offset}天)
                           </button>
-                        ))}
+                        )}
                       </div>
                     </div>
-
-                    <div>
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A7064]">
-                        {t.quiz.questionCountLabel}
-                      </h3>
-                      <div className="mt-2 flex gap-2">
-                        {[5, 8, 12].map((num) => (
-                          <button
-                            key={num}
-                            onClick={() => setQuestionCount(num)}
-                            className={`flex-1 rounded-xl border py-2.5 text-sm font-bold transition ${
-                              questionCount === num
-                                ? 'border-[#1F1D1A] bg-[#1F1D1A] text-white'
-                                : 'border-[#E6DDD0] bg-[#FAF7F1] text-[#554E45] hover:bg-[#F0E8DA]'
-                            }`}
+                    <h3 className="mt-2 font-serif-cn text-base font-bold text-[#1F1D1A]">
+                      到期需复测汉字：{dueReviews.length} 字
+                    </h3>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {dueReviews.length === 0 ? (
+                        <span className="text-xs text-[#546E63]">
+                          暂无到期复习字；打卡答对的字将在 7 天后自动浮现于此。
+                        </span>
+                      ) : (
+                        dueReviews.slice(0, 10).map((r) => (
+                          <span
+                            key={r.char}
+                            className="rounded-lg border border-[#BBD8C9] bg-white px-2 py-0.5 font-hanzi text-base font-bold text-[#235648]"
                           >
-                            {num}
-                          </button>
-                        ))}
-                      </div>
+                            {r.char}
+                          </span>
+                        ))
+                      )}
                     </div>
                   </div>
 
-                  {scopeWarning && (
-                    <div className="rounded-xl border border-[#B83B2A]/30 bg-[#B83B2A]/8 px-4 py-2.5 text-xs font-medium text-[#9E2A1B]">
-                      {scopeWarning}
-                    </div>
-                  )}
-
                   <button
-                    onClick={() => buildQuestions(mode, scope, questionCount)}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#B83B2A] py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#9C2E1F]"
+                    disabled={dueReviews.length === 0}
+                    onClick={() => buildQuestions('mixed', 'dueReview', dueReviews.length)}
+                    className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2F6F5E] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#235648] disabled:opacity-45"
                   >
-                    <Play className="h-4 w-4" />
-                    <span>{t.quiz.startQuiz}</span>
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>开始 7 天到期复测 ({dueReviews.length})</span>
                   </button>
+                </div>
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-12">
+                {/* Left: Streak & 14-day Calendar */}
+                <div className="space-y-4 lg:col-span-5">
+                  <div className="rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs">
+                    <div className="flex items-center justify-between">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                          checkedInToday
+                            ? 'bg-[#2F6F5E]/15 text-[#235648]'
+                            : 'bg-[#C28C2C]/15 text-[#8D6114]'
+                        }`}
+                      >
+                        <Flame className="h-3.5 w-3.5" />
+                        <span>
+                          {checkedInToday ? t.quiz.todayStatusDone : t.quiz.todayStatusPending}
+                        </span>
+                      </span>
+                      <Calendar className="h-4 w-4 text-[#8C8275]" />
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+                      <div className="rounded-2xl bg-[#FAF6EE] p-3">
+                        <div className="text-2xl font-bold text-[#B83B2A]">{streak}</div>
+                        <div className="mt-0.5 text-[11px] text-[#6F665B]">{t.quiz.streakLabel}</div>
+                      </div>
+                      <div className="rounded-2xl bg-[#FAF6EE] p-3">
+                        <div className="text-2xl font-bold text-[#2F6F5E]">
+                          {historyStats.accuracy}%
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-[#6F665B]">
+                          {t.quiz.accuracyLabel}
+                        </div>
+                      </div>
+                      <div className="rounded-2xl bg-[#FAF6EE] p-3">
+                        <div className="text-2xl font-bold text-[#1F1D1A]">
+                          {historyStats.totalDays}
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-[#6F665B]">
+                          {t.quiz.totalCheckedDays}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-5">
+                      <h3 className="text-xs font-bold text-[#6B6358]">{t.quiz.calendarTitle}</h3>
+                      <div className="mt-2.5 grid grid-cols-7 gap-2">
+                        {last14Days.map((dayStr) => {
+                          const rec = userState.checkIns[dayStr];
+                          const done = Boolean(rec?.completed);
+                          const isToday = dayStr === todayKey;
+                          return (
+                            <div
+                              key={dayStr}
+                              title={`${dayStr}${rec ? ` (${rec.correctCount}/${rec.questionsAnswered})` : ''}`}
+                              className={`flex flex-col items-center justify-center rounded-xl border py-2 text-[11px] font-semibold ${
+                                done
+                                  ? 'border-[#2F6F5E] bg-[#2F6F5E] text-white'
+                                  : isToday
+                                    ? 'border-dashed border-[#B83B2A] bg-[#B83B2A]/8 text-[#B83B2A]'
+                                    : 'border-[#EAE1D4] bg-[#FAF7F2] text-[#8E8477]'
+                              }`}
+                            >
+                              <span>{dayStr.slice(8)}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: Custom Check-in Configurator */}
+                <div className="lg:col-span-7">
+                  <div className="space-y-5 rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-6 shadow-xs">
+                    <div>
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A7064]">
+                        {t.quiz.modeTitle}
+                      </h3>
+                      <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+                        {(
+                          [
+                            ['mixed', t.quiz.modeMixed, t.quiz.modeMixedDesc],
+                            ['pinyin', t.quiz.modePinyin, t.quiz.modePinyinDesc],
+                            ['confusable', t.quiz.modeConfusable, t.quiz.modeConfusableDesc],
+                            ['phonetic', '易混读音挑战', '平翘舌 (四/是·词/吃) 与前后鼻音 (神/升) 专项辨音'],
+                          ] as [QuizMode, string, string][]
+                        ).map(([id, title, desc]) => (
+                          <button
+                            key={id}
+                            onClick={() => setMode(id)}
+                            className={`rounded-2xl border p-3.5 text-left transition ${
+                              mode === id
+                                ? 'border-[#B83B2A] bg-[#B83B2A]/[0.07] ring-1 ring-[#B83B2A]/50'
+                                : 'border-[#EAE1D4] bg-[#FAF7F1] hover:border-[#CBBBA4]'
+                            }`}
+                          >
+                            <div className="text-sm font-bold text-[#1F1D1A]">{title}</div>
+                            <p className="mt-1 text-xs leading-relaxed text-[#6B6358]">{desc}</p>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A7064]">
+                          {t.quiz.scopeTitle}
+                        </h3>
+                        <div className="mt-2 flex flex-col gap-1.5">
+                          {(
+                            [
+                              ['vocabFirst10', `生词本优先过关 (${recentUnmasteredVocab.length})`],
+                              ['core50', '50 个核心标杆示范字'],
+                              ['confusableOnly', t.quiz.scopeConfusableOnly],
+                              ['hsk1', t.quiz.scopeHsk1],
+                            ] as [QuizScope, string][]
+                          ).map(([id, label]) => (
+                            <button
+                              key={id}
+                              onClick={() => {
+                                setScope(id);
+                                setScopeWarning(null);
+                              }}
+                              className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                                scope === id
+                                  ? 'border-[#2F6F5E] bg-[#2F6F5E]/10 text-[#1F5143]'
+                                  : 'border-[#E6DDD0] bg-[#FAF7F1] text-[#554E45] hover:bg-[#F2EBE0]'
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A7064]">
+                          {t.quiz.questionCountLabel}
+                        </h3>
+                        <div className="mt-2 flex gap-2">
+                          {[5, 8, 10].map((num) => (
+                            <button
+                              key={num}
+                              onClick={() => setQuestionCount(num)}
+                              className={`flex-1 rounded-xl border py-2.5 text-sm font-bold transition ${
+                                questionCount === num
+                                  ? 'border-[#1F1D1A] bg-[#1F1D1A] text-white'
+                                  : 'border-[#E6DDD0] bg-[#FAF7F1] text-[#554E45] hover:bg-[#F0E8DA]'
+                              }`}
+                            >
+                              {num}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {scopeWarning && (
+                      <div className="rounded-xl border border-[#B83B2A]/30 bg-[#B83B2A]/8 px-4 py-2.5 text-xs font-medium text-[#9E2A1B]">
+                        {scopeWarning}
+                      </div>
+                    )}
+
+                    <button
+                      onClick={() => buildQuestions(mode, scope, questionCount)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#B83B2A] py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#9C2E1F]"
+                    >
+                      <Play className="h-4 w-4" />
+                      <span>{t.quiz.startQuiz}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -711,7 +881,20 @@ export function QuizAndVocabModule({
         </>
       )}
 
-      {/* TAB 2: PERSONAL WORDBOOK */}
+      {/* TAB 2: THREE INTERACTIVE GAMES */}
+      {subTab === 'games' && (
+        <InteractiveGames
+          characters={characters}
+          puzzles={assemblyPuzzles}
+          pictureItems={pictureQuizItems}
+          etymologyFamilies={etymologyFamilies}
+          unlockedCards={userState.unlockedCards ?? []}
+          onUnlockCard={onUnlockCard}
+          language={language}
+        />
+      )}
+
+      {/* TAB 3: PERSONAL WORDBOOK */}
       {subTab === 'vocab' && (
         <div className="space-y-4">
           <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-4 sm:flex-row sm:items-center">
@@ -737,13 +920,13 @@ export function QuizAndVocabModule({
               ))}
             </div>
 
-            {Object.keys(userState.vocabulary).length >= 4 && (
+            {recentUnmasteredVocab.length > 0 && (
               <button
                 onClick={() => {
                   setSubTab('checkin');
-                  setScope('vocab');
+                  setScope('vocabFirst10');
                   setMode('mixed');
-                  buildQuestions('mixed', 'vocab', Math.min(8, Object.keys(userState.vocabulary).length));
+                  buildQuestions('mixed', 'vocabFirst10', recentUnmasteredVocab.length);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F6F5E] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#235648]"
               >
@@ -820,12 +1003,6 @@ export function QuizAndVocabModule({
                       {item.mistakeCount > 0 && (
                         <p className="mt-2 text-[11px] font-medium text-[#9E2A1B]">
                           {t.quiz.mistakeCountLabel}: {item.mistakeCount}
-                        </p>
-                      )}
-
-                      {entry.confusables.length > 0 && (
-                        <p className="mt-1.5 text-[11px] text-[#7D6540]">
-                          {t.study.filterConfusable}: {entry.confusables.join(' / ')}
                         </p>
                       )}
                     </div>

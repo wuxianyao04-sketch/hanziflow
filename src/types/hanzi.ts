@@ -2,7 +2,11 @@ export type LangCode = 'zh' | 'en' | 'ru' | 'ja' | 'ko' | 'th';
 
 export type LocalizedText = Record<LangCode, string>;
 
+export type UiMode = 'immersive-zh' | 'localized';
+
 export type HskLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7; // 7 denotes HSK 3.0 Level 7-9
+
+export type SceneCategory = 'campus' | 'dining' | 'transport' | 'shopping';
 
 export interface WordEntry {
   word: string;
@@ -16,6 +20,69 @@ export interface ExampleSentence {
   translations: LocalizedText;
 }
 
+export interface DialogueLine {
+  speaker: 'A' | 'B';
+  zh: string;
+  pinyin: string;
+  translations: LocalizedText;
+}
+
+export interface SituationalDialogue {
+  occasion: LocalizedText;
+  lines: DialogueLine[];
+}
+
+export interface SceneTheme {
+  id: SceneCategory;
+  title: LocalizedText;
+  subtitle: LocalizedText;
+  chars: string[];
+  dialogues: {
+    id: string;
+    occasion: LocalizedText;
+    featuredChars: string[];
+    lines: DialogueLine[];
+  }[];
+}
+
+export interface PhoneticConfusableGroup {
+  id: string;
+  category: 'retroflex' | 'nasal';
+  chars: string[];
+  title: LocalizedText;
+  contrastLabel: LocalizedText;
+  tip: LocalizedText;
+}
+
+export interface CultureCard {
+  id: string;
+  char: string;
+  pinyin: string;
+  motif: 'fu' | 'spring' | 'tea' | 'home' | 'harmony' | 'moon' | 'mountain' | 'jade';
+  theme: LocalizedText;
+  title: LocalizedText;
+  summary: LocalizedText;
+  customNote: LocalizedText;
+}
+
+export interface AssemblyPuzzle {
+  id: string;
+  targetChar: string;
+  pinyin: string;
+  components: string[];
+  distractors: string[];
+  formula: string;
+  hint: LocalizedText;
+}
+
+export interface PictureQuizItem {
+  id: string;
+  targetChar: string;
+  options: string[];
+  sceneKey: string;
+  caption: LocalizedText;
+}
+
 export interface HanziEntry {
   char: string;
   pinyin: string;
@@ -23,12 +90,18 @@ export interface HanziEntry {
   hskLevel: HskLevel;
   radical: string;
   strokes: number;
+  isCore50?: boolean;
+  scenes?: SceneCategory[];
   meanings: LocalizedText;
   words: WordEntry[];
   idioms?: WordEntry[];
   examples: ExampleSentence[];
+  dialogue?: SituationalDialogue;
   confusables: string[];
   confusableTip?: LocalizedText;
+  phoneticConfusables?: string[];
+  phoneticTip?: LocalizedText;
+  visualSceneKey?: string;
   etymologyFamilyId?: string;
   audioUrl?: string;
 }
@@ -48,6 +121,9 @@ export interface EtymologyNode {
   pinyin: string;
   meaning: LocalizedText;
   formation: 'pictograph' | 'ideograph' | 'compound' | 'phono-semantic';
+  relationType?: 'evolution' | 'structural';
+  difficulty?: 'simple' | 'advanced';
+  sourceCitation?: LocalizedText;
   components: string[];
   parentChar?: string;
   story: LocalizedText;
@@ -87,6 +163,7 @@ export interface DataIndex {
   standard: string;
   totalTargetChars: number;
   totalLoadedChars: number;
+  core50Count: number;
   levels: HskLevelMeta[];
 }
 
@@ -98,6 +175,13 @@ export interface VocabularyItem {
   mastered: boolean;
 }
 
+export interface ReviewScheduleItem {
+  char: string;
+  passedAt: string;
+  nextReviewAt: string; // ISO date string (+7 days)
+  reviewCount: number;
+}
+
 export interface CheckInRecord {
   date: string; // YYYY-MM-DD
   questionsAnswered: number;
@@ -107,8 +191,12 @@ export interface CheckInRecord {
 
 export interface UserLearningState {
   language: LangCode;
+  uiMode: UiMode;
   learnedChars: string[];
   vocabulary: Record<string, VocabularyItem>;
+  reviewSchedule: Record<string, ReviewScheduleItem>;
+  unlockedCards: string[];
+  simulatedDaysOffset: number;
   checkIns: Record<string, CheckInRecord>;
   dailyGoal: number;
   updatedAt: string;

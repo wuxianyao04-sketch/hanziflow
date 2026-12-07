@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { BookOpen, Compass, Globe, Home, CheckSquare, ChevronDown } from 'lucide-react';
-import type { AppTab, LangCode } from '../types/hanzi';
+import { BookOpen, Compass, Globe, Home, CheckSquare, ChevronDown, Languages } from 'lucide-react';
+import type { AppTab, LangCode, UiMode } from '../types/hanzi';
 import { LANGUAGES, type UiDictionary } from '../i18n/translations';
 
 interface NavbarProps {
@@ -8,7 +8,10 @@ interface NavbarProps {
   onTabChange: (tab: AppTab) => void;
   language: LangCode;
   onLanguageChange: (lang: LangCode) => void;
+  uiMode: UiMode;
+  onUiModeChange: (mode: UiMode) => void;
   vocabCount: number;
+  dueReviewCount: number;
   t: UiDictionary;
 }
 
@@ -17,17 +20,21 @@ export function Navbar({
   onTabChange,
   language,
   onLanguageChange,
+  uiMode,
+  onUiModeChange,
   vocabCount,
+  dueReviewCount,
   t,
 }: NavbarProps) {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const currentLang = LANGUAGES.find((l) => l.code === language) ?? LANGUAGES[0];
+  const quizBadge = dueReviewCount > 0 ? dueReviewCount : vocabCount;
 
-  const navItems: { id: AppTab; label: string; icon: typeof Home; badge?: number }[] = [
-    { id: 'home', label: t.nav.home, icon: Home },
-    { id: 'study', label: t.nav.study, icon: BookOpen },
-    { id: 'etymology', label: t.nav.etymology, icon: Compass },
-    { id: 'quiz', label: t.nav.quiz, icon: CheckSquare, badge: vocabCount > 0 ? vocabCount : undefined },
+  const navItems: { id: AppTab; label: string; enHint: string; icon: typeof Home; badge?: number }[] = [
+    { id: 'home', label: t.nav.home, enHint: 'Home', icon: Home },
+    { id: 'study', label: t.nav.study, enHint: 'Study', icon: BookOpen },
+    { id: 'etymology', label: t.nav.etymology, enHint: 'Origins', icon: Compass },
+    { id: 'quiz', label: t.nav.quiz, enHint: 'Check', icon: CheckSquare, badge: quizBadge > 0 ? quizBadge : undefined },
   ];
 
   return (
@@ -70,7 +77,14 @@ export function Navbar({
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex items-baseline gap-1">
+                  <span>{item.label}</span>
+                  {uiMode === 'immersive-zh' && (
+                    <span className={`text-[10px] ${active ? 'text-white/75' : 'text-[#8E8477]'}`}>
+                      {item.enHint}
+                    </span>
+                  )}
+                </span>
                 {item.badge !== undefined && (
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
@@ -85,7 +99,7 @@ export function Navbar({
           })}
         </nav>
 
-        {/* 6-Language Switcher */}
+        {/* Gloss Language + UI Mode Switcher */}
         <div className="relative">
           <button
             onClick={() => setLangMenuOpen((v) => !v)}
@@ -94,7 +108,9 @@ export function Navbar({
           >
             <Globe className="h-4 w-4 text-[#B83B2A]" />
             <span>{currentLang.flag}</span>
-            <span className="hidden sm:inline">{currentLang.nativeName}</span>
+            <span className="hidden sm:inline">
+              {uiMode === 'immersive-zh' ? `释义:${currentLang.shortLabel}` : currentLang.nativeName}
+            </span>
             <span className="sm:hidden">{currentLang.shortLabel}</span>
             <ChevronDown className="h-3.5 w-3.5 text-[#7A7165]" />
           </button>
@@ -102,7 +118,40 @@ export function Navbar({
           {langMenuOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setLangMenuOpen(false)} />
-              <div className="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-2xl border border-[#E2D8C8] bg-[#FFFDF9] p-1.5 shadow-xl">
+              <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[#E2D8C8] bg-[#FFFDF9] p-2 shadow-xl">
+                {/* UI Mode Toggle */}
+                <div className="mb-2 rounded-xl border border-[#EBE2D5] bg-[#FAF6EE] p-2">
+                  <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#6E6458]">
+                    <Languages className="h-3.5 w-3.5 text-[#B83B2A]" />
+                    <span>界面模式 / UI Mode</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1">
+                    <button
+                      onClick={() => onUiModeChange('immersive-zh')}
+                      className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
+                        uiMode === 'immersive-zh'
+                          ? 'bg-[#B83B2A] text-white shadow-xs'
+                          : 'bg-[#FFFDF9] text-[#5B5349] hover:bg-[#EFE7DA]'
+                      }`}
+                    >
+                      中文界面+双语
+                    </button>
+                    <button
+                      onClick={() => onUiModeChange('localized')}
+                      className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
+                        uiMode === 'localized'
+                          ? 'bg-[#2F6F5E] text-white shadow-xs'
+                          : 'bg-[#FFFDF9] text-[#5B5349] hover:bg-[#EFE7DA]'
+                      }`}
+                    >
+                      全母语界面
+                    </button>
+                  </div>
+                </div>
+
+                <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#8C8275]">
+                  释义语言 / Meaning Language
+                </div>
                 {LANGUAGES.map((lang) => {
                   const selected = lang.code === language;
                   return (
