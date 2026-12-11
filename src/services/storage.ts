@@ -3,20 +3,125 @@ import type {
   CheckInRecord,
   LangCode,
   ReviewScheduleItem,
+  ReviewSectionKey,
   UiMode,
   UserLearningState,
   VocabularyItem,
 } from '../types/hanzi';
 
 const STORAGE_KEY = 'hanziflow_user_state_v2';
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const VALID_REVIEW_SECTIONS: readonly ReviewSectionKey[] = [
+  'visualScene',
+  'examples',
+  'confusables',
+  'phonetic',
+];
+
+function isPlainRecord(val: unknown): val is Record<string, unknown> {
+  return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+}
+
+function isSafeKey(key: string): boolean {
+  return key.length > 0 && key.length <= 64 && !FORBIDDEN_KEYS.has(key);
+}
+
+function sanitizeVocabulary(raw: unknown): Record<string, VocabularyItem> {
+  const result: Record<string, VocabularyItem> = {};
+  if (!isPlainRecord(raw)) return result;
+  for (const [key, val] of Object.entries(raw)) {
+    if (!isSafeKey(key) || !isPlainRecord(val)) continue;
+    const ch = typeof val.char === 'string' && val.char.length > 0 ? val.char : key;
+    result[key] = {
+      char: ch,
+      addedAt: typeof val.addedAt === 'string' ? val.addedAt : new Date().toISOString(),
+      reason: val.reason === 'mistake' ? 'mistake' : 'manual',
+      mistakeCount:
+        typeof val.mistakeCount === 'number' && Number.isFinite(val.mistakeCount)
+          ? Math.max(0, Math.min(9999, Math.floor(val.mistakeCount)))
+          : 0,
+      mastered: Boolean(val.mastered),
+    };
+  }
+  return result;
+}
+
+function sanitizeReviewSchedule(raw: unknown): Record<string, ReviewScheduleItem> {
+  const result: Record<string, ReviewScheduleItem> = {};
+  if (!isPlainRecord(raw)) return result;
+  for (const [key, val] of Object.entries(raw)) {
+    if (!isSafeKey(key) || !isPlainRecord(val)) continue;
+    if (typeof val.nextReviewAt !== 'string' || Number.isNaN(Date.parse(val.nextReviewAt))) continue;
+    result[key] = {
+      char: typeof val.char === 'string' && val.char.length > 0 ? val.char : key,
+      passedAt: typeof val.passedAt === 'string' ? val.passedAt : new Date().toISOString(),
+      nextReviewAt: val.nextReviewAt,
+      reviewCount:
+        typeof val.reviewCount === 'number' && Number.isFinite(val.reviewCount)
+          ? Math.max(0, Math.min(9999, Math.floor(val.reviewCount)))
+          : 1,
+    };
+  }
+  return result;
+}
+
+function sanitizeCheckIns(raw: unknown): Record<string, CheckInRecord> {
+  const result: Record<string, CheckInRecord> = {};
+  if (!isPlainRecord(raw)) return result;
+  for (const [key, val] of Object.entries(raw)) {
+    if (!isSafeKey(key) || !isPlainRecord(val)) continue;
+    result[key] = {
+      date: typeof val.date === 'string' ? val.date : key,
+      questionsAnswered:
+        typeof val.questionsAnswered === 'number' && Number.isFinite(val.questionsAnswered)
+          ? Math.max(0, Math.min(100000, Math.floor(val.questionsAnswered)))
+          : 0,
+      correctCount:
+        typeof val.correctCount === 'number' && Number.isFinite(val.correctCount)
+          ? Math.max(0, Math.min(100000, Math.floor(val.correctCount)))
+          : 0,
+      completed: Boolean(val.completed),
+    };
+  }
+  return result;
+}
+
+function sanitizeSectionReviews(raw: unknown): Record<string, CharSectionReviews> {
+  const result: Record<string, CharSectionReviews> = {};
+  if (!isPlainRecord(raw)) return result;
+  for (const [charKey, charVal] of Object.entries(raw)) {
+    if (!isSafeKey(charKey) || !isPlainRecord(charVal)) continue;
+    const cleanChar: CharSectionReviews = {};
+    let hasAny = false;
+    for (const sec of VALID_REVIEW_SECTIONS) {
+      const entry = charVal[sec];
+      if (!isPlainRecord(entry)) continue;
+      if (entry.status !== 'verified' && entry.status !== 'issue') continue;
+      cleanChar[sec] = {
+        status: entry.status,
+        comment: typeof entry.comment === 'string' ? entry.comment.slice(0, 2000) : '',
+        updatedAt: typeof entry.updatedAt === 'string' ? entry.updatedAt : new Date().toISOString(),
+      };
+      hasAny = true;
+    }
+    if (hasAny) {
+      result[charKey] = cleanChar;
+    }
+  }
+  return result;
+}
+
+export function formatLocalDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 export function getTodayKey(offsetDays = 0): string {
   const now = new Date();
   now.setDate(now.getDate() + offsetDays);
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return formatLocalDateKey(now);
 }
 
 export function getEffectiveNow(offsetDays = 0): Date {
@@ -224,11 +329,9 @@ export function calculateStreak(checkIns: Record<string, CheckInRecord>, offsetD
   if (!checkIns[todayKey]?.completed) {
     cursor.setDate(cursor.getDate() - 1);
   }
-  while (true) {
-    const y = cursor.getFullYear();
-    const m = String(cursor.getMonth() + 1).padStart(2, '0');
-    const d = String(cursor.getDate()).padStart(2, '0');
-    const key = `${y}-${m}-${d}`;
+  const MAX_STREAK_DAYS = 3650;
+  while (streak < MAX_STREAK_DAYS) {
+    const key = formatLocalDateKey(cursor);
     if (checkIns[key]?.completed) {
       streak += 1;
       cursor.setDate(cursor.getDate() - 1);
@@ -240,28 +343,43 @@ export function calculateStreak(checkIns: Record<string, CheckInRecord>, offsetD
 }
 
 export function validateImportedState(data: unknown): UserLearningState | null {
-  if (!data || typeof data !== 'object') return null;
+  if (!isPlainRecord(data)) return null;
   const candidate = data as Partial<UserLearningState>;
   const validLangs: LangCode[] = ['zh', 'en', 'ru', 'ja', 'ko', 'th'];
   const validModes: UiMode[] = ['immersive-zh', 'localized'];
   if (!candidate.language || !validLangs.includes(candidate.language)) return null;
   if (!Array.isArray(candidate.learnedChars)) return null;
-  if (!candidate.vocabulary || typeof candidate.vocabulary !== 'object') return null;
+  if (!isPlainRecord(candidate.vocabulary)) return null;
+
+  const offset =
+    typeof candidate.simulatedDaysOffset === 'number' && Number.isFinite(candidate.simulatedDaysOffset)
+      ? Math.max(0, Math.min(3650, Math.floor(candidate.simulatedDaysOffset)))
+      : 0;
+  const dailyGoal =
+    typeof candidate.dailyGoal === 'number' && Number.isFinite(candidate.dailyGoal)
+      ? Math.max(1, Math.min(100, Math.floor(candidate.dailyGoal)))
+      : 8;
+
   return {
     language: candidate.language,
     uiMode: candidate.uiMode && validModes.includes(candidate.uiMode) ? candidate.uiMode : 'immersive-zh',
-    learnedChars: candidate.learnedChars.filter((c): c is string => typeof c === 'string'),
-    vocabulary: candidate.vocabulary as Record<string, VocabularyItem>,
-    reviewSchedule: (candidate.reviewSchedule as Record<string, ReviewScheduleItem>) ?? {},
-    unlockedCards: Array.isArray(candidate.unlockedCards) ? candidate.unlockedCards : [],
-    simulatedDaysOffset: typeof candidate.simulatedDaysOffset === 'number' ? candidate.simulatedDaysOffset : 0,
+    learnedChars: Array.from(
+      new Set(candidate.learnedChars.filter((c): c is string => typeof c === 'string' && c.length > 0 && c.length <= 4)),
+    ),
+    vocabulary: sanitizeVocabulary(candidate.vocabulary),
+    reviewSchedule: sanitizeReviewSchedule(candidate.reviewSchedule),
+    unlockedCards: Array.isArray(candidate.unlockedCards)
+      ? Array.from(
+          new Set(
+            candidate.unlockedCards.filter((c): c is string => typeof c === 'string' && c.length > 0 && c.length <= 4),
+          ),
+        )
+      : [],
+    simulatedDaysOffset: offset,
     onboardingCompleted: Boolean(candidate.onboardingCompleted),
-    checkIns: (candidate.checkIns as Record<string, CheckInRecord>) ?? {},
-    sectionReviews:
-      candidate.sectionReviews && typeof candidate.sectionReviews === 'object'
-        ? (candidate.sectionReviews as Record<string, CharSectionReviews>)
-        : {},
-    dailyGoal: typeof candidate.dailyGoal === 'number' ? candidate.dailyGoal : 8,
+    checkIns: sanitizeCheckIns(candidate.checkIns),
+    sectionReviews: sanitizeSectionReviews(candidate.sectionReviews),
+    dailyGoal,
     updatedAt: new Date().toISOString(),
   };
 }

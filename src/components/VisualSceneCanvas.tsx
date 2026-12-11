@@ -30,24 +30,10 @@ export function VisualSceneCanvas({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-2xl border border-[#E4D9C8] bg-[#F7F1E5] ${heightClass}`}
+      role="img"
+      className={`relative w-full overflow-hidden rounded-2xl border border-[#E4DACA] bg-[#F6EFE2] ${heightClass}`}
       aria-label={`Visual scene: ${sceneKey}`}
     >
-      <style>{`
-        @keyframes hfWave { 0% { transform: translateX(0); } 100% { transform: translateX(-28px); } }
-        @keyframes hfFall { 0% { transform: translateY(-10px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
-        @keyframes hfFlame { 0%,100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.08) translateY(-2px); } }
-        @keyframes hfSway { 0%,100% { transform: rotate(-1.8deg); } 50% { transform: rotate(1.8deg); } }
-        @keyframes hfFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-        @keyframes hfSteam { 0% { transform: translateY(6px); opacity: 0; } 50% { opacity: 0.7; } 100% { transform: translateY(-10px); opacity: 0; } }
-        @keyframes hfTrain { 0% { transform: translateX(-18px); } 100% { transform: translateX(18px); } }
-        @keyframes hfPulse { 0%,100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.09); opacity: 1; } }
-        @keyframes hfDrift { 0%,100% { transform: translateX(-6px); } 50% { transform: translateX(8px); } }
-        @keyframes hfTwinkle { 0%,100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
-        @keyframes hfRipple { 0% { transform: scale(0.75); opacity: 0.85; } 100% { transform: scale(1.45); opacity: 0; } }
-        @keyframes hfSpinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes hfBlink { 0%,42%,58%,100% { transform: scaleY(1); } 50% { transform: scaleY(0.12); } }
-      `}</style>
 
       {/* ==================== 1. COLOR SWATCHES (color:*) ==================== */}
       {prefix === 'color' && (() => {

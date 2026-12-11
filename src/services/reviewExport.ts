@@ -20,7 +20,11 @@ export const REVIEW_SECTION_ORDER: ReviewSectionKey[] = [
 ];
 
 function csvCell(value: unknown): string {
-  const s = String(value ?? '');
+  let s = String(value ?? '');
+  // Neutralize spreadsheet formula injection (CWE-1236) for Excel / WPS / Calc
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = `'${s}`;
+  }
   if (/[",\r\n]/.test(s)) {
     return `"${s.replace(/"/g, '""')}"`;
   }
@@ -40,7 +44,7 @@ function downloadCsv(filename: string, headers: string[], rows: unknown[][]) {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function formatHskLabel(level: HskLevel | undefined): string {

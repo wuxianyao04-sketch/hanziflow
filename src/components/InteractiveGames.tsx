@@ -20,6 +20,7 @@ import type {
   PictureQuizItem,
 } from '../types/hanzi';
 import { speakChinese } from '../services/speech';
+import { shuffle } from '../utils/array';
 import { VisualSceneCanvas } from './VisualSceneCanvas';
 
 interface InteractiveGamesProps {
@@ -44,16 +45,7 @@ const STAGE_LABELS: Record<EvolutionStage['stage'], { zh: string; en: string }> 
 };
 
 const STAGE_ORDER: EvolutionStage['stage'][] = ['oracle', 'bronze', 'seal', 'clerical', 'regular'];
-const STAGE_COLORS = ['#7A4B2A', '#5C4A28', '#8E261A', '#2B4C7E', '#1F1D1A'];
-
-function shuffle<T>(arr: T[]): T[] {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
+const STAGE_COLORS = ['#7A4B2A', '#5C4A28', '#8E261A', '#264573', '#181614'];
 
 export function InteractiveGames({
   characters,
@@ -363,11 +355,13 @@ export function InteractiveGames({
               return (
                 <button
                   key={`${tile}-${idx}`}
+                  type="button"
+                  aria-pressed={selected}
                   onClick={() => handlePickTile(idx)}
-                  className={`flex h-16 w-16 items-center justify-center rounded-2xl border font-hanzi text-3xl font-bold transition-all ${
+                  className={`flex h-16 w-16 items-center justify-center rounded-2xl border font-hanzi text-3xl font-bold transition-[transform,border-color,background-color,opacity] duration-150 ${
                     selected
-                      ? 'scale-95 border-[#2F6F5E] bg-[#2F6F5E]/12 text-[#235648] opacity-60'
-                      : 'border-[#DDD2C0] bg-[#FAF7F1] text-[#1F1D1A] shadow-xs hover:-translate-y-0.5 hover:border-[#B83B2A] hover:bg-white'
+                      ? 'scale-95 border-[#245F50] bg-[#245F50]/12 text-[#1D4E41] opacity-60'
+                      : 'border-[#DDD1BE] bg-[#F8F5EE] text-[#181614] shadow-xs hover:-translate-y-0.5 hover:border-[#B43424] hover:bg-white'
                   }`}
                 >
                   {tile}
@@ -478,10 +472,12 @@ export function InteractiveGames({
                     {currentPicEntry.char}（{currentPicEntry.pinyin}）
                   </span>
                   <button
+                    type="button"
                     onClick={() => speakChinese(currentPicEntry.char)}
-                    className="rounded-lg bg-white/80 p-1.5 text-[#1F1D1A]"
+                    aria-label={`朗读「${currentPicEntry.char}」`}
+                    className="hf-btn rounded-lg bg-white/80 p-1.5 text-[#181614]"
                   >
-                    <Volume2 className="h-4 w-4" />
+                    <Volume2 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
                 <p className="mt-1 text-xs">
@@ -555,8 +551,14 @@ export function InteractiveGames({
               {STAGE_ORDER.map((stageKey, slotIdx) => {
                 const placed = placedSlots[slotIdx];
                 return (
-                  <div
+                  <button
                     key={stageKey}
+                    type="button"
+                    aria-label={
+                      placed
+                        ? `${slotIdx + 1}. ${STAGE_LABELS[stageKey].zh}槽位，已放入字形，点击取回`
+                        : `${slotIdx + 1}. ${STAGE_LABELS[stageKey].zh}槽位，点击放入已选字形`
+                    }
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={(e) => {
                       e.preventDefault();
@@ -570,22 +572,22 @@ export function InteractiveGames({
                         handleRemoveSlot(slotIdx);
                       }
                     }}
-                    className={`flex min-h-[116px] cursor-pointer flex-col items-center justify-between rounded-2xl border-2 p-2 text-center transition ${
+                    className={`hf-btn flex min-h-[116px] flex-col items-center justify-between rounded-2xl border-2 p-2 text-center ${
                       placed
                         ? timelineStatus === 'correct'
-                          ? 'border-[#2F6F5E] bg-[#2F6F5E]/8'
-                          : 'border-[#B83B2A]/60 bg-white'
+                          ? 'border-[#245F50] bg-[#245F50]/8'
+                          : 'border-[#B43424]/60 bg-white'
                         : selectedTrayStage
-                          ? 'border-dashed border-[#C28C2C] bg-[#FFF9ED]'
-                          : 'border-dashed border-[#D6C8B4] bg-[#FAF6EE]'
+                          ? 'border-dashed border-[#9A6B19] bg-[#FFF9ED]'
+                          : 'border-dashed border-[#D6C8B4] bg-[#F8F5EE]'
                     }`}
                   >
-                    <span className="text-[11px] font-bold text-[#5E554A]">
+                    <span className="text-[11px] font-bold text-[#575047]">
                       {slotIdx + 1}. {STAGE_LABELS[stageKey].zh}
                     </span>
 
                     {placed ? (
-                      <svg viewBox="0 0 100 100" className="my-1 h-14 w-14">
+                      <svg viewBox="0 0 100 100" className="my-1 h-14 w-14" aria-hidden="true">
                         {placed.svgPaths.map((d, i) => (
                           <path
                             key={i}
@@ -599,51 +601,55 @@ export function InteractiveGames({
                         ))}
                       </svg>
                     ) : (
-                      <span className="my-4 text-xs text-[#B3A593]">拖入此处</span>
+                      <span className="my-4 text-xs text-[#7A7165]">拖入此处</span>
                     )}
 
-                    <span className="text-[10px] text-[#8E8477]">{STAGE_LABELS[stageKey].en}</span>
-                  </div>
+                    <span className="text-[10px] text-[#665E54]">{STAGE_LABELS[stageKey].en}</span>
+                  </button>
                 );
               })}
             </div>
 
             {/* Shuffled Card Tray */}
-            <div className="mt-5 rounded-2xl border border-[#EAE1D4] bg-[#FAF7F1] p-4">
-              <div className="mb-2.5 flex items-center justify-between text-xs font-semibold text-[#70675C]">
+            <div className="mt-5 rounded-2xl border border-[#E4DACA] bg-[#F8F5EE] p-4">
+              <div className="mb-2.5 flex items-center justify-between text-xs font-semibold text-[#575047]">
                 <span>待排列的演变字卡（拖拽或点击选中）</span>
                 <button
+                  type="button"
                   onClick={() => initTimelineForNode(activeTimelineNode)}
-                  className="inline-flex items-center gap-1 text-[#9E2A1B] hover:underline"
+                  className="inline-flex items-center gap-1 text-[#98291B] hover:underline"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>重置本字</span>
                 </button>
               </div>
 
               {trayStages.length === 0 ? (
-                <div className="py-4 text-center text-xs text-[#7D7366]">
+                <div className="py-4 text-center text-xs text-[#575047]">
                   已全部放入时间轴，点击下方按钮验证顺序！
                 </div>
               ) : (
                 <div className="flex flex-wrap justify-center gap-3">
-                  {trayStages.map((st) => {
+                  {trayStages.map((st, idx) => {
                     const selected = selectedTrayStage === st.stage;
                     return (
-                      <div
+                      <button
                         key={st.stage}
+                        type="button"
+                        aria-pressed={selected}
+                        aria-label={`待排演变字卡 ${idx + 1}，点击选中或拖动到上方时间轴`}
                         draggable
                         onDragStart={(e) => e.dataTransfer.setData('text/plain', st.stage)}
                         onClick={() =>
                           setSelectedTrayStage((prev) => (prev === st.stage ? null : st.stage))
                         }
-                        className={`flex h-20 w-20 cursor-grab items-center justify-center rounded-2xl border-2 bg-white p-2 shadow-xs transition active:cursor-grabbing ${
+                        className={`flex h-20 w-20 cursor-grab items-center justify-center rounded-2xl border-2 bg-white p-2 shadow-xs transition-[transform,border-color,box-shadow] duration-150 active:cursor-grabbing ${
                           selected
-                            ? 'scale-105 border-[#B83B2A] ring-2 ring-[#B83B2A]/30'
-                            : 'border-[#DDD2C0] hover:border-[#C28C2C]'
+                            ? 'scale-105 border-[#B43424] ring-2 ring-[#B43424]/30'
+                            : 'border-[#DDD1BE] hover:border-[#9A6B19]'
                         }`}
                       >
-                        <svg viewBox="0 0 100 100" className="h-14 w-14">
+                        <svg viewBox="0 0 100 100" className="h-14 w-14" aria-hidden="true">
                           {st.svgPaths.map((d, i) => (
                             <path
                               key={i}
@@ -656,7 +662,7 @@ export function InteractiveGames({
                             />
                           ))}
                         </svg>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>

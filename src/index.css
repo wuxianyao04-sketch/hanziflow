@@ -2,31 +2,54 @@
 
 @layer base {
   :root {
-    --paper-bg: #F9F6F0;
+    --paper-bg: #F8F5EE;
     --paper-card: #FFFDF9;
     --paper-subtle: #F2ECE1;
-    --ink-primary: #1F1D1A;
-    --ink-secondary: #5C564D;
-    --vermilion: #B83B2A;
-    --vermilion-dark: #8E261A;
-    --jade: #2F6F5E;
-    --indigo: #2B4C7E;
-    --gold: #C28C2C;
+    --paper-border: #E4DACA;
+    --ink-primary: #181614;
+    --ink-secondary: #575047;
+    --ink-muted: #665E54;
+    --vermilion: #B43424;
+    --vermilion-dark: #8E2316;
+    --jade: #245F50;
+    --jade-dark: #1B4B3F;
+    --indigo: #264573;
+    --gold: #9A6B19;
+  }
+
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: rgba(180, 52, 36, 0.14);
   }
 
   body {
     background-color: var(--paper-bg);
     color: var(--ink-primary);
-    font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans JP", "Noto Sans KR", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
-    background-image:
-      radial-gradient(circle at 12% 8%, rgba(184, 59, 42, 0.045), transparent 36%),
-      radial-gradient(circle at 88% 16%, rgba(47, 111, 94, 0.05), transparent 38%),
-      radial-gradient(circle at 50% 100%, rgba(194, 140, 44, 0.04), transparent 45%);
-    min-height: 100vh;
+    font-family:
+      "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+      "Noto Sans JP", "Noto Sans KR", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+    min-height: 100dvh;
+    overflow-x: clip;
   }
 
   html[lang="th"] body {
     line-height: 1.75;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+    scroll-margin-top: 5.5rem;
+  }
+
+  button, a, input, select, textarea {
+    touch-action: manipulation;
+  }
+
+  /* Consistent accessible focus ring across all interactive elements */
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--vermilion);
+    outline-offset: 2px;
   }
 }
 
@@ -38,23 +61,57 @@
   font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
 }
 
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.char-tile-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: 76px 84px;
+}
+
 /* Traditional Mi-Zi-Ge (米字格) writing grid */
 .mizige {
   position: relative;
   background-color: #FFFDF8;
-  border: 2px solid #D9CBB8;
+  border: 1.5px solid #D8C9B4;
   background-image:
-    linear-gradient(to right, transparent calc(50% - 0.5px), rgba(184, 59, 42, 0.22) calc(50% - 0.5px), rgba(184, 59, 42, 0.22) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(184, 59, 42, 0.22) calc(50% - 0.5px), rgba(184, 59, 42, 0.22) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(45deg, transparent calc(50% - 0.5px), rgba(184, 59, 42, 0.14) calc(50% - 0.5px), rgba(184, 59, 42, 0.14) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(-45deg, transparent calc(50% - 0.5px), rgba(184, 59, 42, 0.14) calc(50% - 0.5px), rgba(184, 59, 42, 0.14) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+    linear-gradient(to right, transparent calc(50% - 0.5px), rgba(180, 52, 36, 0.2) calc(50% - 0.5px), rgba(180, 52, 36, 0.2) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(180, 52, 36, 0.2) calc(50% - 0.5px), rgba(180, 52, 36, 0.2) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(45deg, transparent calc(50% - 0.5px), rgba(180, 52, 36, 0.12) calc(50% - 0.5px), rgba(180, 52, 36, 0.12) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.5px), rgba(180, 52, 36, 0.12) calc(50% - 0.5px), rgba(180, 52, 36, 0.12) calc(50% + 0.5px), transparent calc(50% + 0.5px));
 }
 
 .seal-stamp {
-  background: linear-gradient(135deg, #C74432 0%, #9E2A1B 100%);
-  box-shadow: 0 2px 10px rgba(184, 59, 42, 0.25), inset 0 0 0 1.5px rgba(255, 250, 242, 0.35);
+  background: linear-gradient(145deg, #C23D2C 0%, #972517 100%);
+  box-shadow: 0 2px 8px rgba(180, 52, 36, 0.22), inset 0 0 0 1px rgba(255, 250, 242, 0.3);
 }
 
+/* Editorial micro-interaction helpers (compositor-friendly transform/opacity only) */
+.hf-card-link {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.hf-card-link:hover {
+  transform: translateY(-2px);
+}
+
+.hf-card-link:active {
+  transform: translateY(0);
+}
+
+.hf-btn {
+  transition: transform 140ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.hf-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Centralized keyframes (eliminates duplicate <style> blocks inside SVG & splash components) */
 @keyframes strokeDraw {
   from {
     stroke-dashoffset: 320;
@@ -74,7 +131,7 @@
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -83,5 +140,56 @@
 }
 
 .animate-fade-up {
-  animation: fadeSlideUp 0.35s ease-out forwards;
+  animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Opening splash choreography */
+@keyframes hfInkSpread {
+  0% { transform: scale(0.38); opacity: 0; }
+  45% { opacity: 0.2; }
+  100% { transform: scale(1.6); opacity: 0.06; }
+}
+@keyframes hfSealDrop {
+  0% { transform: scale(1.75) rotate(-6deg); opacity: 0; }
+  65% { transform: scale(0.96) rotate(1deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes hfBrushSweep {
+  0% { stroke-dashoffset: 360; opacity: 0.1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes hfTitleRise {
+  0% { transform: translateY(12px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes hfBarProgress {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+/* VisualSceneCanvas motion library (loaded once globally) */
+@keyframes hfWave { 0% { transform: translateX(0); } 100% { transform: translateX(-28px); } }
+@keyframes hfFall { 0% { transform: translateY(-10px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+@keyframes hfFlame { 0%, 100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.07) translateY(-2px); } }
+@keyframes hfSway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+@keyframes hfFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes hfSteam { 0% { transform: translateY(6px); opacity: 0; } 50% { opacity: 0.7; } 100% { transform: translateY(-10px); opacity: 0; } }
+@keyframes hfTrain { 0% { transform: translateX(-16px); } 100% { transform: translateX(16px); } }
+@keyframes hfPulse { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.07); opacity: 1; } }
+@keyframes hfDrift { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(7px); } }
+@keyframes hfTwinkle { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes hfRipple { 0% { transform: scale(0.78); opacity: 0.85; } 100% { transform: scale(1.42); opacity: 0; } }
+@keyframes hfSpinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+@keyframes hfBlink { 0%, 42%, 58%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.12); } }
+
+/* Full prefers-reduced-motion compliance (web-design-guidelines & tasteskill) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

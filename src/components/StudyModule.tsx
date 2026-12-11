@@ -202,25 +202,25 @@ export function StudyModule({
     <div className="animate-fade-up space-y-6 pb-12">
       {/* Header + HSK Level Selector (hidden on mobile when viewing single-char detail) */}
       <div
-        className={`flex-col gap-4 rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs ${
+        className={`flex-col gap-4 rounded-2xl border border-[#E4DACA] bg-[#FFFDF9] p-5 shadow-xs ${
           mobileView === 'detail' ? 'hidden lg:flex' : 'flex'
         }`}
       >
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
-            <h1 className="font-serif-cn text-2xl font-bold text-[#1F1D1A]">{t.study.title}</h1>
-            <p className="mt-0.5 text-sm text-[#665E54]">{t.study.subtitle}</p>
+            <h1 className="font-serif-cn text-2xl font-bold text-[#181614]">{t.study.title}</h1>
+            <p className="mt-0.5 text-sm text-[#575047]">{t.study.subtitle}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setReviewModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8CBB8] bg-[#FAF6EE] px-3 py-1.5 text-xs font-semibold text-[#3C362F] transition hover:border-[#2F6F5E] hover:text-[#235648]"
+              className="hf-btn inline-flex items-center gap-1.5 rounded-xl border border-[#DDD1BE] bg-[#F8F5EE] px-3 py-1.5 text-xs font-semibold text-[#2F2A24] hover:border-[#245F50] hover:text-[#1D4E41]"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-[#2F6F5E]" />
-              <span>
+              <FileSpreadsheet className="h-3.5 w-3.5 text-[#245F50]" aria-hidden="true" />
+              <span className="tabular-nums">
                 核查评价（已验证 {reviewStats.verified} · 问题{' '}
-                <strong className="text-[#B83B2A]">{reviewStats.issues}</strong>）
+                <strong className="text-[#B43424]">{reviewStats.issues}</strong>）
               </span>
             </button>
             <button
@@ -232,30 +232,32 @@ export function StudyModule({
                   exportReviewsSummaryCsv(sectionReviews, searchIndex, false);
                 }
               }}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#2F6F5E] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#235648]"
+              className="hf-btn inline-flex items-center gap-1 rounded-xl bg-[#245F50] px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-[#1D4E41]"
               title="将所有已评价和反馈记录导出为 Excel 兼容 CSV 表格"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>导出评价表格</span>
             </button>
-            <span className="rounded-full bg-[#F2ECE1] px-3 py-1 text-xs font-semibold text-[#6E6356]">
+            <span className="tabular-nums rounded-full bg-[#F2ECE0] px-3 py-1 text-xs font-semibold text-[#575047]">
               {t.study.showingCount}: {filteredChars.length} / {dataIndex.totalLoadedChars} 字
             </span>
           </div>
         </div>
 
         {/* Full HSK 3.0 Levels 1–9 Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-[#EFE7DB] pb-3">
+        <div className="flex flex-wrap gap-2 border-b border-[#ECE3D5] pb-3">
           {dataIndex.levels.map((lvl) => {
             const active = lvl.level === selectedLevel;
             return (
               <button
                 key={lvl.level}
+                type="button"
+                aria-pressed={active}
                 onClick={() => onSelectLevel(lvl.level)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`hf-btn inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                   active
-                    ? 'border-[#B83B2A] bg-[#B83B2A] text-white shadow-xs'
-                    : 'border-[#D8CBB8] bg-[#FAF6EE] text-[#2F2A24] hover:border-[#B83B2A]/50'
+                    ? 'border-[#B43424] bg-[#B43424] text-white shadow-xs'
+                    : 'border-[#DDD1BE] bg-[#F8F5EE] text-[#2F2A24] hover:border-[#B43424]/50'
                 }`}
               >
                 <span>
@@ -264,8 +266,8 @@ export function StudyModule({
                     : t.common.hskLevel.replace('{n}', String(lvl.level))}
                 </span>
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                    active ? 'bg-white/25 text-white' : 'bg-[#2F6F5E]/14 text-[#235648]'
+                  className={`tabular-nums rounded-full px-1.5 py-0.5 text-[10px] ${
+                    active ? 'bg-white/25 text-white' : 'bg-[#245F50]/14 text-[#1D4E41]'
                   }`}
                 >
                   {lvl.loadedCount}
@@ -279,20 +281,25 @@ export function StudyModule({
         <div className="space-y-2.5">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="relative flex-1 max-w-md">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C8377]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#665E54]" aria-hidden="true" />
               <input
-                type="text"
+                type="search"
+                name="hanzi-search"
+                autoComplete="off"
+                aria-label="跨 HSK 1–9 级检索 3000 字（汉字、拼音或释义）"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="跨 HSK 1–9 级检索 3000 字（汉字 / 拼音 / 释义）"
-                className="w-full rounded-xl border border-[#DDD2C0] bg-[#FAF7F1] py-2 pl-10 pr-9 text-sm text-[#1F1D1A] placeholder:text-[#9A9083] focus:border-[#B83B2A] focus:bg-[#FFFDF9] focus:outline-none"
+                className="w-full rounded-xl border border-[#DDD1BE] bg-[#F8F5EE] py-2 pl-10 pr-9 text-sm text-[#181614] placeholder:text-[#7A7165] focus:border-[#B43424] focus:bg-[#FFFDF9]"
               />
               {query && (
                 <button
+                  type="button"
                   onClick={() => setQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#8C8377] hover:bg-[#EFE7DA]"
+                  aria-label="清空搜索关键词"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#665E54] hover:bg-[#ECE3D5]"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -310,11 +317,13 @@ export function StudyModule({
               ).map(([key, label]) => (
                 <button
                   key={key}
+                  type="button"
+                  aria-pressed={filter === key}
                   onClick={() => setFilter(key)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-medium transition ${
+                  className={`hf-btn rounded-xl px-3 py-1.5 text-xs font-medium ${
                     filter === key
-                      ? 'bg-[#1F1D1A] text-[#FFFDF9]'
-                      : 'bg-[#F3ECE0] text-[#5B5349] hover:bg-[#E8DEC9]'
+                      ? 'bg-[#181614] text-[#FFFDF9]'
+                      : 'bg-[#F2ECE0] text-[#575047] hover:bg-[#E7DEC9]'
                   }`}
                 >
                   {label}
@@ -325,10 +334,10 @@ export function StudyModule({
 
           {/* Instant Global 3,000-Char Search Results Strip */}
           {query.trim().length > 0 && globalSearchMatches.length > 0 && (
-            <div className="rounded-2xl border border-[#E2D6C3] bg-[#FAF5EB] p-3">
-              <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-[#6E6356]">
-                <span>跨全库 3,000 字即时匹配（共 {globalSearchMatches.length} 条，点击直达）</span>
-                <button onClick={() => setQuery('')} className="text-[#B83B2A] hover:underline">
+            <div className="rounded-2xl border border-[#DFD4C2] bg-[#F8F5EE] p-3">
+              <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-[#575047]">
+                <span className="tabular-nums">跨全库 3,000 字即时匹配（共 {globalSearchMatches.length} 条，点击直达）</span>
+                <button type="button" onClick={() => setQuery('')} className="text-[#B43424] hover:underline">
                   清空搜索
                 </button>
               </div>
@@ -336,19 +345,20 @@ export function StudyModule({
                 {globalSearchMatches.slice(0, 24).map(([ch, py, , lvl, enShort]) => (
                   <button
                     key={ch}
+                    type="button"
                     onClick={() => openCharDetail(ch, lvl)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-left transition ${
+                    className={`hf-btn inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-left ${
                       activeEntry?.char === ch
-                        ? 'border-[#B83B2A] bg-[#B83B2A]/10'
-                        : 'border-[#E2D8C8] bg-white hover:border-[#B83B2A]'
+                        ? 'border-[#B43424] bg-[#B43424]/10'
+                        : 'border-[#E4DACA] bg-white hover:border-[#B43424]'
                     }`}
                   >
-                    <span className="font-hanzi text-lg font-bold text-[#1F1D1A]">{ch}</span>
-                    <span className="text-[11px] font-semibold text-[#B83B2A]">{py}</span>
-                    <span className="rounded bg-[#F2ECE1] px-1 py-0.5 text-[9px] font-bold text-[#6E655A]">
-                      {lvl === 7 ? 'HSK7-9' : `HSK${lvl}`}
+                    <span className="font-hanzi text-lg font-bold text-[#181614]">{ch}</span>
+                    <span className="text-[11px] font-semibold text-[#B43424]" translate="no">{py}</span>
+                    <span className="rounded bg-[#F2ECE0] px-1 py-0.5 text-[9px] font-bold text-[#575047]">
+                      {lvl === 7 ? 'HSK7–9' : `HSK${lvl}`}
                     </span>
-                    <span className="hidden max-w-[100px] truncate text-[10px] text-[#7A7064] sm:inline">
+                    <span className="hidden max-w-[100px] truncate text-[10px] text-[#665E54] sm:inline">
                       {enShort}
                     </span>
                   </button>
@@ -390,28 +400,30 @@ export function StudyModule({
                     return (
                       <button
                         key={item.char}
+                        type="button"
+                        aria-pressed={isSelected}
                         onClick={() => openCharDetail(item.char)}
-                        className={`relative flex flex-col items-center rounded-xl border p-2 transition-all ${
+                        className={`char-tile-cv relative flex flex-col items-center rounded-xl border p-2 transition-[border-color,background-color,box-shadow] duration-150 ${
                           isSelected
-                            ? 'border-[#B83B2A] bg-[#B83B2A]/8 shadow-xs ring-1 ring-[#B83B2A]'
-                            : 'border-[#ECE3D5] bg-[#FAF7F1] hover:border-[#CBBBA4] hover:bg-[#FFFDF9]'
+                            ? 'border-[#B43424] bg-[#B43424]/8 shadow-xs ring-1 ring-[#B43424]'
+                            : 'border-[#EAE1D3] bg-[#F8F5EE] hover:border-[#CBBBA4] hover:bg-[#FFFDF9]'
                         }`}
                       >
                         <div className="flex w-full items-center justify-between">
                           {isLearned ? (
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#2F6F5E]" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#245F50]" />
                           ) : (
                             <span className="h-1.5 w-1.5 rounded-full bg-transparent" />
                           )}
                           <div className="flex items-center gap-0.5">
-                            {hasConf && <span className="h-1.5 w-1.5 rounded-full bg-[#C28C2C]" />}
-                            {inVocab && <span className="h-1.5 w-1.5 rounded-full bg-[#B83B2A]" />}
+                            {hasConf && <span className="h-1.5 w-1.5 rounded-full bg-[#9A6B19]" />}
+                            {inVocab && <span className="h-1.5 w-1.5 rounded-full bg-[#B43424]" />}
                           </div>
                         </div>
-                        <span className="font-hanzi mt-0.5 text-2xl font-bold text-[#1F1D1A]">
+                        <span className="font-hanzi mt-0.5 text-2xl font-bold text-[#181614]">
                           {item.char}
                         </span>
-                        <span className="mt-0.5 truncate max-w-full text-[11px] font-medium text-[#70675C]">
+                        <span className="mt-0.5 truncate max-w-full text-[11px] font-medium text-[#575047]" translate="no">
                           {item.pinyin}
                         </span>
                       </button>
@@ -421,8 +433,9 @@ export function StudyModule({
 
                 {visibleLimit < filteredChars.length && (
                   <button
+                    type="button"
                     onClick={() => setVisibleLimit((v) => v + PAGE_SIZE)}
-                    className="mt-3 w-full rounded-xl border border-[#DDD2C0] bg-[#FAF6EE] py-2 text-xs font-semibold text-[#4F473E] transition hover:border-[#B83B2A] hover:text-[#B83B2A]"
+                    className="hf-btn tabular-nums mt-3 w-full rounded-xl border border-[#DDD1BE] bg-[#F8F5EE] py-2 text-xs font-semibold text-[#2F2A24] hover:border-[#B43424] hover:text-[#B43424]"
                   >
                     加载更多（已显示 {visibleChars.length} / {filteredChars.length} 字）
                   </button>
@@ -522,24 +535,26 @@ export function StudyModule({
 
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button
+                        type="button"
                         onClick={() =>
                           speakChinese(activeEntry.char, { audioUrl: activeEntry.audioUrl })
                         }
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#1F1D1A] px-3 py-1.5 text-xs font-semibold text-[#FFFDF9] transition hover:bg-[#3A352E]"
+                        className="hf-btn inline-flex items-center gap-1.5 rounded-xl bg-[#181614] px-3 py-1.5 text-xs font-semibold text-[#FFFDF9] hover:bg-[#2F2A24]"
                       >
-                        <Volume2 className="h-3.5 w-3.5" />
+                        <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{t.study.listenNormal}</span>
                       </button>
                       <button
+                        type="button"
                         onClick={() =>
                           speakChinese(activeEntry.char, {
                             slow: true,
                             audioUrl: activeEntry.audioUrl,
                           })
                         }
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8CBB8] bg-[#FAF6EE] px-3 py-1.5 text-xs font-semibold text-[#3C362F] transition hover:bg-[#F1E9DC]"
+                        className="hf-btn inline-flex items-center gap-1.5 rounded-xl border border-[#DDD1BE] bg-[#F8F5EE] px-3 py-1.5 text-xs font-semibold text-[#2F2A24] hover:bg-[#EFE7DA]"
                       >
-                        <Volume2 className="h-3.5 w-3.5 text-[#B83B2A]" />
+                        <Volume2 className="h-3.5 w-3.5 text-[#B43424]" aria-hidden="true" />
                         <span>{t.study.listenSlow}</span>
                       </button>
                     </div>
@@ -549,17 +564,19 @@ export function StudyModule({
                 {/* Bookmark & Learned Buttons */}
                 <div className="flex flex-wrap gap-2 sm:flex-col">
                   <button
+                    type="button"
+                    aria-pressed={Boolean(userState.vocabulary[activeEntry.char])}
                     onClick={() => onToggleVocab(activeEntry.char)}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                    className={`hf-btn inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
                       userState.vocabulary[activeEntry.char]
-                        ? 'border-[#B83B2A] bg-[#B83B2A]/10 text-[#9E2A1B]'
-                        : 'border-[#DDD2C0] bg-[#FFFDF9] text-[#453E36] hover:border-[#B83B2A]/50'
+                        ? 'border-[#B43424] bg-[#B43424]/10 text-[#98291B]'
+                        : 'border-[#DDD1BE] bg-[#FFFDF9] text-[#2F2A24] hover:border-[#B43424]/50'
                     }`}
                   >
                     {userState.vocabulary[activeEntry.char] ? (
-                      <BookmarkCheck className="h-4 w-4" />
+                      <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
                     ) : (
-                      <Bookmark className="h-4 w-4" />
+                      <Bookmark className="h-4 w-4" aria-hidden="true" />
                     )}
                     <span>
                       {userState.vocabulary[activeEntry.char]
@@ -569,14 +586,16 @@ export function StudyModule({
                   </button>
 
                   <button
+                    type="button"
+                    aria-pressed={userState.learnedChars.includes(activeEntry.char)}
                     onClick={() => onToggleLearned(activeEntry.char)}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                    className={`hf-btn inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
                       userState.learnedChars.includes(activeEntry.char)
-                        ? 'border-[#2F6F5E] bg-[#2F6F5E]/10 text-[#235648]'
-                        : 'border-[#DDD2C0] bg-[#FFFDF9] text-[#453E36] hover:border-[#2F6F5E]/50'
+                        ? 'border-[#245F50] bg-[#245F50]/10 text-[#1D4E41]'
+                        : 'border-[#DDD1BE] bg-[#FFFDF9] text-[#2F2A24] hover:border-[#245F50]/50'
                     }`}
                   >
-                    <CheckCircle2 className="h-4 w-4" />
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     <span>
                       {userState.learnedChars.includes(activeEntry.char)
                         ? t.study.learned
@@ -758,11 +777,12 @@ export function StudyModule({
                         <p className="mt-0.5 text-xs text-[#544D44]">{w.translations[language]}</p>
                       </div>
                       <button
+                        type="button"
                         onClick={() => speakChinese(w.word)}
-                        className="rounded-lg p-1.5 text-[#7A7064] transition hover:bg-[#EDE4D6] hover:text-[#B83B2A]"
-                        aria-label="Listen word"
+                        className="hf-btn rounded-lg p-1.5 text-[#575047] hover:bg-[#ECE3D5] hover:text-[#B43424]"
+                        aria-label={`朗读词语「${w.word}」`}
                       >
-                        <Volume2 className="h-4 w-4" />
+                        <Volume2 className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
                   ))}
@@ -791,10 +811,12 @@ export function StudyModule({
                             </p>
                           </div>
                           <button
+                            type="button"
                             onClick={() => speakChinese(id.word)}
-                            className="rounded-lg p-1.5 text-[#9B6D1B] hover:bg-[#F4E6C4]"
+                            aria-label={`朗读成语「${id.word}」`}
+                            className="hf-btn rounded-lg p-1.5 text-[#9A6B19] hover:bg-[#F4E6C4]"
                           >
-                            <Volume2 className="h-4 w-4" />
+                            <Volume2 className="h-4 w-4" aria-hidden="true" />
                           </button>
                         </div>
                       ))}
@@ -831,10 +853,12 @@ export function StudyModule({
                           </p>
                         </div>
                         <button
+                          type="button"
                           onClick={() => speakChinese(line.zh)}
-                          className="shrink-0 rounded-lg p-1.5 text-[#2F6F5E] hover:bg-[#EAF4EE]"
+                          aria-label={`朗读对话：${line.zh}`}
+                          className="hf-btn shrink-0 rounded-lg p-1.5 text-[#245F50] hover:bg-[#EAF4EE]"
                         >
-                          <Volume2 className="h-4 w-4" />
+                          <Volume2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     ))}
@@ -878,11 +902,12 @@ export function StudyModule({
                         </p>
                       </div>
                       <button
+                        type="button"
                         onClick={() => speakChinese(ex.zh)}
-                        className="shrink-0 rounded-xl border border-[#DDD2C0] bg-[#FFFDF9] p-2 text-[#5B5248] transition hover:border-[#B83B2A] hover:text-[#B83B2A]"
-                        aria-label="Listen sentence"
+                        className="hf-btn shrink-0 rounded-xl border border-[#DDD1BE] bg-[#FFFDF9] p-2 text-[#575047] hover:border-[#B43424] hover:text-[#B43424]"
+                        aria-label={`朗读例句：${ex.zh}`}
                       >
-                        <Volume2 className="h-4 w-4" />
+                        <Volume2 className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -950,35 +975,38 @@ export function StudyModule({
                           '点击查看详情';
                         if (!isInHsk) {
                           return (
-                            <div
+                            <button
                               key={simChar}
+                              type="button"
                               onClick={() => speakChinese(simChar)}
-                              className="cursor-pointer rounded-xl border border-dashed border-[#DFC79C] bg-[#FFFDF9] p-3 text-left transition hover:border-[#B83B2A]/60"
+                              className="hf-btn w-full rounded-xl border border-dashed border-[#DFC79C] bg-[#FFFDF9] p-3 text-left hover:border-[#B43424]/60"
                               title="HSK 3.0 拓展对比形近字（点击听读）"
+                              aria-label={`听读拓展对比形近字「${simChar}」${peerPinyin ? ` (${peerPinyin})` : ''}`}
                             >
                               <div className="flex items-center justify-between gap-1">
-                                <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">
+                                <span className="font-hanzi text-3xl font-bold text-[#181614]">
                                   {simChar}
                                 </span>
-                                <span className="truncate text-xs font-semibold text-[#8C7E6E]">
+                                <span className="truncate text-xs font-semibold text-[#665E54]" translate="no">
                                   {peerPinyin}
                                 </span>
                               </div>
                               <p className="mt-1 truncate text-xs text-[#443D35]">{peerMeaning}</p>
-                            </div>
+                            </button>
                           );
                         }
                         return (
                           <button
                             key={simChar}
+                            type="button"
                             onClick={() => openCharDetail(simChar, peerLevel)}
-                            className="rounded-xl border border-[#E4CFA8] bg-[#FFFDF9] p-3 text-left transition hover:border-[#B83B2A] hover:shadow-xs"
+                            className="hf-btn w-full rounded-xl border border-[#E4CFA8] bg-[#FFFDF9] p-3 text-left hover:border-[#B43424] hover:shadow-xs"
                           >
                             <div className="flex items-center justify-between gap-1">
-                              <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">
+                              <span className="font-hanzi text-3xl font-bold text-[#181614]">
                                 {simChar}
                               </span>
-                              <span className="truncate text-xs font-semibold text-[#8C7E6E]">
+                              <span className="truncate text-xs font-semibold text-[#665E54]" translate="no">
                                 {peerPinyin}
                               </span>
                             </div>
@@ -1002,12 +1030,13 @@ export function StudyModule({
                   </div>
                   {activeEntry.phoneticConfusables && activeEntry.phoneticConfusables.length > 0 && (
                     <button
+                      type="button"
                       onClick={() =>
                         speakAlternatingPair(activeEntry.char, activeEntry.phoneticConfusables![0])
                       }
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#2B4C7E] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#1E3A63]"
+                      className="hf-btn inline-flex items-center gap-1 rounded-lg bg-[#264573] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#1E3A63]"
                     >
-                      <Volume2 className="h-3.5 w-3.5" />
+                      <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>交替听读对比</span>
                     </button>
                   )}
@@ -1062,17 +1091,18 @@ export function StudyModule({
                         return (
                           <button
                             key={pChar}
+                            type="button"
                             onClick={() => {
                               openCharDetail(pChar, peerLevel);
                               speakChinese(pChar);
                             }}
-                            className="flex items-center gap-3 rounded-xl border border-[#CBD8EB] bg-white p-3 text-left transition hover:border-[#2B4C7E]"
+                            className="hf-btn flex items-center gap-3 rounded-xl border border-[#CBD8EB] bg-white p-3 text-left hover:border-[#264573]"
                           >
-                            <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">
+                            <span className="font-hanzi text-3xl font-bold text-[#181614]">
                               {pChar}
                             </span>
                             <div className="min-w-0">
-                              <div className="text-sm font-bold text-[#B83B2A]">{peerPinyin}</div>
+                              <div className="text-sm font-bold text-[#B43424]" translate="no">{peerPinyin}</div>
                               <div className="truncate text-xs text-[#4C5563]">{peerMeaning}</div>
                             </div>
                           </button>
@@ -1089,40 +1119,44 @@ export function StudyModule({
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFE7DB] pt-4">
                 <div className="flex items-center gap-2">
                   <button
+                    type="button"
                     disabled={!prevChar}
                     onClick={() => prevChar && openCharDetail(prevChar.char, prevChar.hskLevel)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#DDD2C0] bg-[#FAF6EE] px-3 py-2 text-xs font-semibold text-[#4A433B] transition hover:border-[#B83B2A] disabled:opacity-40"
+                    className="hf-btn inline-flex items-center gap-1 rounded-xl border border-[#DDD1BE] bg-[#F8F5EE] px-3 py-2 text-xs font-semibold text-[#2F2A24] hover:border-[#B43424] disabled:opacity-40"
                   >
-                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>上一个{prevChar ? `「${prevChar.char}」` : ''}</span>
                   </button>
                   <button
+                    type="button"
                     disabled={!nextChar}
                     onClick={() => nextChar && openCharDetail(nextChar.char, nextChar.hskLevel)}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#1F1D1A] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#3A352E] disabled:opacity-40"
+                    className="hf-btn inline-flex items-center gap-1 rounded-xl bg-[#181614] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2F2A24] disabled:opacity-40"
                   >
                     <span>下一个{nextChar ? `「${nextChar.char}」` : ''}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
 
                 <div className="flex items-center gap-2">
                   {activeEntry.etymologyFamilyId && (
                     <button
+                      type="button"
                       onClick={() =>
                         onOpenEtymology(activeEntry.etymologyFamilyId!, activeEntry.char)
                       }
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#2F6F5E]/12 px-3 py-2 text-xs font-semibold text-[#235648] hover:bg-[#2F6F5E]/20"
+                      className="hf-btn inline-flex items-center gap-1 rounded-xl bg-[#245F50]/12 px-3 py-2 text-xs font-semibold text-[#1D4E41] hover:bg-[#245F50]/20"
                     >
-                      <Sparkles className="h-3.5 w-3.5" />
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>探字源</span>
                     </button>
                   )}
                   <button
+                    type="button"
                     onClick={onGoToQuiz}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#B83B2A]/12 px-3 py-2 text-xs font-semibold text-[#9E2A1B] hover:bg-[#B83B2A]/20"
+                    className="hf-btn inline-flex items-center gap-1 rounded-xl bg-[#B43424]/12 px-3 py-2 text-xs font-semibold text-[#98291B] hover:bg-[#B43424]/20"
                   >
-                    <Flame className="h-3.5 w-3.5" />
+                    <Flame className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>去打卡巩固</span>
                   </button>
                 </div>

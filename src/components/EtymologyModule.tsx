@@ -92,8 +92,12 @@ export function EtymologyModule({
   );
 
   // Continuous 60fps evolution progress in [0, 4]
-  const [progress, setProgress] = useState<number>(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [progress, setProgress] = useState<number>(prefersReducedMotion ? 4 : 0);
+  const [isPlaying, setIsPlaying] = useState<boolean>(!prefersReducedMotion);
+  const [glideTick, setGlideTick] = useState<number>(0);
   const targetGlideRef = useRef<number | null>(null);
 
   const totalNodes = useMemo(
@@ -179,7 +183,7 @@ export function EtymologyModule({
       rafId = requestAnimationFrame(tick);
     }
     return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, subTab, activeNode]);
+  }, [isPlaying, subTab, activeNode, glideTick]);
 
   if (!activeFamily || !activeNode) return null;
 
@@ -206,9 +210,13 @@ export function EtymologyModule({
 
   const handleGlideToStage = (idx: number) => {
     setIsPlaying(false);
+    if (prefersReducedMotion) {
+      targetGlideRef.current = null;
+      setProgress(idx);
+      return;
+    }
     targetGlideRef.current = idx;
-    // Trigger RAF by nudging state cleanly if needed
-    setProgress((p) => (Math.abs(p - idx) < 0.001 ? idx : p + (idx > p ? 0.001 : -0.001)));
+    setGlideTick((n) => n + 1);
   };
 
   const handleReplay = () => {
@@ -235,28 +243,32 @@ export function EtymologyModule({
           <p className="mt-0.5 text-sm text-[#665E54]">{t.etymology.subtitle}</p>
         </div>
 
-        <div className="inline-flex self-start rounded-xl border border-[#E3D9C9] bg-[#F6F0E6] p-1 sm:self-auto">
+        <div className="inline-flex self-start rounded-xl border border-[#E4DACA] bg-[#F2ECE0] p-1 sm:self-auto">
           <button
+            type="button"
+            aria-pressed={subTab === 'graph'}
             onClick={() => setSubTab('graph')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+            className={`hf-btn inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold ${
               subTab === 'graph'
-                ? 'bg-[#2F6F5E] text-white shadow-xs'
-                : 'text-[#5A5248] hover:text-[#1F1D1A]'
+                ? 'bg-[#245F50] text-white shadow-xs'
+                : 'text-[#575047] hover:text-[#181614]'
             }`}
           >
-            <GitBranch className="h-3.5 w-3.5" />
-            <span>部件图谱与演变 ({totalNodes}字)</span>
+            <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="tabular-nums">部件图谱与演变 ({totalNodes}字)</span>
           </button>
           <button
+            type="button"
+            aria-pressed={subTab === 'culture'}
             onClick={() => setSubTab('culture')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+            className={`hf-btn inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold ${
               subTab === 'culture'
-                ? 'bg-[#B83B2A] text-white shadow-xs'
-                : 'text-[#5A5248] hover:text-[#1F1D1A]'
+                ? 'bg-[#B43424] text-white shadow-xs'
+                : 'text-[#575047] hover:text-[#181614]'
             }`}
           >
-            <BookMarked className="h-3.5 w-3.5" />
-            <span>文化知识卡片 ({cultureCards.length})</span>
+            <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="tabular-nums">文化知识卡片 ({cultureCards.length})</span>
           </button>
         </div>
       </div>
@@ -269,11 +281,13 @@ export function EtymologyModule({
               {categories.map((cat) => (
                 <button
                   key={cat.id}
+                  type="button"
+                  aria-pressed={category === cat.id}
                   onClick={() => setCategory(cat.id)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`hf-btn rounded-xl px-3 py-1.5 text-xs font-semibold ${
                     category === cat.id
-                      ? 'bg-[#2F6F5E] text-white shadow-xs'
-                      : 'bg-[#F3ECE0] text-[#5B5349] hover:bg-[#E7DEC9]'
+                      ? 'bg-[#245F50] text-white shadow-xs'
+                      : 'bg-[#F2ECE0] text-[#575047] hover:bg-[#E7DEC9]'
                   }`}
                 >
                   {cat.label}
@@ -288,11 +302,13 @@ export function EtymologyModule({
                 return (
                   <button
                     key={fam.id}
+                    type="button"
+                    aria-pressed={active}
                     onClick={() => handleSelectFamily(fam)}
-                    className={`flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-all ${
+                    className={`flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-[border-color,background-color,box-shadow] duration-150 ${
                       active
-                        ? 'border-[#2F6F5E] bg-[#2F6F5E]/[0.08] shadow-xs ring-1 ring-[#2F6F5E]/40'
-                        : 'border-[#E9E0D3] bg-[#FAF7F1] hover:border-[#CBBBA4] hover:bg-[#FFFDF9]'
+                        ? 'border-[#245F50] bg-[#245F50]/[0.08] shadow-xs ring-1 ring-[#245F50]/40'
+                        : 'border-[#E8DEC9] bg-[#F8F5EE] hover:border-[#CBBBA4] hover:bg-[#FFFDF9]'
                     }`}
                   >
                     <div
@@ -366,11 +382,13 @@ export function EtymologyModule({
                         )}
 
                         <button
+                          type="button"
+                          aria-pressed={isSelected}
                           onClick={() => handleSelectNode(node.char)}
-                          className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+                          className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-[border-color,background-color,box-shadow] duration-150 ${
                             isSelected
-                              ? 'border-[#2F6F5E] bg-[#2F6F5E]/[0.09] shadow-xs'
-                              : 'border-[#EAE1D4] bg-[#FAF7F1] hover:border-[#C7B79F] hover:bg-[#FFFDF9]'
+                              ? 'border-[#245F50] bg-[#245F50]/[0.09] shadow-xs'
+                              : 'border-[#E8DEC9] bg-[#F8F5EE] hover:border-[#C7B79F] hover:bg-[#FFFDF9]'
                           }`}
                         >
                           <div className="flex items-center gap-3.5">
@@ -420,26 +438,28 @@ export function EtymologyModule({
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xl font-bold text-[#B83B2A]">
+                        <span className="text-xl font-bold text-[#B43424]" translate="no">
                           {activeNode.pinyin}
                         </span>
                         <button
+                          type="button"
                           onClick={() => speakChinese(activeNode.char)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#1F1D1A] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[#3A352E]"
+                          className="hf-btn inline-flex items-center gap-1 rounded-lg bg-[#181614] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2F2A24]"
                         >
-                          <Volume2 className="h-3.5 w-3.5" />
+                          <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{t.etymology.pronounce}</span>
                         </button>
                       </div>
-                      <p className="mt-1 text-sm text-[#574F45]">{activeNode.meaning[language]}</p>
+                      <p className="mt-1 text-sm text-[#575047]">{activeNode.meaning[language]}</p>
                     </div>
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => onJumpToStudy(activeNode.char)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#B83B2A]/30 bg-[#B83B2A]/8 px-3.5 py-2 text-xs font-semibold text-[#9E2A1B] transition hover:bg-[#B83B2A]/15"
+                    className="hf-btn inline-flex items-center gap-1.5 rounded-xl border border-[#B43424]/30 bg-[#B43424]/8 px-3.5 py-2 text-xs font-semibold text-[#98291B] hover:bg-[#B43424]/15"
                   >
-                    <BookOpen className="h-3.5 w-3.5" />
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{t.etymology.goToStudy}</span>
                   </button>
                 </div>
@@ -454,6 +474,7 @@ export function EtymologyModule({
 
                     <div className="flex items-center gap-2">
                       <button
+                        type="button"
                         onClick={() => {
                           targetGlideRef.current = null;
                           if (!isPlaying && progress >= activeNode.stages.length - 1.02) {
@@ -462,22 +483,23 @@ export function EtymologyModule({
                             setIsPlaying((p) => !p);
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F6F5E] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#235648]"
+                        className="hf-btn inline-flex items-center gap-1.5 rounded-xl bg-[#245F50] px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-[#1D4E41]"
                       >
                         {isPlaying ? (
-                          <Pause className="h-3.5 w-3.5" />
+                          <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                         ) : (
-                          <Play className="h-3.5 w-3.5" />
+                          <Play className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
                         <span>
                           {isPlaying ? t.etymology.pauseEvolution : t.etymology.playEvolution}
                         </span>
                       </button>
                       <button
+                        type="button"
                         onClick={handleReplay}
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#DDD2C0] bg-[#FAF6EE] px-2.5 py-1.5 text-xs font-medium text-[#524B42] hover:bg-[#EFE7DA]"
+                        className="hf-btn inline-flex items-center gap-1 rounded-xl border border-[#DDD1BE] bg-[#F8F5EE] px-2.5 py-1.5 text-xs font-medium text-[#575047] hover:bg-[#ECE3D5]"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" />
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{t.etymology.replayEvolution}</span>
                       </button>
                     </div>
@@ -512,6 +534,7 @@ export function EtymologyModule({
                     <div className="mt-4 w-full max-w-md">
                       <input
                         type="range"
+                        aria-label={`「${activeNode.char}」五体演变进度：从甲骨文到楷书`}
                         min={0}
                         max={(activeNode.stages.length - 1) * 100}
                         step={1}
@@ -521,7 +544,7 @@ export function EtymologyModule({
                           setIsPlaying(false);
                           setProgress(Number(e.target.value) / 100);
                         }}
-                        className="w-full cursor-pointer accent-[#B83B2A]"
+                        className="w-full cursor-pointer accent-[#B43424]"
                       />
                       <div className="mt-1 flex justify-between text-[10px] font-medium text-[#8C8072]">
                         {activeNode.stages.map((st, idx) => (
@@ -543,11 +566,13 @@ export function EtymologyModule({
                       return (
                         <button
                           key={st.stage}
+                          type="button"
+                          aria-pressed={selected}
                           onClick={() => handleGlideToStage(idx)}
-                          className={`flex flex-col items-center rounded-xl border p-2 transition ${
+                          className={`hf-btn flex flex-col items-center rounded-xl border p-2 ${
                             selected
-                              ? 'border-[#B83B2A] bg-[#B83B2A]/8 ring-1 ring-[#B83B2A]/50'
-                              : 'border-[#EAE1D4] bg-[#FAF7F1] hover:border-[#CBBBA4]'
+                              ? 'border-[#B43424] bg-[#B43424]/8 ring-1 ring-[#B43424]/50'
+                              : 'border-[#E8DEC9] bg-[#F8F5EE] hover:border-[#CBBBA4]'
                           }`}
                         >
                           <svg viewBox="0 0 100 100" className="h-11 w-11">
@@ -662,11 +687,13 @@ export function EtymologyModule({
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={() => speakChinese(card.char)}
-                    className="flex items-center gap-1 rounded-xl border border-[#DDD2C0] bg-[#FAF6EE] px-2.5 py-1.5 text-xs font-bold text-[#B83B2A] hover:bg-[#EFE7DA]"
+                    aria-label={`朗读「${card.char}」(${card.pinyin})`}
+                    className="hf-btn flex items-center gap-1 rounded-xl border border-[#DDD1BE] bg-[#F8F5EE] px-2.5 py-1.5 text-xs font-bold text-[#B43424] hover:bg-[#ECE3D5]"
                   >
-                    <Volume2 className="h-3.5 w-3.5" />
-                    <span>{card.pinyin}</span>
+                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span translate="no">{card.pinyin}</span>
                   </button>
                 </div>
 
@@ -688,10 +715,11 @@ export function EtymologyModule({
 
               <div className="mt-4 flex justify-end border-t border-[#EFE7DB] pt-3">
                 <button
+                  type="button"
                   onClick={() => onJumpToStudy(card.char)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1F1D1A] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#3A352E]"
+                  className="hf-btn inline-flex items-center gap-1.5 rounded-xl bg-[#181614] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2F2A24]"
                 >
-                  <BookOpen className="h-3.5 w-3.5" />
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>去识记模块学「{card.char}」</span>
                 </button>
               </div>

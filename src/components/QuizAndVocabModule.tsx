@@ -27,8 +27,9 @@ import type {
   UserLearningState,
 } from '../types/hanzi';
 import type { UiDictionary } from '../i18n/translations';
-import { calculateStreak, getDueReviewChars, getTodayKey } from '../services/storage';
+import { calculateStreak, formatLocalDateKey, getDueReviewChars, getTodayKey } from '../services/storage';
 import { speakChinese } from '../services/speech';
+import { shuffle } from '../utils/array';
 import { InteractiveGames } from './InteractiveGames';
 
 interface QuizAndVocabModuleProps {
@@ -87,15 +88,6 @@ function generateToneVariants(pinyin: string): string[] {
   return [];
 }
 
-function shuffle<T>(arr: T[]): T[] {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 function getLast14Days(offsetDays = 0): string[] {
   const days: string[] = [];
   const today = new Date();
@@ -103,10 +95,7 @@ function getLast14Days(offsetDays = 0): string[] {
   for (let i = 13; i >= 0; i -= 1) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    days.push(`${y}-${m}-${day}`);
+    days.push(formatLocalDateKey(d));
   }
   return days;
 }
@@ -215,8 +204,14 @@ export function QuizAndVocabModule({
       const confPool = pool.filter((c) => c.confusables.length > 0);
       if (confPool.length >= 2) pool = confPool;
     } else if (chosenMode === 'phonetic') {
-      const pPool = characters.filter((c) => (c.phoneticConfusables?.length ?? 0) > 0);
-      if (pPool.length >= 2) pool = pPool;
+      // Respect user-selected scope first; only fall back to full loaded pool if scope has < 2 phonetic items
+      const scopedPhonetic = pool.filter((c) => (c.phoneticConfusables?.length ?? 0) > 0);
+      if (scopedPhonetic.length >= 2) {
+        pool = scopedPhonetic;
+      } else {
+        const globalPhonetic = characters.filter((c) => (c.phoneticConfusables?.length ?? 0) > 0);
+        if (globalPhonetic.length >= 2) pool = globalPhonetic;
+      }
     }
 
     setScopeWarning(null);
@@ -397,9 +392,9 @@ export function QuizAndVocabModule({
                   {t.common.close}
                 </button>
               </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#EFE7DA]">
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#ECE3D5]">
                 <div
-                  className="h-full rounded-full bg-[#B83B2A] transition-all duration-300"
+                  className="h-full rounded-full bg-[#B43424] transition-[width] duration-300"
                   style={{ width: `${((currentIdx + 1) / questions.length) * 100}%` }}
                 />
               </div>
@@ -487,9 +482,10 @@ export function QuizAndVocabModule({
                   return (
                     <button
                       key={opt.value}
+                      type="button"
                       disabled={revealed}
                       onClick={() => handleAnswer(opt.value)}
-                      className={`flex items-center justify-center rounded-2xl border px-4 py-4 transition-all ${style} ${
+                      className={`flex items-center justify-center rounded-2xl border px-4 py-4 transition-[border-color,background-color,color,opacity] duration-150 ${style} ${
                         activeQuestion.kind !== 'pinyin'
                           ? 'font-hanzi text-4xl font-bold'
                           : 'text-xl font-bold'
@@ -502,12 +498,12 @@ export function QuizAndVocabModule({
               </div>
 
               {selectedAnswer !== null && (
-                <div className="mt-5 space-y-3">
+                <div className="mt-5 space-y-3" aria-live="polite">
                   <div
                     className={`rounded-2xl border p-4 text-sm ${
                       selectedAnswer === activeQuestion.correctValue
-                        ? 'border-[#2F6F5E]/35 bg-[#2F6F5E]/10 text-[#1F5143]'
-                        : 'border-[#B83B2A]/35 bg-[#B83B2A]/10 text-[#8E261A]'
+                        ? 'border-[#245F50]/35 bg-[#245F50]/10 text-[#1D4E41]'
+                        : 'border-[#B43424]/35 bg-[#B43424]/10 text-[#98291B]'
                     }`}
                   >
                     <div className="flex items-center gap-2 font-bold">
@@ -717,24 +713,24 @@ export function QuizAndVocabModule({
                       <Calendar className="h-4 w-4 text-[#8C8275]" />
                     </div>
 
-                    <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-                      <div className="rounded-2xl bg-[#FAF6EE] p-3">
-                        <div className="text-2xl font-bold text-[#B83B2A]">{streak}</div>
-                        <div className="mt-0.5 text-[11px] text-[#6F665B]">{t.quiz.streakLabel}</div>
+                    <div className="mt-4 grid grid-cols-3 gap-3 text-center tabular-nums">
+                      <div className="rounded-2xl bg-[#F8F5EE] p-3">
+                        <div className="text-2xl font-bold text-[#B43424]">{streak}</div>
+                        <div className="mt-0.5 text-[11px] text-[#575047]">{t.quiz.streakLabel}</div>
                       </div>
-                      <div className="rounded-2xl bg-[#FAF6EE] p-3">
-                        <div className="text-2xl font-bold text-[#2F6F5E]">
+                      <div className="rounded-2xl bg-[#F8F5EE] p-3">
+                        <div className="text-2xl font-bold text-[#245F50]">
                           {historyStats.accuracy}%
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[#6F665B]">
+                        <div className="mt-0.5 text-[11px] text-[#575047]">
                           {t.quiz.accuracyLabel}
                         </div>
                       </div>
-                      <div className="rounded-2xl bg-[#FAF6EE] p-3">
-                        <div className="text-2xl font-bold text-[#1F1D1A]">
+                      <div className="rounded-2xl bg-[#F8F5EE] p-3">
+                        <div className="text-2xl font-bold text-[#181614]">
                           {historyStats.totalDays}
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[#6F665B]">
+                        <div className="mt-0.5 text-[11px] text-[#575047]">
                           {t.quiz.totalCheckedDays}
                         </div>
                       </div>
@@ -967,11 +963,12 @@ export function QuizAndVocabModule({
                                 {entry.pinyin}
                               </span>
                               <button
+                                type="button"
                                 onClick={() => speakChinese(entry.char)}
-                                className="rounded-lg p-1 text-[#70675C] hover:bg-[#EFE7DA] hover:text-[#B83B2A]"
-                                aria-label="Listen"
+                                className="hf-btn rounded-lg p-1 text-[#575047] hover:bg-[#ECE3D5] hover:text-[#B43424]"
+                                aria-label={`朗读生字「${entry.char}」`}
                               >
-                                <Volume2 className="h-4 w-4" />
+                                <Volume2 className="h-4 w-4" aria-hidden="true" />
                               </button>
                             </div>
                             <p className="text-xs font-medium text-[#3C362F]">

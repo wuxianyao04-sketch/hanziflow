@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AppTab,
   AssemblyPuzzle,
@@ -52,11 +52,15 @@ const QuizAndVocabModule = lazy(() =>
 
 function SectionSpinner({ label }: { label: string }) {
   return (
-    <div className="flex flex-col items-center justify-center py-20 text-center">
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex flex-col items-center justify-center py-20 text-center"
+    >
       <div className="seal-stamp flex h-12 w-12 animate-pulse items-center justify-center rounded-2xl text-white">
-        <span className="font-hanzi text-2xl font-bold">墨</span>
+        <span className="font-hanzi text-2xl font-bold" aria-hidden="true">墨</span>
       </div>
-      <p className="mt-3 text-xs font-medium text-[#6B6358]">{label}</p>
+      <p className="mt-3 text-xs font-medium text-[#575047]">{label}</p>
     </div>
   );
 }
@@ -101,6 +105,8 @@ export default function App() {
   const [pictureQuizItems, setPictureQuizItems] = useState<PictureQuizItem[]>([]);
 
   const [selectedStudyChar, setSelectedStudyChar] = useState<string>('爱');
+  const selectedStudyCharRef = useRef<string>(selectedStudyChar);
+  selectedStudyCharRef.current = selectedStudyChar;
   const [mobileFocusToken, setMobileFocusToken] = useState<number>(0);
   const [etymologyTarget, setEtymologyTarget] = useState<{
     familyId: string | null;
@@ -199,7 +205,8 @@ export default function App() {
         if (cancelled) return;
         setLevelChars(chars);
         if (searchIndex.length === 0) setSearchIndex(sIdx);
-        if (chars.length > 0 && !chars.some((c) => c.char === selectedStudyChar)) {
+        const currentTarget = selectedStudyCharRef.current;
+        if (chars.length > 0 && !chars.some((c) => c.char === currentTarget)) {
           setSelectedStudyChar(chars[0].char);
         }
       })
@@ -303,11 +310,15 @@ export default function App() {
         setSelectedLevel(targetLevel);
       }
       if (!charMap.has(char)) {
-        findCharacterEntry(char).then((found) => {
-          if (found) {
-            setExtraResolvedMap((prev) => ({ ...prev, [found.char]: found }));
-          }
-        });
+        findCharacterEntry(char)
+          .then((found) => {
+            if (found) {
+              setExtraResolvedMap((prev) => ({ ...prev, [found.char]: found }));
+            }
+          })
+          .catch(() => {
+            // Character shard fallback handled gracefully by activeStudyEntry
+          });
       }
     },
     [charMap, selectedLevel],
@@ -461,8 +472,8 @@ export default function App() {
     navigateTab('etymology');
   };
 
-  const handleJumpToStudy = (char: string) => {
-    handleSelectChar(char);
+  const handleJumpToStudy = (char: string, targetLevel?: HskLevel) => {
+    handleSelectChar(char, targetLevel);
     setMobileFocusToken((n) => n + 1);
     navigateTab('study');
   };
@@ -523,18 +534,25 @@ export default function App() {
         t={t}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 outline-none sm:px-6">
         {loadError ? (
-          <div className="rounded-2xl border border-[#B83B2A]/30 bg-[#FFFDF9] p-8 text-center text-sm text-[#9E2A1B]">
+          <div
+            role="alert"
+            className="rounded-2xl border border-[#B43424]/30 bg-[#FFFDF9] p-8 text-center text-sm text-[#98291B]"
+          >
             {loadError}
           </div>
         ) : !dataIndex ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex flex-col items-center justify-center py-24 text-center"
+          >
             <div className="seal-stamp flex h-14 w-14 animate-pulse items-center justify-center rounded-2xl text-white">
-              <span className="font-hanzi text-3xl font-bold">墨</span>
+              <span className="font-hanzi text-3xl font-bold" aria-hidden="true">墨</span>
             </div>
-            <p className="mt-4 text-sm font-medium text-[#6B6358]">
-              HanziFlow · Loading HSK 3.0 (3,000 chars)...
+            <p className="mt-4 text-sm font-medium text-[#575047]">
+              HanziFlow · Loading HSK 3.0 (3,000 chars)…
             </p>
           </div>
         ) : (
@@ -553,6 +571,7 @@ export default function App() {
                 userState={userState}
                 onNavigate={navigateTab}
                 onSelectHskLevelFromHome={handleSelectHskLevelFromHome}
+                onJumpToStudyChar={handleJumpToStudy}
                 onOpenGuide={() => setShowOnboarding(true)}
                 onReplaySplash={() => setShowSplash(true)}
                 t={t}
@@ -637,9 +656,9 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#E6DDD0] bg-[#F5EFE4]/70 py-5 text-center text-xs text-[#7A7165]">
+      <footer className="border-t border-[#E4DACA] bg-[#F2ECE0]/70 py-5 text-center text-xs text-[#575047]">
         <div className="mx-auto max-w-7xl px-4">
-          <span className="font-serif-cn font-semibold text-[#4A433B]">
+          <span className="font-serif-cn font-semibold text-[#181614]" translate="no">
             墨韵汉字 · HanziFlow
           </span>{' '}
           — {t.brand.tagline}
