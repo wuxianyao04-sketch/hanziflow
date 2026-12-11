@@ -14,9 +14,17 @@ export interface WordEntry {
   translations: LocalizedText;
 }
 
+export interface PronunciationSense {
+  pinyin: string;
+  pos?: string;
+  meanings: LocalizedText;
+  words?: string[];
+}
+
 export interface ExampleSentence {
   zh: string;
   pinyin: string;
+  senseLabel?: string;
   translations: LocalizedText;
 }
 
@@ -70,6 +78,7 @@ export interface HanziEntry {
   strokes: number;
   scenes?: SceneCategory[];
   meanings: LocalizedText;
+  pronunciations?: PronunciationSense[];
   words: WordEntry[];
   idioms?: WordEntry[];
   examples: ExampleSentence[];

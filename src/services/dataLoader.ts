@@ -5,6 +5,7 @@ import type {
   EtymologyFamily,
   HanziEntry,
   HskLevel,
+  LocalizedText,
   PictureQuizItem,
   SearchIndexRow,
 } from '../types/hanzi';
@@ -17,6 +18,58 @@ let etymologyCache: EtymologyFamily[] | null = null;
 let cultureCardsCache: CultureCard[] | null = null;
 let assemblyPuzzlesCache: AssemblyPuzzle[] | null = null;
 let pictureQuizCache: PictureQuizItem[] | null = null;
+
+/**
+ * Hydrates compact `{ zh, en }` LocalizedText objects (where ru/ja/ko/th fell back to en on disk)
+ * into full 6-language records in memory so shards stay ~45% smaller over mobile networks.
+ */
+function hydrateLoc(raw: Partial<LocalizedText> | undefined, fallbackZh = ''): LocalizedText {
+  const zh = raw?.zh || fallbackZh;
+  const en = raw?.en || zh;
+  return {
+    zh,
+    en,
+    ru: raw?.ru || en,
+    ja: raw?.ja || en,
+    ko: raw?.ko || en,
+    th: raw?.th || en,
+  };
+}
+
+function hydrateEntry(raw: HanziEntry): HanziEntry {
+  return {
+    ...raw,
+    meanings: hydrateLoc(raw.meanings, raw.char),
+    pronunciations: raw.pronunciations?.map((p) => ({
+      ...p,
+      meanings: hydrateLoc(p.meanings, raw.char),
+    })),
+    words: (raw.words ?? []).map((w) => ({
+      ...w,
+      translations: hydrateLoc(w.translations, w.word),
+    })),
+    idioms: raw.idioms?.map((id) => ({
+      ...id,
+      translations: hydrateLoc(id.translations, id.word),
+    })),
+    examples: (raw.examples ?? []).map((ex) => ({
+      ...ex,
+      translations: hydrateLoc(ex.translations, ex.zh),
+    })),
+    dialogue: raw.dialogue
+      ? {
+          occasion: hydrateLoc(raw.dialogue.occasion),
+          lines: raw.dialogue.lines.map((ln) => ({
+            ...ln,
+            translations: hydrateLoc(ln.translations, ln.zh),
+          })),
+        }
+      : undefined,
+    confusableTip: raw.confusableTip ? hydrateLoc(raw.confusableTip) : undefined,
+    phoneticTip: raw.phoneticTip ? hydrateLoc(raw.phoneticTip) : undefined,
+    compositionHint: raw.compositionHint ? hydrateLoc(raw.compositionHint) : undefined,
+  };
+}
 
 async function fetchJson<T>(relativePath: string): Promise<T> {
   const res = await fetch(`./data/${relativePath}`);
@@ -34,7 +87,8 @@ export async function loadDataIndex(): Promise<DataIndex> {
 
 export async function loadCoreFeaturedChars(): Promise<HanziEntry[]> {
   if (coreFeaturedCache) return coreFeaturedCache;
-  coreFeaturedCache = await fetchJson<HanziEntry[]>('core-featured.json');
+  const rawList = await fetchJson<HanziEntry[]>('core-featured.json');
+  coreFeaturedCache = rawList.map(hydrateEntry);
   return coreFeaturedCache;
 }
 
@@ -54,13 +108,13 @@ export async function loadHskLevelChars(level: HskLevel): Promise<HanziEntry[]> 
     levelCache.set(level, []);
     return [];
   }
-  const list = await fetchJson<HanziEntry[]>(meta.dataFile);
+  const rawList = await fetchJson<HanziEntry[]>(meta.dataFile);
+  const list = rawList.map(hydrateEntry);
   levelCache.set(level, list);
   return list;
 }
 
 export async function findCharacterEntry(char: string): Promise<HanziEntry | null> {
-  // 1. Check already-cached shards in memory first (zero network!)
   for (const cachedList of levelCache.values()) {
     const found = cachedList.find((c) => c.char === char);
     if (found) return found;
@@ -70,7 +124,6 @@ export async function findCharacterEntry(char: string): Promise<HanziEntry | nul
     if (inCore) return inCore;
   }
 
-  // 2. Lookup level via global 3,000-char search index and lazy-load only that exact HSK shard
   const idx = await loadSearchIndex();
   const row = idx.find((r) => r[0] === char);
   if (!row) return null;

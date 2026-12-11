@@ -1,0 +1,37 @@
+/**
+ * Display metadata for classic non-HSK-3000 look-alike characters explicitly requested
+ * in human review (e.g. 班→斑, 从→丛, 七→匕, 再→冉) so confusable cards show real pinyin & meaning.
+ */
+export const EXTRA_NON_HSK_PEER_META: Record<string, [string, string]> = {
+  斑: ['bān', '斑点、斑纹 (spot; stripe)'],
+  丛: ['cóng', '草丛、丛林 (thicket; cluster)'],
+  吆: ['yāo', '吆喝 (to shout/cry wares)'],
+  匕: ['bǐ', '匕首 (dagger; ancient spoon)'],
+  仕: ['shì', '仕途、官仕 (official)'],
+  冉: ['rǎn', '冉冉升起 (slowly rising)'],
+  饪: ['rèn', '烹饪 (cooking)'],
+  妾: ['qiè', '古代女子谦称 (concubine)'],
+  藉: ['jiè', '慰藉、狼藉 (comfort; scattered)'],
+  湃: ['pài', '澎湃 (surging waves)'],
+  掰: ['bāi', '用手掰开 (break apart with hands)'],
+  栅: ['zhà', '栅栏 (fence; railings)'],
+  珊: ['shān', '珊瑚 (coral)'],
+  寅: ['yín', '寅时、地支第三 (3rd earthly branch)'],
+  缈: ['miǎo', '缥缈 (misty; indistinct)'],
+  搔: ['sāo', '搔痒 (to scratch)'],
+  锨: ['xiān', '铁锨 (shovel)'],
+  暄: ['xuān', '寒暄 (exchange greetings)'],
+  镌: ['juān', '镌刻 (to engrave)'],
+  隽: ['juàn', '隽永 (meaningful and lasting)'],
+  楂: ['zhā', '山楂 (hawthorn)'],
+  帧: ['zhēn', '画帧、帧率 (frame)'],
+  暇: ['xiá', '闲暇 (leisure)'],
+  晌: ['shǎng', '半晌、晌午 (noon; part of day)'],
+  苑: ['yuàn', '花园、艺苑 (garden; realm of art)'],
+  杉: ['shān', '杉树 (fir tree)'],
+  儒: ['rú', '儒家 (Confucian)'],
+  绢: ['juàn', '丝绢、手绢 (silk handkerchief)'],
+  茵: ['yīn', '绿草如茵 (lush green lawn)'],
+  粱: ['liáng', '高粱 (sorghum)'],
+  猥: ['wěi', '猥琐 (wretched; vulgar)'],
+};

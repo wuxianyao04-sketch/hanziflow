@@ -30,6 +30,7 @@ import type {
   UserLearningState,
 } from '../types/hanzi';
 import { LANGUAGES, type UiDictionary } from '../i18n/translations';
+import { EXTRA_NON_HSK_PEER_META } from '../data/extraPeerMeta';
 import { speakChinese } from '../services/speech';
 import { exportReviewsSummaryCsv } from '../services/reviewExport';
 import { StrokePracticeBox } from './StrokePracticeBox';
@@ -171,6 +172,7 @@ export function StudyModule({
       if (!q) return true;
       if (item.char.includes(q)) return true;
       if (item.pinyin.toLowerCase().includes(q) || item.pinyinPlain.includes(q)) return true;
+      if (item.pronunciations?.some((p) => p.pinyin.toLowerCase().includes(q))) return true;
       return Object.values(item.meanings).some((m) => m.toLowerCase().includes(q));
     });
   }, [levelCharacters, filter, query, userState.learnedChars, userState.vocabulary, sectionReviews]);
@@ -490,7 +492,16 @@ export function StudyModule({
 
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-2xl font-bold text-[#B83B2A]">{activeEntry.pinyin}</span>
+                      <span className="text-2xl font-bold text-[#B83B2A]">
+                        {activeEntry.pronunciations && activeEntry.pronunciations.length >= 2
+                          ? activeEntry.pronunciations.map((p) => p.pinyin).join(' / ')
+                          : activeEntry.pinyin}
+                      </span>
+                      {activeEntry.pronunciations && activeEntry.pronunciations.length >= 2 && (
+                        <span className="rounded-full border border-[#B83B2A]/30 bg-[#B83B2A]/10 px-2 py-0.5 text-[11px] font-bold text-[#9E2A1B]">
+                          多音字 · {activeEntry.pronunciations.length}音
+                        </span>
+                      )}
                       <span className="rounded-full bg-[#F3ECE0] px-2.5 py-0.5 text-xs font-semibold text-[#6F6558]">
                         {activeEntry.hskLevel === 7
                           ? t.common.hsk79
@@ -594,14 +605,78 @@ export function StudyModule({
                       </button>
                     </div>
 
-                    <p className="mt-2 text-lg font-bold text-[#1F1D1A]">
-                      {activeEntry.meanings[language]}
-                    </p>
-                    {language !== 'zh' && (
-                      <p className="mt-0.5 text-xs text-[#6F665B]">🇨🇳 {activeEntry.meanings.zh}</p>
+                    {!(activeEntry.pronunciations && activeEntry.pronunciations.length >= 2) && (
+                      <>
+                        <p className="mt-2 text-base font-bold leading-snug text-[#1F1D1A]">
+                          {activeEntry.meanings[language]}
+                        </p>
+                        {language !== 'zh' && (
+                          <p className="mt-0.5 text-xs leading-relaxed text-[#6F665B]">
+                            🇨🇳 {activeEntry.meanings.zh}
+                          </p>
+                        )}
+                        {language !== 'en' && (
+                          <p className="mt-0.5 text-xs leading-relaxed text-[#6F665B]">
+                            🇬🇧 {activeEntry.meanings.en}
+                          </p>
+                        )}
+                      </>
                     )}
-                    {language !== 'en' && (
-                      <p className="mt-0.5 text-xs text-[#6F665B]">🇬🇧 {activeEntry.meanings.en}</p>
+
+                    {/* Polyphone (多音字) Per-Reading Breakdown */}
+                    {activeEntry.pronunciations && activeEntry.pronunciations.length >= 2 && (
+                      <div className="mt-2.5 space-y-1.5 rounded-xl border border-[#E2D3BC] bg-[#FFFDF9] p-2.5">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-[#9E2A1B]">
+                          <span>多音字分音释义 · Polyphone Readings</span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {activeEntry.pronunciations.map((pron, pIdx) => (
+                            <div
+                              key={`${pron.pinyin}-${pIdx}`}
+                              className="flex items-start justify-between gap-2 rounded-lg border border-[#EFE6D8] bg-[#FAF6EE] px-2.5 py-1.5"
+                            >
+                              <div className="min-w-0 space-y-0.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="rounded-md bg-[#B83B2A]/12 px-1.5 py-0.5 text-xs font-bold text-[#9E2A1B]">
+                                    {pron.pinyin}
+                                  </span>
+                                  {pron.pos && (
+                                    <span className="rounded bg-[#EDE4D5] px-1.5 py-0.5 text-[10px] font-semibold text-[#5E5448]">
+                                      {pron.pos}
+                                    </span>
+                                  )}
+                                  {pron.words && pron.words.length > 0 && (
+                                    <span className="text-[11px] font-medium text-[#2F6F5E]">
+                                      {pron.words.slice(0, 3).join(' · ')}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-xs leading-snug text-[#2D2822]">
+                                  {pron.meanings[language]}
+                                </p>
+                                {language !== 'zh' && (
+                                  <p className="text-[11px] text-[#7A7064]">{pron.meanings.zh}</p>
+                                )}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  speakChinese(
+                                    pron.words?.[0]
+                                      ? `${pron.words[0]}`
+                                      : activeEntry.char,
+                                  )
+                                }
+                                className="shrink-0 rounded-lg border border-[#E0D4C1] bg-white p-1.5 text-[#5E5448] transition hover:border-[#B83B2A] hover:text-[#B83B2A]"
+                                title={`听读 ${pron.pinyin}${pron.words?.[0] ? `（例词：${pron.words[0]}）` : ''}`}
+                                aria-label={`Listen reading ${pron.pinyin}`}
+                              >
+                                <Volume2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     )}
 
                     {showAllLangs && (
@@ -784,11 +859,23 @@ export function StudyModule({
                   <div key={idx} className="rounded-2xl border border-[#E6DDD0] bg-[#FAF6EE] p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#EAE0D0] px-1.5 text-[10px] font-bold text-[#5E5448]">
+                            {idx + 1}
+                          </span>
+                          {ex.senseLabel && (
+                            <span className="rounded-md bg-[#2F6F5E]/12 px-2 py-0.5 text-[11px] font-semibold text-[#235648]">
+                              {ex.senseLabel}
+                            </span>
+                          )}
+                        </div>
                         <p className="font-serif-cn text-base font-semibold text-[#1F1D1A]">
                           {ex.zh}
                         </p>
                         <p className="text-xs text-[#8C7E6E]">{ex.pinyin}</p>
-                        <p className="pt-1 text-sm text-[#3F3932]">{ex.translations[language]}</p>
+                        <p className="pt-0.5 text-sm text-[#3F3932]">
+                          {ex.translations[language]}
+                        </p>
                       </div>
                       <button
                         onClick={() => speakChinese(ex.zh)}
@@ -828,12 +915,14 @@ export function StudyModule({
 
                     <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">
                       <div className="rounded-xl border-2 border-[#B83B2A] bg-[#FFFDF9] p-3">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-1">
                           <span className="font-hanzi text-3xl font-bold text-[#B83B2A]">
                             {activeEntry.char}
                           </span>
-                          <span className="text-xs font-semibold text-[#8C7E6E]">
-                            {activeEntry.pinyin}
+                          <span className="truncate text-xs font-semibold text-[#8C7E6E]">
+                            {activeEntry.pronunciations && activeEntry.pronunciations.length >= 2
+                              ? activeEntry.pronunciations.map((p) => p.pinyin).join('/')
+                              : activeEntry.pinyin}
                           </span>
                         </div>
                         <p className="mt-1 truncate text-xs text-[#443D35]">
@@ -844,23 +933,52 @@ export function StudyModule({
                       {activeEntry.confusables.map((simChar) => {
                         const sim = charMap.get(simChar);
                         const idxRow = searchIndexMap.get(simChar);
-                        const peerPinyin = sim?.pinyin ?? idxRow?.[1] ?? '';
+                        const extraMeta = EXTRA_NON_HSK_PEER_META[simChar];
+                        const isInHsk = Boolean(sim || idxRow);
+                        const peerPinyin =
+                          (sim?.pronunciations && sim.pronunciations.length >= 2
+                            ? sim.pronunciations.map((p) => p.pinyin).join('/')
+                            : sim?.pinyin) ??
+                          idxRow?.[1] ??
+                          extraMeta?.[0] ??
+                          '';
                         const peerLevel = sim?.hskLevel ?? idxRow?.[3];
                         const peerMeaning =
                           sim?.meanings[language] ??
                           (language === 'zh' ? idxRow?.[5] : idxRow?.[4]) ??
+                          extraMeta?.[1] ??
                           '点击查看详情';
+                        if (!isInHsk) {
+                          return (
+                            <div
+                              key={simChar}
+                              onClick={() => speakChinese(simChar)}
+                              className="cursor-pointer rounded-xl border border-dashed border-[#DFC79C] bg-[#FFFDF9] p-3 text-left transition hover:border-[#B83B2A]/60"
+                              title="HSK 3.0 拓展对比形近字（点击听读）"
+                            >
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">
+                                  {simChar}
+                                </span>
+                                <span className="truncate text-xs font-semibold text-[#8C7E6E]">
+                                  {peerPinyin}
+                                </span>
+                              </div>
+                              <p className="mt-1 truncate text-xs text-[#443D35]">{peerMeaning}</p>
+                            </div>
+                          );
+                        }
                         return (
                           <button
                             key={simChar}
                             onClick={() => openCharDetail(simChar, peerLevel)}
                             className="rounded-xl border border-[#E4CFA8] bg-[#FFFDF9] p-3 text-left transition hover:border-[#B83B2A] hover:shadow-xs"
                           >
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-1">
                               <span className="font-hanzi text-3xl font-bold text-[#1F1D1A]">
                                 {simChar}
                               </span>
-                              <span className="text-xs font-semibold text-[#8C7E6E]">
+                              <span className="truncate text-xs font-semibold text-[#8C7E6E]">
                                 {peerPinyin}
                               </span>
                             </div>
@@ -915,9 +1033,13 @@ export function StudyModule({
                         <span className="font-hanzi text-3xl font-bold text-[#2B4C7E]">
                           {activeEntry.char}
                         </span>
-                        <div>
-                          <div className="text-sm font-bold text-[#B83B2A]">{activeEntry.pinyin}</div>
-                          <div className="text-xs text-[#4C5563]">
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-[#B83B2A]">
+                            {activeEntry.pronunciations && activeEntry.pronunciations.length >= 2
+                              ? activeEntry.pronunciations.map((p) => p.pinyin).join(' / ')
+                              : activeEntry.pinyin}
+                          </div>
+                          <div className="truncate text-xs text-[#4C5563]">
                             {activeEntry.meanings[language]}
                           </div>
                         </div>
@@ -926,7 +1048,12 @@ export function StudyModule({
                       {activeEntry.phoneticConfusables.map((pChar) => {
                         const peer = charMap.get(pChar);
                         const idxRow = searchIndexMap.get(pChar);
-                        const peerPinyin = peer?.pinyin ?? idxRow?.[1] ?? '';
+                        const peerPinyin =
+                          (peer?.pronunciations && peer.pronunciations.length >= 2
+                            ? peer.pronunciations.map((p) => p.pinyin).join(' / ')
+                            : peer?.pinyin) ??
+                          idxRow?.[1] ??
+                          '';
                         const peerLevel = peer?.hskLevel ?? idxRow?.[3];
                         const peerMeaning =
                           peer?.meanings[language] ??

@@ -10,12 +10,15 @@ import { PART6_FEATURED } from './data-parts/part6_featured.mjs';
 import { CONFUSABLE_GROUPS } from './data-parts/confusables.mjs';
 import { ETYMOLOGY_FAMILIES } from './data-parts/etymology.mjs';
 import { EXTRA_ETYMOLOGY_FAMILIES, EXTRA_FAMILY_NODES } from './data-parts/etymology_extra.mjs';
+import { cleanWordPinyin, createDictionaryEngine } from './data-parts/dictionary_engine.mjs';
+import { createSentenceEngine } from './data-parts/sentence_engine.mjs';
 import {
   attachAutoPhoneticConfusables,
   attachAutoVisualConfusables,
-  loadRealSentenceCorpus,
+  formatDisplayPinyin,
   resolveVisualSceneKey,
 } from './data-parts/enrichment_engine.mjs';
+import { EXAMPLE_FLAGGED_CHARS } from './data-parts/human_review_rules.mjs';
 import { loc, stripTone } from './data-parts/helpers.mjs';
 import {
   ASSEMBLY_PUZZLES,
@@ -35,15 +38,14 @@ const SCRATCH = '/Users/macbook/.gemini/antigravity/brain/3c960b3d-65f0-448d-be8
 
 fs.mkdirSync(DATA_OUT, { recursive: true });
 
-// 1. Load curated 306 entries as highest-priority gold data
+// 1. Load curated 306 entries as highest-priority 6-language gold data
 const curatedList = [...PART1, ...PART2, ...PART3, ...PART4, ...PART5, ...PART6_FEATURED];
 const curatedMap = new Map();
 for (const entry of curatedList) {
-  curatedMap.set(entry.char, entry);
+  curatedMap.set(entry.char, structuredClone(entry));
 }
 
-// 2. Load open-source official HSK 3.0 3,000-char CSV + 11,470 HSK words + MakeMeAHanzi dictionary + 9,931 real HSK 1-9 sentences
-const sentenceCorpus = loadRealSentenceCorpus();
+// 2. Load HSK 3.0 3,000-char CSV + Complete-HSK 11,470 words + MakeMeAHanzi + Xinhua + 9,931 real sentences
 const hskCsvPath = path.join(SCRATCH, 'hsk30-chars.csv');
 const mmahPath = path.join(SCRATCH, 'mmah-dictionary.txt');
 const completeHskPath = path.join(SCRATCH, 'complete-hsk.json');
@@ -52,26 +54,51 @@ if (!fs.existsSync(hskCsvPath) || !fs.existsSync(mmahPath) || !fs.existsSync(com
   throw new Error(`Missing source datasets in ${SCRATCH}.`);
 }
 
-// Build MakeMeAHanzi lookup
 const mmahMap = new Map();
 for (const line of fs.readFileSync(mmahPath, 'utf8').trim().split('\n')) {
   const obj = JSON.parse(line);
   mmahMap.set(obj.character, obj);
 }
 
-// Build Complete-HSK word lookup (simplified -> { pinyin, meanings[] })
 const wordDict = new Map();
 const completeHsk = JSON.parse(fs.readFileSync(completeHskPath, 'utf8'));
 for (const item of completeHsk) {
   const form = item.f?.[0];
   if (!form) continue;
-  const pinyin = form.i?.y ?? '';
+  const pinyin = cleanWordPinyin(form.i?.y ?? '', item.s);
   const meanings = (form.m ?? []).filter((m) => !/^variant of|^old variant|^CL:|^see /i.test(m));
   const bestMeaning = (meanings.slice(0, 2).join('; ') || form.m?.[0] || '').trim();
+  const isIdiom = Array.isArray(item.p) && item.p.includes('i');
   if (!wordDict.has(item.s)) {
-    wordDict.set(item.s, { pinyin, en: bestMeaning, traditional: form.t });
+    wordDict.set(item.s, { pinyin, en: bestMeaning, traditional: form.t, isIdiom });
   }
 }
+
+const { enrichCharacterDictionary } = createDictionaryEngine(wordDict);
+const sentenceEngine = createSentenceEngine(completeHsk);
+
+// Reviewer-requested preferred collocation words on specific characters
+const REVIEWER_PREFERRED_WORDS = {
+  倍: [['倍数', 'bèi shù', 'multiple']],
+  江: [['江河', 'jiāng hé', 'rivers']],
+  棵: [['一棵树', 'yì kē shù', 'a tree']],
+  俩: [['娘俩', 'niáng liǎ', 'mother and child']],
+  躺: [
+    ['躺下', 'tǎng xià', 'lie down'],
+    ['躺椅', 'tǎng yǐ', 'deck chair; recliner'],
+  ],
+  咸: [['咸菜', 'xián cài', 'pickled vegetables']],
+  县: [['县城', 'xiàn chéng', 'county seat']],
+  盐: [['食用盐', 'shí yòng yán', 'edible table salt']],
+  腰: [['弯腰', 'wān yāo', 'bend over at the waist']],
+  臭: [['臭味', 'chòu wèi', 'foul smell; bad odor']],
+  闯: [
+    ['闯荡', 'chuǎng dàng', 'venture out in the world'],
+    ['闯祸', 'chuǎng huò', 'get into trouble'],
+  ],
+  猴: [['猴子', 'hóu zi', 'monkey']],
+  夹: [['夹菜', 'jiā cài', 'pick up food with chopsticks']],
+};
 
 // Lookup maps for enrichments
 const confusableMap = new Map();
@@ -177,7 +204,7 @@ function cleanDefinition(def) {
     .replace(/\([^)]*Kangxi[^)]*\)/gi, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 90);
+    .slice(0, 96);
 }
 
 function parseHskLevelNum(rawLevel) {
@@ -189,11 +216,10 @@ function parseHskLevelNum(rawLevel) {
 function buildGeneratedEntry(ch, hskLevel, exampleWordsRaw) {
   const mmah = mmahMap.get(ch);
   const singleDict = wordDict.get(ch);
-  const pinyin = (mmah?.pinyin?.[0] || singleDict?.pinyin || '').trim() || ch;
+  const pinyin = cleanWordPinyin((mmah?.pinyin?.[0] || singleDict?.pinyin || '').trim()) || ch;
   const radical = mmah?.radical || ch;
   const enDef = cleanDefinition(mmah?.definition || singleDict?.en || 'Chinese character');
 
-  // Parse official HSK 3.0 example words & idioms for this character
   const rawTokens = (exampleWordsRaw || '')
     .trim()
     .split(/\s+/)
@@ -202,18 +228,30 @@ function buildGeneratedEntry(ch, hskLevel, exampleWordsRaw) {
   const words = [];
   const idioms = [];
 
+  if (REVIEWER_PREFERRED_WORDS[ch]) {
+    for (const [w, py, en] of REVIEWER_PREFERRED_WORDS[ch]) {
+      words.push({
+        word: w,
+        pinyin: py,
+        translations: loc([w, en, en, en, en, en]),
+      });
+    }
+  }
+
   for (const tok of rawTokens) {
+    if (words.some((w) => w.word === tok) || idioms.some((id) => id.word === tok)) continue;
     const info = wordDict.get(tok);
-    const wordPinyin = info?.pinyin || '';
+    const wordPinyin = cleanWordPinyin(info?.pinyin || '', tok);
     const wordEn = cleanDefinition(info?.en || enDef);
     const entryObj = {
       word: tok,
       pinyin: wordPinyin,
       translations: loc([tok, wordEn, wordEn, wordEn, wordEn, wordEn]),
     };
-    if (tok.length === 4 && idioms.length < 2) {
+    // Only classify 4-character tokens as idioms when Complete-HSK tags them POS 'i' (prevents "阿拉伯语" as idiom!)
+    if (tok.length === 4 && info?.isIdiom && idioms.length < 2) {
       idioms.push(entryObj);
-    } else if (tok.length <= 3 && words.length < 3) {
+    } else if (tok.length <= 4 && words.length < 3) {
       words.push(entryObj);
     }
   }
@@ -226,22 +264,6 @@ function buildGeneratedEntry(ch, hskLevel, exampleWordsRaw) {
     });
   }
 
-  const zhSummary =
-    words.length >= 2 && words[0].word !== ch
-      ? `常见用法：${words
-          .slice(0, 2)
-          .map((w) => w.word)
-          .join('、')}`
-      : `HSK ${hskLevel === 7 ? '7-9' : hskLevel} 级常用汉字`;
-
-  // Pick 1-2 authentic, natural daily-life Chinese sentences from HSK 1-9 corpus (zero cookie-cutter templates!)
-  const realExamples = sentenceCorpus.pickDailySentences(
-    ch,
-    hskLevel,
-    words.map((w) => w.word),
-    2,
-  );
-
   const entry = {
     char: ch,
     pinyin,
@@ -249,9 +271,9 @@ function buildGeneratedEntry(ch, hskLevel, exampleWordsRaw) {
     hskLevel,
     radical,
     strokes: 1,
-    meanings: loc([zhSummary, enDef, enDef, enDef, enDef, enDef]),
+    meanings: loc(['', enDef, enDef, enDef, enDef, enDef]),
     words,
-    examples: realExamples,
+    examples: [],
     confusables: [],
   };
 
@@ -260,31 +282,88 @@ function buildGeneratedEntry(ch, hskLevel, exampleWordsRaw) {
   }
 
   if (mmah?.etymology?.hint) {
+    const idcLabelMap = {
+      '⿰': '左右结构 ',
+      '⿱': '上下结构 ',
+      '⿲': '左中右结构 ',
+      '⿳': '上中下结构 ',
+      '⿴': '全包围结构 ',
+      '⿵': '上三包围 ',
+      '⿶': '下三包围 ',
+      '⿷': '左三包围 ',
+      '⿸': '左上包围 ',
+      '⿹': '右上包围 ',
+      '⿺': '左下包围 ',
+      '⿻': '镶嵌结构 ',
+    };
+    const rawDec = (mmah.decomposition || '').replace(/？/g, '');
+    const firstSym = [...rawDec][0] || '';
+    const readableDec = idcLabelMap[firstSym]
+      ? `${idcLabelMap[firstSym]}${[...rawDec].slice(1).filter((c) => !idcLabelMap[c]).join(' + ')}`
+      : rawDec;
     entry.compositionHint = loc([
-      `构字结构：${mmah.decomposition || ''}（${mmah.etymology.hint}）`,
-      `Structure: ${mmah.decomposition || ''} — ${mmah.etymology.hint}`,
-      `Структура: ${mmah.decomposition || ''} — ${mmah.etymology.hint}`,
-      `構造：${mmah.decomposition || ''}（${mmah.etymology.hint}）`,
-      `구조: ${mmah.decomposition || ''} — ${mmah.etymology.hint}`,
-      `โครงสร้าง: ${mmah.decomposition || ''} — ${mmah.etymology.hint}`,
+      `构字结构：${readableDec}（${mmah.etymology.hint}）`,
+      `Structure: ${readableDec} — ${mmah.etymology.hint}`,
+      `Структура: ${readableDec} — ${mmah.etymology.hint}`,
+      `構造：${readableDec}（${mmah.etymology.hint}）`,
+      `구조: ${readableDec} — ${mmah.etymology.hint}`,
+      `โครงสร้าง: ${readableDec} — ${mmah.etymology.hint}`,
     ]);
   }
 
   return entry;
 }
 
-// 3. Parse all 3,000 official HSK 3.0 characters
-const csvLines = fs.readFileSync(hskCsvPath, 'utf8').trim().split('\n').slice(1);
-const levelBuckets = {
-  1: [],
-  2: [],
-  3: [],
-  4: [],
-  5: [],
-  6: [],
-  7: [],
-};
+/**
+ * Deduplicates English fallback keys on disk (hydrated in dataLoader.ts) so shard JSONs stay ~45% smaller.
+ */
+function compactLoc(obj, redundantZh = '') {
+  if (!obj) return obj;
+  const { zh, en, ru, ja, ko, th } = obj;
+  const allSameAsEn = ru === en && ja === en && ko === en && th === en;
+  if (allSameAsEn) {
+    if (redundantZh && zh === redundantZh) {
+      return { en };
+    }
+    return { zh, en };
+  }
+  return obj;
+}
 
+function compactEntryForDisk(entry) {
+  const out = {
+    ...entry,
+    meanings: compactLoc(entry.meanings),
+    words: entry.words.map((w) => ({
+      ...w,
+      translations: compactLoc(w.translations, w.word),
+    })),
+    examples: entry.examples.map((ex) => ({
+      ...ex,
+      translations: compactLoc(ex.translations, ex.zh),
+    })),
+  };
+  if (entry.pronunciations) {
+    out.pronunciations = entry.pronunciations.map((p) => ({
+      ...p,
+      meanings: compactLoc(p.meanings),
+    }));
+  }
+  if (entry.idioms) {
+    out.idioms = entry.idioms.map((id) => ({
+      ...id,
+      translations: compactLoc(id.translations, id.word),
+    }));
+  }
+  if (entry.confusableTip) out.confusableTip = compactLoc(entry.confusableTip);
+  if (entry.phoneticTip) out.phoneticTip = compactLoc(entry.phoneticTip);
+  if (entry.compositionHint) out.compositionHint = compactLoc(entry.compositionHint);
+  return out;
+}
+
+// 3. Parse & enrich all 3,000 official HSK 3.0 characters
+const csvLines = fs.readFileSync(hskCsvPath, 'utf8').trim().split('\n').slice(1);
+const levelBuckets = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
 const all3000Map = new Map();
 
 for (const line of csvLines) {
@@ -297,11 +376,23 @@ for (const line of csvLines) {
 
   let entry;
   if (curatedMap.has(ch)) {
-    // Use our rich 6-language hand-crafted entry, updated to its authentic official HSK 3.0 level!
-    entry = { ...curatedMap.get(ch), hskLevel: lvlNum };
+    entry = { ...structuredClone(curatedMap.get(ch)), hskLevel: lvlNum };
+    if (REVIEWER_PREFERRED_WORDS[ch]) {
+      for (const [w, py, en] of REVIEWER_PREFERRED_WORDS[ch]) {
+        if (!entry.words.some((x) => x.word === w)) {
+          entry.words.unshift({ word: w, pinyin: py, translations: loc([w, en, en, en, en, en]) });
+        }
+      }
+    }
   } else {
     entry = buildGeneratedEntry(ch, lvlNum, examplesRaw);
   }
+
+  // Enrich complete dictionary definitions + polyphone multi-reading senses
+  enrichCharacterDictionary(entry);
+
+  // Enrich 2–4 sense-differentiated, everyday conversational sentences with calibrated Mandarin pinyin
+  sentenceEngine.enrichCharacterExamples(entry, examplesRaw, EXAMPLE_FLAGGED_CHARS.has(ch));
 
   // Attach verified stroke count from local hanzi-writer-data
   const strokeFile = path.join(STROKE_SRC, `${ch}.json`);
@@ -312,7 +403,6 @@ for (const line of csvLines) {
     }
   }
 
-  // Attach v2/v3 enrichments
   if (sceneMap.has(ch)) entry.scenes = [...sceneMap.get(ch)];
   if (CHAR_DIALOGUES[ch]) {
     entry.dialogue = {
@@ -326,30 +416,40 @@ for (const line of csvLines) {
   all3000Map.set(ch, entry);
 }
 
-// Verify all curated chars are present (append any non-HSK3.0 curated char if ever missing)
+// Verify all curated chars are present
 const missingCurated = [];
-for (const [ch, entry] of curatedMap.entries()) {
+for (const [ch, rawCurated] of curatedMap.entries()) {
   if (!all3000Map.has(ch)) {
+    const entry = structuredClone(rawCurated);
+    enrichCharacterDictionary(entry);
+    sentenceEngine.enrichCharacterExamples(entry, '', EXAMPLE_FLAGGED_CHARS.has(ch));
     missingCurated.push(ch);
     levelBuckets[1].push(entry);
     all3000Map.set(ch, entry);
   }
 }
 
-// Run full-3000 enrichment passes (visual confusables, phonetic confusables, animated visual meaning scenes)
+// Run full-3000 cross-character enrichment passes
 const allEntriesList = [...all3000Map.values()];
 const visualConfCount = attachAutoVisualConfusables(allEntriesList, mmahMap, confusableMap, tipMap);
 const phoneticConfCount = attachAutoPhoneticConfusables(allEntriesList, phoneticMap, phoneticTipMap);
 let visualSceneCount = 0;
+let polyphoneCount = 0;
+let totalExampleCount = 0;
+
 for (const entry of allEntriesList) {
   const sceneKey = resolveVisualSceneKey(entry, VISUAL_SCENE_MAP);
   if (sceneKey) {
     entry.visualSceneKey = sceneKey;
     visualSceneCount += 1;
+  } else {
+    delete entry.visualSceneKey;
   }
+  if ((entry.pronunciations?.length ?? 0) >= 2) polyphoneCount += 1;
+  totalExampleCount += entry.examples?.length ?? 0;
 }
 
-// 4. Write 7 chunked level files + compact global search index + flagship Core-50 shard
+// 4. Write 7 chunked compact level files + compact global search index + core featured shard
 const levelFiles = {
   1: 'hsk-1.json',
   2: 'hsk-2.json',
@@ -363,12 +463,11 @@ const levelFiles = {
 for (const lvl of [1, 2, 3, 4, 5, 6, 7]) {
   fs.writeFileSync(
     path.join(DATA_OUT, levelFiles[lvl]),
-    JSON.stringify(levelBuckets[lvl]),
+    JSON.stringify(levelBuckets[lvl].map(compactEntryForDisk)),
     'utf8',
   );
 }
 
-// Compact featured/scene/phonetic/etymology/culture chars in one fast-load bundle
 const coreBundleSet = new Set([
   ...curatedMap.keys(),
   ...CONFUSABLE_GROUPS.flatMap((g) => g.chars),
@@ -381,27 +480,33 @@ const coreBundleSet = new Set([
 ]);
 const coreBundle = [...coreBundleSet]
   .map((ch) => all3000Map.get(ch))
-  .filter(Boolean);
+  .filter(Boolean)
+  .map(compactEntryForDisk);
 
 fs.writeFileSync(path.join(DATA_OUT, 'core-featured.json'), JSON.stringify(coreBundle), 'utf8');
 
-// Compact global search index across ALL 3,000 characters:
-// Tuple: [char, pinyin, pinyinPlain, hskLevel, enShort, zhShort]
-const searchIndex = [...all3000Map.values()].map((e) => [
-  e.char,
-  e.pinyin,
-  e.pinyinPlain,
-  e.hskLevel,
-  e.meanings.en.slice(0, 48),
-  e.meanings.zh.slice(0, 24),
-]);
+// Global search index includes all polyphone readings in both toned display and plain search column!
+const searchIndex = [...all3000Map.values()].map((e) => {
+  const dispPy = formatDisplayPinyin(e, e.char);
+  const plainAll = e.pronunciations?.length
+    ? [...new Set(e.pronunciations.map((p) => stripTone(p.pinyin)))].join('/')
+    : e.pinyinPlain;
+  return [
+    e.char,
+    dispPy,
+    plainAll,
+    e.hskLevel,
+    e.meanings.en.slice(0, 56),
+    e.meanings.zh.slice(0, 36),
+  ];
+});
 fs.writeFileSync(path.join(DATA_OUT, 'search-index.json'), JSON.stringify(searchIndex), 'utf8');
 
 const totalLoaded = Object.values(levelBuckets).reduce((s, arr) => s + arr.length, 0);
 const totalEtyNodes = enrichedFamilies.reduce((s, f) => s + f.nodes.length, 0);
 
 const dataIndex = {
-  version: '4.1.0',
+  version: '5.0.0',
   standard: 'HSK 3.0 (《国际中文教育中文水平等级标准》GF0025-2021)',
   totalTargetChars: 3000,
   totalLoadedChars: totalLoaded,
@@ -424,12 +529,11 @@ fs.writeFileSync(path.join(DATA_OUT, 'culture-cards.json'), JSON.stringify(CULTU
 fs.writeFileSync(path.join(DATA_OUT, 'assembly-puzzles.json'), JSON.stringify(ASSEMBLY_PUZZLES), 'utf8');
 fs.writeFileSync(path.join(DATA_OUT, 'picture-quiz.json'), JSON.stringify(PICTURE_QUIZ_ITEMS), 'utf8');
 
-console.log(`Built FULL HSK 3.0 dataset: ${totalLoaded} characters across Levels 1–9!`);
+console.log(`Built v5.0 HSK 3.0 dataset: ${totalLoaded} chars across Levels 1–9!`);
 console.log('Breakdown:', Object.fromEntries(Object.entries(levelBuckets).map(([k, v]) => [`L${k}`, v.length])));
 console.log(
-  `Enrichment coverage: realSentences=${sentenceCorpus.totalLoaded} corpus, visualConfusables=${visualConfCount}/${totalLoaded}, phoneticConfusables=${phoneticConfCount}/${totalLoaded}, visualScenes=${visualSceneCount}/${totalLoaded}`,
+  `Quality stats: polyphones=${polyphoneCount}, totalExamples=${totalExampleCount} (avg ${(totalExampleCount / totalLoaded).toFixed(2)}/char), visualConfusables=${visualConfCount}/${totalLoaded}, phoneticConfusables=${phoneticConfCount}/${totalLoaded}, visualScenes=${visualSceneCount}/${totalLoaded}`,
 );
-console.log(`Core featured bundle: ${coreBundle.length} chars (curated 6-lang preserved: ${curatedMap.size}).`);
 if (missingCurated.length > 0) {
   console.log(`Non-HSK3.0 curated bonus chars appended to L1: ${missingCurated.join(', ')}`);
 }
