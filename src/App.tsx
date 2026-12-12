@@ -57,10 +57,10 @@ function SectionSpinner({ label }: { label: string }) {
       aria-live="polite"
       className="flex flex-col items-center justify-center py-20 text-center"
     >
-      <div className="seal-stamp flex h-12 w-12 animate-pulse items-center justify-center rounded-2xl text-white">
+      <div className="seal-stamp flex h-12 w-12 animate-pulse items-center justify-center rounded-md text-[#FAF8F3]">
         <span className="font-hanzi text-2xl font-bold" aria-hidden="true">墨</span>
       </div>
-      <p className="mt-3 text-xs font-medium text-[#575047]">{label}</p>
+      <p className="mt-3 text-xs font-medium text-[#4F5752]">{label}</p>
     </div>
   );
 }
@@ -534,11 +534,11 @@ export default function App() {
         t={t}
       />
 
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 outline-none sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 outline-none sm:px-6 lg:px-8">
         {loadError ? (
           <div
             role="alert"
-            className="rounded-2xl border border-[#B43424]/30 bg-[#FFFDF9] p-8 text-center text-sm text-[#98291B]"
+            className="rounded-lg border border-[#A83324]/30 bg-[#FAF8F3] p-8 text-center text-sm text-[#87261A]"
           >
             {loadError}
           </div>
@@ -548,10 +548,10 @@ export default function App() {
             aria-live="polite"
             className="flex flex-col items-center justify-center py-24 text-center"
           >
-            <div className="seal-stamp flex h-14 w-14 animate-pulse items-center justify-center rounded-2xl text-white">
+            <div className="seal-stamp flex h-14 w-14 animate-pulse items-center justify-center rounded-md text-[#FAF8F3]">
               <span className="font-hanzi text-3xl font-bold" aria-hidden="true">墨</span>
             </div>
-            <p className="mt-4 text-sm font-medium text-[#575047]">
+            <p className="mt-4 text-sm font-medium text-[#4F5752]">
               HanziFlow · Loading HSK 3.0 (3,000 chars)…
             </p>
           </div>
@@ -656,9 +656,9 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#E4DACA] bg-[#F2ECE0]/70 py-5 text-center text-xs text-[#575047]">
-        <div className="mx-auto max-w-7xl px-4">
-          <span className="font-serif-cn font-semibold text-[#181614]" translate="no">
+      <footer className="border-t border-[#DDD6C8] bg-[#FAF8F3] py-5 text-center text-xs text-[#4F5752]">
+        <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
+          <span className="font-serif-cn font-semibold text-[#1A1D1B]" translate="no">
             墨韵汉字 · HanziFlow
           </span>{' '}
           — {t.brand.tagline}

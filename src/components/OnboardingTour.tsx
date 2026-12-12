@@ -48,8 +48,8 @@ export function OnboardingTour({
         if (e.target === e.currentTarget) onComplete();
       }}
     >
-      <div className="animate-fade-up relative max-h-[90vh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border border-[#DFD4C2] bg-[#FFFDF9] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#ECE3D5] bg-[#F8F5EE] px-6 py-4">
+      <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-lg border border-[#DDD6C8] bg-[#FAF8F3] shadow-2xl">
+        <div className="flex items-center justify-between border-b-2 border-[#1A1D1B] bg-[#F3EFE8] px-6 py-4">
           <div className="flex items-center gap-2.5">
             <div className="seal-stamp flex h-8 w-8 items-center justify-center rounded-lg text-white">
               <span className="font-hanzi text-lg font-bold" aria-hidden="true">墨</span>
@@ -257,7 +257,7 @@ export function OnboardingTour({
                 <button
                   type="button"
                   onClick={() => setStep((s) => s + 1)}
-                  className="hf-btn inline-flex items-center gap-1 rounded-xl bg-[#B43424] px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#98291B]"
+                  className="hf-btn inline-flex items-center gap-1 rounded-[6px] bg-[#1F4E43] px-5 py-2 text-xs font-semibold text-[#FAF8F3] hover:bg-[#163A32]"
                 >
                   <span>下一步</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -266,7 +266,7 @@ export function OnboardingTour({
                 <button
                   type="button"
                   onClick={() => onComplete({ tab: 'home' })}
-                  className="hf-btn inline-flex items-center gap-1 rounded-xl bg-[#181614] px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#2F2A24]"
+                  className="hf-btn inline-flex items-center gap-1 rounded-[6px] bg-[#1A1D1B] px-5 py-2 text-xs font-semibold text-[#FAF8F3] hover:bg-[#2F3330]"
                 >
                   <span>进入首页</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

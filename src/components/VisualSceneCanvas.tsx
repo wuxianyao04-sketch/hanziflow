@@ -31,7 +31,7 @@ export function VisualSceneCanvas({
   return (
     <div
       role="img"
-      className={`relative w-full overflow-hidden rounded-2xl border border-[#E4DACA] bg-[#F6EFE2] ${heightClass}`}
+      className={`relative w-full overflow-hidden rounded-[6px] border border-[#DDD6C8] bg-[#F3EFE8] ${heightClass}`}
       aria-label={`Visual scene: ${sceneKey}`}
     >
 

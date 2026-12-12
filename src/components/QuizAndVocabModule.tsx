@@ -323,54 +323,59 @@ export function QuizAndVocabModule({
 
   return (
     <div className="animate-fade-up space-y-6 pb-12">
-      {/* Header & 3 Sub-tabs */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs sm:flex-row sm:items-center">
+      {/* Archival Masthead & 3 Sub-tabs */}
+      <div className="archival-masthead flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-serif-cn text-2xl font-bold text-[#1F1D1A]">{t.quiz.title}</h1>
-          <p className="mt-0.5 text-sm text-[#665E54]">{t.quiz.subtitle}</p>
+          <h1 className="font-serif-cn text-2xl font-bold tracking-tight text-[#1A1D1B] sm:text-3xl">
+            {t.quiz.title}
+          </h1>
+          <p className="mt-1 text-sm text-[#4F5752]">{t.quiz.subtitle}</p>
         </div>
 
-        <div className="inline-flex flex-wrap self-start rounded-xl border border-[#E3D9C9] bg-[#F6F0E6] p-1 sm:self-auto">
+        <div className="inline-flex flex-wrap self-start rounded-[6px] border border-[#DDD6C8] bg-[#FAF8F3] p-1 sm:self-auto">
           <button
+            type="button"
             onClick={() => setSubTab('checkin')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+            className={`hf-btn inline-flex items-center gap-1.5 rounded-[5px] px-3.5 py-2 text-xs font-semibold ${
               subTab === 'checkin'
-                ? 'bg-[#B83B2A] text-white shadow-xs'
-                : 'text-[#5A5248] hover:text-[#1F1D1A]'
+                ? 'bg-[#1F4E43] text-[#FAF8F3]'
+                : 'text-[#4F5752] hover:text-[#1A1D1B]'
             }`}
           >
-            <Flame className="h-3.5 w-3.5" />
+            <Flame className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t.quiz.tabCheckIn}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => {
               setSubTab('games');
               handleQuitQuiz();
             }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+            className={`hf-btn inline-flex items-center gap-1.5 rounded-[5px] px-3.5 py-2 text-xs font-semibold ${
               subTab === 'games'
-                ? 'bg-[#2F6F5E] text-white shadow-xs'
-                : 'text-[#5A5248] hover:text-[#1F1D1A]'
+                ? 'bg-[#1F4E43] text-[#FAF8F3]'
+                : 'text-[#4F5752] hover:text-[#1A1D1B]'
             }`}
           >
-            <Gamepad2 className="h-3.5 w-3.5" />
+            <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>趣味互动游戏</span>
           </button>
 
           <button
+            type="button"
             onClick={() => {
               setSubTab('vocab');
               handleQuitQuiz();
             }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+            className={`hf-btn inline-flex items-center gap-1.5 rounded-[5px] px-3.5 py-2 text-xs font-semibold ${
               subTab === 'vocab'
-                ? 'bg-[#1F1D1A] text-white shadow-xs'
-                : 'text-[#5A5248] hover:text-[#1F1D1A]'
+                ? 'bg-[#1A1D1B] text-[#FAF8F3]'
+                : 'text-[#4F5752] hover:text-[#1A1D1B]'
             }`}
           >
-            <BookMarked className="h-3.5 w-3.5" />
-            <span>
+            <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="tabular-nums">
               {t.quiz.tabVocab} ({Object.keys(userState.vocabulary).length})
             </span>
           </button>
@@ -600,25 +605,25 @@ export function QuizAndVocabModule({
           ) : (
             <div className="space-y-5">
               {/* Baicizhan Priority Vocab Pass + 7-Day Spaced Review Banner */}
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="flex flex-col justify-between rounded-2xl border border-[#E5C99B] bg-gradient-to-br from-[#FFFBF2] to-[#FAF0DC] p-5">
+              <div className="grid gap-5 md:grid-cols-2">
+                <div className="folio-sheet flex flex-col justify-between p-5">
                   <div>
-                    <div className="flex items-center justify-between">
-                      <span className="rounded-full bg-[#B83B2A] px-2.5 py-0.5 text-[10px] font-bold text-white">
-                        百词斩式优先过关
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded bg-[#A83324]/12 px-2 py-0.5 text-[11px] font-bold text-[#87261A]">
+                        优先过关生词本
                       </span>
-                      <span className="text-xs font-bold text-[#8E5B13]">
+                      <span className="tabular-nums text-xs font-semibold text-[#4F5752]">
                         待过关 {recentUnmasteredVocab.length} / 10 字
                       </span>
                     </div>
-                    <h3 className="mt-2 font-serif-cn text-base font-bold text-[#1F1D1A]">
+                    <h3 className="mt-2 font-serif-cn text-base font-bold text-[#1A1D1B]">
                       优先检测生词本最近收藏的 10 个生字
                     </h3>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
                       {recentUnmasteredVocab.map((v) => (
                         <span
                           key={v.char}
-                          className="rounded-lg border border-[#E5CFA6] bg-white px-2 py-0.5 font-hanzi text-base font-bold text-[#1F1D1A]"
+                          className="rounded border border-[#DDD6C8] bg-[#F3EFE8] px-2 py-0.5 font-hanzi text-base font-bold text-[#1A1D1B]"
                         >
                           {v.char}
                         </span>
@@ -626,17 +631,18 @@ export function QuizAndVocabModule({
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={() =>
                       buildQuestions('mixed', 'vocabFirst10', Math.max(recentUnmasteredVocab.length, 6))
                     }
-                    className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#B83B2A] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#9C2E1F]"
+                    className="hf-btn mt-4 inline-flex items-center justify-center gap-1.5 rounded-[6px] bg-[#1F4E43] px-4 py-2.5 text-xs font-bold text-[#FAF8F3] hover:bg-[#163A32]"
                   >
-                    <Play className="h-3.5 w-3.5" />
+                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>立即过关生词本</span>
                   </button>
                 </div>
 
-                <div className="flex flex-col justify-between rounded-2xl border border-[#C9DED4] bg-gradient-to-br from-[#F5FBF8] to-[#E9F5EE] p-5">
+                <div className="folio-sheet flex flex-col justify-between p-5">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#2F6F5E] px-2.5 py-0.5 text-[10px] font-bold text-white">
@@ -696,7 +702,7 @@ export function QuizAndVocabModule({
               <div className="grid gap-6 lg:grid-cols-12">
                 {/* Left: Streak & 14-day Calendar */}
                 <div className="space-y-4 lg:col-span-5">
-                  <div className="rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs">
+                  <div className="folio-sheet p-5">
                     <div className="flex items-center justify-between">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
@@ -766,7 +772,7 @@ export function QuizAndVocabModule({
 
                 {/* Right: Custom Check-in Configurator */}
                 <div className="lg:col-span-7">
-                  <div className="space-y-5 rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-6 shadow-xs">
+                  <div className="folio-sheet space-y-5 p-6">
                     <div>
                       <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A7064]">
                         {t.quiz.modeTitle}
@@ -856,10 +862,11 @@ export function QuizAndVocabModule({
                     )}
 
                     <button
+                      type="button"
                       onClick={() => buildQuestions(mode, scope, questionCount)}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#B83B2A] py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#9C2E1F]"
+                      className="hf-btn inline-flex w-full items-center justify-center gap-2 rounded-[6px] bg-[#1F4E43] py-3 text-sm font-bold text-[#FAF8F3] hover:bg-[#163A32]"
                     >
-                      <Play className="h-4 w-4" />
+                      <Play className="h-4 w-4" aria-hidden="true" />
                       <span>{t.quiz.startQuiz}</span>
                     </button>
                   </div>

@@ -236,22 +236,24 @@ export function EtymologyModule({
 
   return (
     <div className="animate-fade-up space-y-6 pb-12">
-      {/* Header + Sub-tabs */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs sm:flex-row sm:items-center">
+      {/* Archival Masthead + Sub-tabs */}
+      <div className="archival-masthead flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-serif-cn text-2xl font-bold text-[#1F1D1A]">{t.etymology.title}</h1>
-          <p className="mt-0.5 text-sm text-[#665E54]">{t.etymology.subtitle}</p>
+          <h1 className="font-serif-cn text-2xl font-bold tracking-tight text-[#1A1D1B] sm:text-3xl">
+            {t.etymology.title}
+          </h1>
+          <p className="mt-1 text-sm text-[#4F5752]">{t.etymology.subtitle}</p>
         </div>
 
-        <div className="inline-flex self-start rounded-xl border border-[#E4DACA] bg-[#F2ECE0] p-1 sm:self-auto">
+        <div className="inline-flex self-start rounded-[6px] border border-[#DDD6C8] bg-[#FAF8F3] p-1 sm:self-auto">
           <button
             type="button"
             aria-pressed={subTab === 'graph'}
             onClick={() => setSubTab('graph')}
-            className={`hf-btn inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold ${
+            className={`hf-btn inline-flex items-center gap-1.5 rounded-[5px] px-4 py-2 text-xs font-semibold ${
               subTab === 'graph'
-                ? 'bg-[#245F50] text-white shadow-xs'
-                : 'text-[#575047] hover:text-[#181614]'
+                ? 'bg-[#1F4E43] text-[#FAF8F3]'
+                : 'text-[#4F5752] hover:text-[#1A1D1B]'
             }`}
           >
             <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
@@ -261,10 +263,10 @@ export function EtymologyModule({
             type="button"
             aria-pressed={subTab === 'culture'}
             onClick={() => setSubTab('culture')}
-            className={`hf-btn inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold ${
+            className={`hf-btn inline-flex items-center gap-1.5 rounded-[5px] px-4 py-2 text-xs font-semibold ${
               subTab === 'culture'
-                ? 'bg-[#B43424] text-white shadow-xs'
-                : 'text-[#575047] hover:text-[#181614]'
+                ? 'bg-[#1F4E43] text-[#FAF8F3]'
+                : 'text-[#4F5752] hover:text-[#1A1D1B]'
             }`}
           >
             <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
@@ -276,7 +278,7 @@ export function EtymologyModule({
       {/* TAB A: COMPONENT GRAPH & 60FPS SMOOTH MORPHING EVOLUTION */}
       {subTab === 'graph' && (
         <>
-          <div className="rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs">
+          <div className="rounded-lg border border-[#DDD6C8] bg-[#FAF8F3] p-5">
             <div className="flex flex-wrap gap-1.5">
               {categories.map((cat) => (
                 <button
@@ -284,10 +286,10 @@ export function EtymologyModule({
                   type="button"
                   aria-pressed={category === cat.id}
                   onClick={() => setCategory(cat.id)}
-                  className={`hf-btn rounded-xl px-3 py-1.5 text-xs font-semibold ${
+                  className={`hf-btn rounded-[6px] px-3 py-1.5 text-xs font-semibold ${
                     category === cat.id
-                      ? 'bg-[#245F50] text-white shadow-xs'
-                      : 'bg-[#F2ECE0] text-[#575047] hover:bg-[#E7DEC9]'
+                      ? 'bg-[#1F4E43] text-[#FAF8F3]'
+                      : 'border border-[#DDD6C8] bg-[#F3EFE8] text-[#4F5752] hover:border-[#1F4E43] hover:text-[#1A1D1B]'
                   }`}
                 >
                   {cat.label}
@@ -305,10 +307,10 @@ export function EtymologyModule({
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleSelectFamily(fam)}
-                    className={`flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-[border-color,background-color,box-shadow] duration-150 ${
+                    className={`flex items-center gap-3 rounded-[6px] border p-2.5 text-left transition-[border-color,background-color] duration-150 ${
                       active
-                        ? 'border-[#245F50] bg-[#245F50]/[0.08] shadow-xs ring-1 ring-[#245F50]/40'
-                        : 'border-[#E8DEC9] bg-[#F8F5EE] hover:border-[#CBBBA4] hover:bg-[#FFFDF9]'
+                        ? 'border-[#1F4E43] bg-[#1F4E43]/8 ring-1 ring-[#1F4E43]/30'
+                        : 'border-[#DDD6C8] bg-[#F3EFE8]/60 hover:border-[#1F4E43] hover:bg-[#FAF8F3]'
                     }`}
                   >
                     <div
@@ -333,8 +335,8 @@ export function EtymologyModule({
 
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Left: Interactive Association Graph */}
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs">
+            <div className="min-w-0 lg:col-span-5">
+              <div className="folio-sheet p-5">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#1F1D1A]">
                   <GitBranch className="h-4 w-4 text-[#2F6F5E]" />
                   <span>可点击关联图谱 · {activeFamily.rootComponent}</span>
@@ -429,8 +431,8 @@ export function EtymologyModule({
             </div>
 
             {/* Right: 60fps Silky Morphing Evolution Theater */}
-            <div className="lg:col-span-7">
-              <div className="rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs sm:p-6">
+            <div className="min-w-0 lg:col-span-7">
+              <div className="folio-sheet p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE7DB] pb-4">
                   <div className="flex items-center gap-3.5">
                     <span className="font-hanzi text-5xl font-bold text-[#1F1D1A]">
@@ -667,7 +669,7 @@ export function EtymologyModule({
           {cultureCards.map((card) => (
             <div
               key={card.id}
-              className="flex flex-col justify-between rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-5 shadow-xs transition hover:border-[#CBBBA4] hover:shadow-sm"
+              className="folio-sheet flex flex-col justify-between p-5"
             >
               <div className="space-y-4">
                 <CultureMotifBanner card={card} />

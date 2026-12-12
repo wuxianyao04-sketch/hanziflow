@@ -55,7 +55,7 @@ export function OpeningSplash({ onFinish }: OpeningSplashProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#F8F5EE] transition-opacity duration-400 ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#F3EFE8] transition-opacity duration-400 ${
         exiting ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
       role="dialog"
@@ -65,7 +65,7 @@ export function OpeningSplash({ onFinish }: OpeningSplashProps) {
       <button
         type="button"
         onClick={handleSkip}
-        className="hf-btn absolute right-5 top-5 z-20 inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#D8CBB8] bg-[#FFFDF9]/90 px-4 py-1.5 text-xs font-semibold text-[#575047] shadow-xs hover:border-[#B43424] hover:text-[#8E2316]"
+        className="hf-btn absolute right-5 top-5 z-20 inline-flex min-h-[40px] items-center gap-1.5 rounded-[6px] border border-[#DDD6C8] bg-[#FAF8F3] px-4 py-1.5 text-xs font-semibold text-[#4F5752] hover:border-[#1F4E43] hover:text-[#1F4E43]"
       >
         <span>跳过 · Skip</span>
         <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
@@ -136,11 +136,11 @@ export function OpeningSplash({ onFinish }: OpeningSplashProps) {
         </div>
 
         <div
-          className="mt-7 h-1 w-40 overflow-hidden rounded-full bg-[#E4DACA]"
+          className="mt-7 h-1 w-40 overflow-hidden rounded-full bg-[#DDD6C8]"
           aria-hidden="true"
         >
           <div
-            className="h-full origin-left rounded-full bg-[#B43424]"
+            className="h-full origin-left rounded-full bg-[#1F4E43]"
             style={{ animation: 'hfBarProgress 2.1s linear forwards' }}
           />
         </div>

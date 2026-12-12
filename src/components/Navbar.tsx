@@ -128,16 +128,16 @@ export function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E4DACA] bg-[#F8F5EE]/94 backdrop-blur-md">
-      {/* Accessible Skip Link (Web Interface Guidelines & tasteskill) */}
+    <header className="sticky top-0 z-40 border-b border-[#DDD6C8] bg-[#FAF8F3]">
+      {/* Accessible Skip Link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[#181614] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#FFFDF9] focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[#1A1D1B] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#FAF8F3] focus:shadow-lg"
       >
         跳至主要内容 / Skip to main content
       </a>
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
         {/* Brand -> returns to Home Portal */}
         <a
           href="#home"
@@ -145,35 +145,35 @@ export function Navbar({
             e.preventDefault();
             onTabChange('home');
           }}
-          className="group flex min-h-[44px] items-center gap-3 rounded-xl pr-2 text-left"
+          className="group flex min-h-[44px] items-center gap-3 rounded-md pr-2 text-left no-underline"
           aria-label="返回首页 — 墨韵汉字 HanziFlow"
         >
           <div
-            className="seal-stamp flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#FFFDF9] transition-transform duration-200 group-hover:scale-[1.04]"
+            className="seal-stamp flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#FAF8F3]"
             aria-hidden="true"
           >
-            <span className="font-hanzi text-2xl font-bold leading-none">墨</span>
+            <span className="font-hanzi text-xl font-bold leading-none">墨</span>
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-serif-cn text-lg font-bold tracking-wide text-[#181614] sm:text-xl">
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif-cn text-lg font-bold tracking-tight text-[#1A1D1B] sm:text-xl">
                 {t.brand.name}
               </span>
               <span
                 translate="no"
-                className="hidden rounded-md border border-[#DED2BF] bg-[#F2ECE1] px-2 py-0.5 text-[11px] font-semibold tracking-tight text-[#575047] sm:inline-block"
+                className="hidden text-xs font-medium text-[#4F5752] sm:inline-block"
               >
                 {t.brand.subtitle}
               </span>
             </div>
-            <p className="hidden text-xs text-[#575047] md:block">{t.brand.badge}</p>
+            <p className="hidden text-[11px] text-[#4F5752] md:block">{t.brand.badge}</p>
           </div>
         </a>
 
-        {/* Desktop 3-Partition Navigation */}
+        {/* Desktop 3-Partition Navigation — Clean Archival Hairline Tabs */}
         <nav
           aria-label="主导航"
-          className="hidden items-center gap-1 rounded-xl border border-[#E4DACA] bg-[#FFFDF9] p-1 lg:flex"
+          className="hidden items-center gap-1 lg:flex"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -187,10 +187,10 @@ export function Navbar({
                   onTabChange(item.id);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`hf-btn relative inline-flex min-h-[38px] items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium ${
+                className={`hf-btn relative inline-flex min-h-[38px] items-center gap-2 rounded-[6px] px-3.5 py-1.5 text-sm font-medium no-underline ${
                   active
-                    ? 'bg-[#181614] text-[#FFFDF9]'
-                    : 'text-[#575047] hover:bg-[#F2ECE1] hover:text-[#181614]'
+                    ? 'bg-[#1F4E43] text-[#FAF8F3]'
+                    : 'text-[#4F5752] hover:bg-[#1F4E43]/8 hover:text-[#1A1D1B]'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -199,7 +199,7 @@ export function Navbar({
                   {uiMode === 'immersive-zh' && (
                     <span
                       translate="no"
-                      className={`text-[11px] font-normal ${active ? 'text-[#E6DDD0]' : 'text-[#665E54]'}`}
+                      className={`text-[11px] font-normal ${active ? 'text-[#D6E6E1]' : 'text-[#4F5752]'}`}
                     >
                       {item.enHint}
                     </span>
@@ -207,8 +207,8 @@ export function Navbar({
                 </span>
                 {item.badge !== undefined && (
                   <span
-                    className={`tabular-nums rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
-                      active ? 'bg-[#B43424] text-white' : 'bg-[#B43424]/12 text-[#972517]'
+                    className={`tabular-nums rounded px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
+                      active ? 'bg-[#A83324] text-[#FAF8F3]' : 'bg-[#A83324]/12 text-[#87261A]'
                     }`}
                   >
                     {item.badge}
@@ -224,10 +224,10 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenGuide}
-            className="hf-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#DED2BF] bg-[#FFFDF9] px-3 py-1.5 text-xs font-semibold text-[#3C362F] hover:border-[#245F50] hover:text-[#1B4B3F]"
+            className="hf-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-[6px] border border-[#DDD6C8] bg-[#F3EFE8] px-3 py-1.5 text-xs font-semibold text-[#1A1D1B] hover:border-[#1F4E43] hover:text-[#1F4E43]"
             aria-label="打开新手引导教学"
           >
-            <HelpCircle className="h-4 w-4 text-[#245F50]" aria-hidden="true" />
+            <HelpCircle className="h-4 w-4 text-[#1F4E43]" aria-hidden="true" />
             <span className="hidden md:inline">新手引导</span>
           </button>
 
@@ -238,16 +238,16 @@ export function Navbar({
               aria-expanded={menuOpen}
               aria-haspopup="menu"
               aria-label="切换释义语言与偏好设置"
-              className="hf-btn flex min-h-[40px] items-center gap-2 rounded-xl border border-[#DED2BF] bg-[#FFFDF9] px-3 py-1.5 text-sm font-medium text-[#181614] hover:border-[#B43424] hover:bg-[#FAF5EB]"
+              className="hf-btn flex min-h-[40px] items-center gap-2 rounded-[6px] border border-[#DDD6C8] bg-[#F3EFE8] px-3 py-1.5 text-sm font-medium text-[#1A1D1B] hover:border-[#1F4E43]"
             >
-              <Globe className="h-4 w-4 text-[#B43424]" aria-hidden="true" />
+              <Globe className="h-4 w-4 text-[#1F4E43]" aria-hidden="true" />
               <span aria-hidden="true">{currentLang.flag}</span>
               <span className="hidden sm:inline">
                 {uiMode === 'immersive-zh' ? `释义: ${currentLang.shortLabel}` : currentLang.nativeName}
               </span>
               <span className="sm:hidden">{currentLang.shortLabel}</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-[#575047] transition-transform duration-150 ${
+                className={`h-3.5 w-3.5 text-[#4F5752] transition-transform duration-150 ${
                   menuOpen ? 'rotate-180' : ''
                 }`}
                 aria-hidden="true"
@@ -266,21 +266,21 @@ export function Navbar({
                 <div
                   role="menu"
                   aria-label="语言与备份设置"
-                  className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[#DED2BF] bg-[#FFFDF9] p-2 shadow-xl"
+                  className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-lg border border-[#DDD6C8] bg-[#FAF8F3] p-2 shadow-[0_14px_36px_rgba(26,29,27,0.12)]"
                 >
-                  <div className="mb-2 rounded-xl border border-[#ECE3D5] bg-[#F8F5EE] p-2">
-                    <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#575047]">
-                      <Languages className="h-3.5 w-3.5 text-[#B43424]" aria-hidden="true" />
+                  <div className="mb-2 border-b border-[#DDD6C8] pb-2">
+                    <div className="mb-1.5 flex items-center gap-1.5 px-1 text-[11px] font-semibold text-[#4F5752]">
+                      <Languages className="h-3.5 w-3.5 text-[#1F4E43]" aria-hidden="true" />
                       <span>界面模式 / UI Mode</span>
                     </div>
                     <div className="grid grid-cols-2 gap-1">
                       <button
                         type="button"
                         onClick={() => onUiModeChange('immersive-zh')}
-                        className={`hf-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold ${
+                        className={`hf-btn rounded-[6px] px-2 py-1.5 text-[11px] font-semibold ${
                           uiMode === 'immersive-zh'
-                            ? 'bg-[#B43424] text-white'
-                            : 'bg-[#FFFDF9] text-[#575047] hover:bg-[#EFE7DA]'
+                            ? 'bg-[#1F4E43] text-[#FAF8F3]'
+                            : 'bg-[#F3EFE8] text-[#4F5752] hover:bg-[#EAE4D9]'
                         }`}
                       >
                         中文界面+双语
@@ -288,10 +288,10 @@ export function Navbar({
                       <button
                         type="button"
                         onClick={() => onUiModeChange('localized')}
-                        className={`hf-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold ${
+                        className={`hf-btn rounded-[6px] px-2 py-1.5 text-[11px] font-semibold ${
                           uiMode === 'localized'
-                            ? 'bg-[#245F50] text-white'
-                            : 'bg-[#FFFDF9] text-[#575047] hover:bg-[#EFE7DA]'
+                            ? 'bg-[#1F4E43] text-[#FAF8F3]'
+                            : 'bg-[#F3EFE8] text-[#4F5752] hover:bg-[#EAE4D9]'
                         }`}
                       >
                         全母语界面
@@ -299,7 +299,7 @@ export function Navbar({
                     </div>
                   </div>
 
-                  <div className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#665E54]">
+                  <div className="px-2 pb-1 text-[11px] font-semibold text-[#4F5752]">
                     释义语言 / Meaning Language
                   </div>
                   {LANGUAGES.map((lang) => (
@@ -312,39 +312,42 @@ export function Navbar({
                         onLanguageChange(lang.code);
                         setMenuOpen(false);
                       }}
-                      className={`hf-btn flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm ${
+                      className={`hf-btn flex w-full items-center justify-between rounded-[6px] px-3 py-2 text-left text-sm ${
                         lang.code === language
-                          ? 'bg-[#B43424]/10 font-semibold text-[#8E2316]'
-                          : 'text-[#2F2A24] hover:bg-[#F2ECE1]'
+                          ? 'bg-[#1F4E43] font-semibold text-[#FAF8F3]'
+                          : 'text-[#1A1D1B] hover:bg-[#1F4E43]/8'
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
                         <span aria-hidden="true">{lang.flag}</span>
                         <span>{lang.nativeName}</span>
                       </span>
-                      <span translate="no" className="text-xs uppercase text-[#665E54]">
+                      <span
+                        translate="no"
+                        className={`text-xs uppercase ${lang.code === language ? 'text-[#D6E6E1]' : 'text-[#4F5752]'}`}
+                      >
                         {lang.code}
                       </span>
                     </button>
                   ))}
 
-                  <div className="mt-2 space-y-1 border-t border-[#ECE3D5] pt-2">
+                  <div className="mt-2 space-y-1 border-t border-[#DDD6C8] pt-2">
                     <button
                       type="button"
                       onClick={() => {
                         setMenuOpen(false);
                         onReplaySplash();
                       }}
-                      className="hf-btn flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#575047] hover:bg-[#F2ECE1] hover:text-[#B43424]"
+                      className="hf-btn flex w-full items-center gap-2 rounded-[6px] px-3 py-2 text-xs font-semibold text-[#4F5752] hover:bg-[#F3EFE8] hover:text-[#1F4E43]"
                     >
-                      <Sparkles className="h-3.5 w-3.5 text-[#9A6B19]" aria-hidden="true" />
+                      <Sparkles className="h-3.5 w-3.5 text-[#8A5E14]" aria-hidden="true" />
                       <span>重播水墨开幕动画</span>
                     </button>
                     <div className="grid grid-cols-2 gap-1 pt-0.5">
                       <button
                         type="button"
                         onClick={handleExport}
-                        className="hf-btn inline-flex items-center justify-center gap-1 rounded-lg bg-[#F2ECE1] px-2 py-2 text-[11px] font-semibold text-[#3C362F] hover:bg-[#E7DEC9]"
+                        className="hf-btn inline-flex items-center justify-center gap-1 rounded-[6px] bg-[#F3EFE8] px-2 py-2 text-[11px] font-semibold text-[#1A1D1B] hover:bg-[#EAE4D9]"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>导出备份</span>
@@ -352,7 +355,7 @@ export function Navbar({
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="hf-btn inline-flex items-center justify-center gap-1 rounded-lg bg-[#F2ECE1] px-2 py-2 text-[11px] font-semibold text-[#3C362F] hover:bg-[#E7DEC9]"
+                        className="hf-btn inline-flex items-center justify-center gap-1 rounded-[6px] bg-[#F3EFE8] px-2 py-2 text-[11px] font-semibold text-[#1A1D1B] hover:bg-[#EAE4D9]"
                       >
                         <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>导入备份</span>
@@ -381,8 +384,8 @@ export function Navbar({
           aria-live="polite"
           className={`border-t px-4 py-2 text-center text-xs font-semibold ${
             importNotice.ok
-              ? 'border-[#245F50]/25 bg-[#EFF7F3] text-[#1B4B3F]'
-              : 'border-[#B43424]/25 bg-[#FDF2F0] text-[#8E2316]'
+              ? 'border-[#1F4E43]/25 bg-[#EDF5F2] text-[#163A32]'
+              : 'border-[#A83324]/25 bg-[#FDF2F0] text-[#87261A]'
           }`}
         >
           {importNotice.msg}
@@ -392,7 +395,7 @@ export function Navbar({
       {/* Mobile 3-Partition Navigation Strip (>= 44px touch targets) */}
       <nav
         aria-label="移动端主导航"
-        className="flex items-center justify-around border-t border-[#E4DACA] bg-[#FFFDF9]/96 px-2 py-1 lg:hidden"
+        className="flex items-center justify-around border-t border-[#DDD6C8] bg-[#FAF8F3] px-2 py-1 lg:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -406,14 +409,18 @@ export function Navbar({
                 onTabChange(item.id);
               }}
               aria-current={active ? 'page' : undefined}
-              className={`hf-btn relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-xs font-medium ${
-                active ? 'bg-[#B43424]/10 text-[#972517]' : 'text-[#575047]'
+              className={`hf-btn relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[6px] px-1 py-1 text-xs font-medium no-underline ${
+                active ? 'bg-[#1F4E43] text-[#FAF8F3]' : 'text-[#4F5752]'
               }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
               <span className="max-w-full truncate text-[11px] font-semibold">{item.label}</span>
               {item.badge !== undefined && (
-                <span className="tabular-nums absolute right-4 top-1 rounded-full bg-[#B43424] px-1.5 text-[10px] font-bold text-white">
+                <span
+                  className={`tabular-nums absolute right-3 top-1 rounded px-1.5 text-[10px] font-bold ${
+                    active ? 'bg-[#A83324] text-[#FAF8F3]' : 'bg-[#A83324] text-white'
+                  }`}
+                >
                   {item.badge}
                 </span>
               )}

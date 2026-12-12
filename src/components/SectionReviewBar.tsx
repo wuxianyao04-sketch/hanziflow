@@ -118,37 +118,37 @@ export function SectionReviewBar({ char, section, record, onSave }: SectionRevie
         <button
           type="button"
           onClick={handleToggleVerified}
-          className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+          className={`hf-btn inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1 text-[11px] font-semibold ${
             isVerified
-              ? 'bg-[#2F6F5E] text-white shadow-xs'
-              : 'border border-[#D5C9B6] bg-white/85 text-[#4C453D] hover:border-[#2F6F5E] hover:text-[#235648]'
+              ? 'bg-[#1F4E43] text-[#FAF8F3]'
+              : 'border border-[#DDD6C8] bg-[#FAF8F3] text-[#4F5752] hover:border-[#1F4E43] hover:text-[#1F4E43]'
           }`}
           title="标记该板块已核查且无问题"
         >
-          <CheckCircle2 className="h-3 w-3" />
+          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
           <span>已验证无问题</span>
         </button>
 
         <button
           type="button"
           onClick={handleOpenIssueEditor}
-          className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+          className={`hf-btn inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1 text-[11px] font-semibold ${
             isIssue || editorOpen
-              ? 'bg-[#B83B2A] text-white shadow-xs'
-              : 'border border-[#D5C9B6] bg-white/85 text-[#4C453D] hover:border-[#B83B2A] hover:text-[#9E2A1B]'
+              ? 'bg-[#A83324] text-[#FAF8F3]'
+              : 'border border-[#DDD6C8] bg-[#FAF8F3] text-[#4F5752] hover:border-[#A83324] hover:text-[#A83324]'
           }`}
           title="标记该板块有问题并填写改进意见"
         >
-          <MessageSquarePlus className="h-3 w-3" />
+          <MessageSquarePlus className="h-3 w-3" aria-hidden="true" />
           <span>{isIssue ? '已反馈问题' : '有问题反馈'}</span>
         </button>
       </div>
 
       {/* Saved issue summary banner (when editor collapsed) */}
       {isIssue && !editorOpen && (
-        <div className="flex items-start justify-between gap-2 rounded-xl border border-[#B83B2A]/30 bg-[#FFF5F3] px-3 py-2 text-xs text-[#8E261A]">
-          <div className="flex items-start gap-1.5 min-w-0">
-            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B83B2A]" />
+        <div className="flex items-start justify-between gap-2 rounded-[6px] border border-[#A83324]/30 bg-[#FDF3F1] px-3 py-2 text-xs text-[#87261A]">
+          <div className="flex min-w-0 items-start gap-1.5">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A83324]" aria-hidden="true" />
             <span className="break-words">
               <strong>反馈意见：</strong>
               {record?.comment || '已标记有问题'}
@@ -157,7 +157,7 @@ export function SectionReviewBar({ char, section, record, onSave }: SectionRevie
           <button
             type="button"
             onClick={handleOpenIssueEditor}
-            className="shrink-0 font-semibold text-[#B83B2A] hover:underline"
+            className="shrink-0 font-semibold text-[#A83324] underline underline-offset-4"
           >
             编辑
           </button>
@@ -166,18 +166,18 @@ export function SectionReviewBar({ char, section, record, onSave }: SectionRevie
 
       {/* Collapsible issue feedback input drawer */}
       {editorOpen && (
-        <div className="space-y-2.5 rounded-xl border border-[#E2B8AE] bg-[#FFFDF9] p-3 shadow-xs">
+        <div className="space-y-2.5 rounded-[6px] border border-[#DDD6C8] bg-[#F3EFE8]/70 p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-[#9E2A1B]">
+            <span className="text-[11px] font-bold text-[#87261A]">
               「{char}」· {REVIEW_SECTION_LABELS[section]} · 问题反馈栏
             </span>
             <button
               type="button"
               onClick={() => setEditorOpen(false)}
-              className="rounded p-0.5 text-[#8A7E70] hover:bg-[#F3ECE0]"
+              className="rounded p-0.5 text-[#4F5752] hover:bg-[#EAE4D9]"
               aria-label="关闭反馈栏"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
 
@@ -187,7 +187,7 @@ export function SectionReviewBar({ char, section, record, onSave }: SectionRevie
                 key={tag}
                 type="button"
                 onClick={() => handleAppendTag(tag)}
-                className="rounded-md border border-[#E6D5C6] bg-[#FAF4EC] px-2 py-0.5 text-[10px] font-medium text-[#6B5040] transition hover:border-[#B83B2A] hover:bg-[#B83B2A]/10 hover:text-[#9E2A1B]"
+                className="rounded border border-[#DDD6C8] bg-[#FAF8F3] px-2 py-0.5 text-[11px] font-medium text-[#4F5752] transition-colors hover:border-[#A83324] hover:text-[#A83324]"
               >
                 + {tag}
               </button>
@@ -201,7 +201,7 @@ export function SectionReviewBar({ char, section, record, onSave }: SectionRevie
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={`请填写「${char}」在${REVIEW_SECTION_LABELS[section]}的具体问题或修改建议…`}
-            className="w-full rounded-lg border border-[#DDD1BE] bg-[#F8F5EE] px-2.5 py-2 text-xs text-[#181614] placeholder:text-[#7A7165] focus:border-[#B43424] focus:bg-white"
+            className="w-full rounded-[6px] border border-[#DDD6C8] bg-[#FAF8F3] px-2.5 py-2 text-base text-[#1A1D1B] placeholder:text-[#4F5752]/70 focus:border-[#1F4E43] sm:text-xs"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -213,9 +213,9 @@ export function SectionReviewBar({ char, section, record, onSave }: SectionRevie
                   setDraft('');
                   setEditorOpen(false);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#8A7E70] hover:bg-[#F3ECE0] hover:text-[#9E2A1B]"
+                className="inline-flex items-center gap-1 rounded-[6px] px-2 py-1 text-[11px] font-medium text-[#4F5752] hover:bg-[#EAE4D9] hover:text-[#87261A]"
               >
-                <Trash2 className="h-3 w-3" />
+                <Trash2 className="h-3 w-3" aria-hidden="true" />
                 <span>清除该项评价</span>
               </button>
             ) : (
@@ -226,14 +226,14 @@ export function SectionReviewBar({ char, section, record, onSave }: SectionRevie
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
-                className="rounded-lg border border-[#DDD2C0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#5B5349] hover:bg-[#F5EFE4]"
+                className="rounded-[6px] border border-[#DDD6C8] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-semibold text-[#4F5752] hover:border-[#1A1D1B]"
               >
                 取消
               </button>
               <button
                 type="button"
                 onClick={handleSubmitIssue}
-                className="rounded-lg bg-[#B83B2A] px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-[#9C2E1F]"
+                className="rounded-[6px] bg-[#A83324] px-3 py-1 text-[11px] font-semibold text-[#FAF8F3] transition-colors hover:bg-[#87261A]"
               >
                 保存问题反馈
               </button>
