@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { ANIMALS_AND_BODY_SCENES } from './visualScenes/animalsAndBody';
+import { EXPANDED_SCENES } from './visualScenes/expandedScenes';
 import { NATURE_AND_PLANT_SCENES } from './visualScenes/natureAndPlants';
 import { OBJECTS_AND_ICON_SCENES } from './visualScenes/objectsAndIcons';
 import type { SceneRenderer } from './visualScenes/primitives';
@@ -14,6 +15,7 @@ const SCENE_RENDERERS: Record<string, SceneRenderer> = {
   ...NATURE_AND_PLANT_SCENES,
   ...ANIMALS_AND_BODY_SCENES,
   ...OBJECTS_AND_ICON_SCENES,
+  ...EXPANDED_SCENES,
 };
 
 /**

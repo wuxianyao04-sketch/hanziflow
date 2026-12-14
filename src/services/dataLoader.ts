@@ -103,8 +103,10 @@ function hydrateEntry(raw: HanziEntry): HanziEntry {
   };
 }
 
+const DATA_VERSION = typeof __DATA_VERSION__ === 'string' ? __DATA_VERSION__ : 'dev';
+
 async function fetchJson<T>(relativePath: string): Promise<T> {
-  const res = await fetch(`./data/${relativePath}`);
+  const res = await fetch(`./data/${relativePath}?v=${DATA_VERSION}`);
   if (!res.ok) {
     throw new Error(`Failed to load data/${relativePath} (${res.status})`);
   }
