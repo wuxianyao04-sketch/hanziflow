@@ -139,9 +139,29 @@ export const loadSearchIndex = createCachedLoader(() =>
   fetchJson<SearchIndexRow[]>('search-index.json'),
 );
 
-export const loadEtymologyFamilies = createCachedLoader(() =>
-  fetchJson<EtymologyFamily[]>('etymology-families.json'),
-);
+function hydrateEtymologyFamily(raw: EtymologyFamily): EtymologyFamily {
+  return {
+    ...raw,
+    title: hydrateLoc(raw.title),
+    subtitle: hydrateLoc(raw.subtitle),
+    nodes: raw.nodes.map((node) => ({
+      ...node,
+      meaning: hydrateLoc(node.meaning, node.char),
+      story: hydrateLoc(node.story),
+      sourceCitation: node.sourceCitation ? hydrateLoc(node.sourceCitation) : undefined,
+      stages: node.stages.map((st) => ({
+        ...st,
+        era: hydrateLoc(st.era),
+        note: hydrateLoc(st.note),
+      })),
+    })),
+  };
+}
+
+export const loadEtymologyFamilies = createCachedLoader(async () => {
+  const rawList = await fetchJson<EtymologyFamily[]>('etymology-families.json');
+  return rawList.map(hydrateEtymologyFamily);
+});
 
 export const loadCultureGalleries = createCachedLoader(async () => {
   const rawList = await fetchJson<CultureGallery[]>('culture-galleries.json');

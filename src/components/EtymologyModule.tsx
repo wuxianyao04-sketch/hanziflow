@@ -455,8 +455,8 @@ export function EtymologyModule({
             </h1>
             <p className="mt-1 max-w-[65ch] text-sm text-[#4F5752]">
               {isZhUi
-                ? `以 ${galleries.length} 大传统文化微展厅漫游 ${totalGalleryChars} 个经典汉字，结合 ${totalFamilyNodes} 字五体连续演变与全库 3,000 字六书部件溯源。`
-                : `Explore ${galleries.length} curated Chinese culture galleries (${totalGalleryChars} icons), ${totalFamilyNodes} animated 5-stage evolutions, and truthful structural decoding for all 3,000 HSK characters.`}
+                ? `以 ${galleries.length} 大传统文化微展厅漫游 ${totalGalleryChars} 个经典汉字，结合 ${totalFamilyNodes} 字古文字断代演变与全库 3,000 字六书部件溯源。`
+                : `Explore ${galleries.length} curated Chinese culture galleries (${totalGalleryChars} icons), ${totalFamilyNodes} rigorously dated ancient script evolutions, and truthful structural decoding for all 3,000 HSK characters.`}
             </p>
           </div>
 
@@ -558,8 +558,8 @@ export function EtymologyModule({
                                 : 'Gallery'
                               : inFam
                                 ? isZhUi
-                                  ? '五体演变'
-                                  : '5-Stage'
+                                  ? '古文字演变'
+                                  : 'Evolution'
                                 : isZhUi
                                   ? '六书溯源'
                                   : 'Formation'}
@@ -1092,7 +1092,7 @@ export function EtymologyModule({
                               className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${
                                 isSelected ? 'bg-[#FAF8F3]' : 'bg-[#1F4E43]'
                               }`}
-                              title="含 60fps 五体演变动画"
+                              title="含 60fps 古文字断代演变动画"
                             />
                           )}
                           <span className="font-hanzi text-2xl font-bold leading-none">
@@ -1326,8 +1326,8 @@ export function EtymologyModule({
                                 ? relGal.entry.meaning[language].split(/[；;]/)[0]
                                 : relFam
                                   ? isZhUi
-                                    ? '五体演变'
-                                    : '5-Stage'
+                                    ? '古文字演变'
+                                    : 'Evolution'
                                   : isZhUi
                                     ? '六书溯源'
                                     : 'Formation'}

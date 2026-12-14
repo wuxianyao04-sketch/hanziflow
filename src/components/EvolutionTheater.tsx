@@ -114,11 +114,11 @@ export function EvolutionTheater({ node, language, uiLang, t, compact = false }:
         : '5-Stage Script Evolution (Oracle → Regular)'
       : firstStage === 'bronze'
         ? uiLang === 'zh'
-          ? '四体严谨断代演变（始见西周金文 → 小篆 → 隶书 → 楷书 · 不伪造甲骨文）'
+          ? '四体严谨断代演变（始见周代金文 → 小篆 → 隶书 → 楷书 · 不伪造甲骨文）'
           : '4-Stage Attested Evolution (First attested in Zhou Bronze — no fabricated Oracle Bone)'
         : uiLang === 'zh'
-          ? '古今字形演变（始见秦代小篆 → 隶书 → 楷书）'
-          : 'Attested Evolution (Seal → Clerical → Regular)';
+          ? '三体严谨断代演变（始见秦汉小篆 → 隶书 → 楷书 · 不伪造甲骨文与金文）'
+          : '3-Stage Attested Evolution (First attested in Qin-Han Seal — no fabricated Oracle/Bronze)';
 
   const gridColsClass =
     node.stages.length === 4
@@ -203,7 +203,7 @@ export function EvolutionTheater({ node, language, uiLang, t, compact = false }:
         <div className="mt-3.5 w-full max-w-md">
           <input
             type="range"
-            aria-label={`「${node.char}」五体演变进度：从甲骨文到楷书`}
+            aria-label={`「${node.char}」${stageCountLabel}`}
             min={0}
             max={(node.stages.length - 1) * 100}
             step={1}

@@ -14,7 +14,14 @@ import { PICTOGRAPH_ETYMOLOGY_FAMILIES } from './data-parts/etymology_pictograph
 import { ORACLE_FAMILIES_A } from './data-parts/etymology_oracle_a.mjs';
 import { ORACLE_FAMILIES_B } from './data-parts/etymology_oracle_b.mjs';
 import { ORACLE_FAMILIES_C } from './data-parts/etymology_oracle_c.mjs';
+import { ORACLE_FAMILIES_D } from './data-parts/etymology_oracle_d.mjs';
+import { ORACLE_FAMILIES_E } from './data-parts/etymology_oracle_e.mjs';
+import { ORACLE_FAMILIES_F } from './data-parts/etymology_oracle_f.mjs';
 import { BRONZE_4STAGE_FAMILIES } from './data-parts/etymology_bronze_4stage.mjs';
+import { GALLERY_ORACLE_FAMILIES } from './data-parts/etymology_gallery_oracle.mjs';
+import { GALLERY_BRONZE_FAMILIES } from './data-parts/etymology_gallery_bronze.mjs';
+import { GALLERY_SEAL_FAMILIES_A } from './data-parts/etymology_gallery_seal_a.mjs';
+import { GALLERY_SEAL_FAMILIES_B } from './data-parts/etymology_gallery_seal_b.mjs';
 import { CULTURE_GALLERIES } from './data-parts/culture_galleries.mjs';
 import { IDC_STRUCTURE_MAP, SEMANTIC_RADICAL_META } from './data-parts/semantic_radicals.mjs';
 import { cleanWordPinyin, createDictionaryEngine } from './data-parts/dictionary_engine.mjs';
@@ -184,7 +191,14 @@ const combinedFamilies = [
   ...ORACLE_FAMILIES_A,
   ...ORACLE_FAMILIES_B,
   ...ORACLE_FAMILIES_C,
+  ...GALLERY_ORACLE_FAMILIES,
+  ...ORACLE_FAMILIES_D,
+  ...ORACLE_FAMILIES_E,
+  ...ORACLE_FAMILIES_F,
   ...BRONZE_4STAGE_FAMILIES,
+  ...GALLERY_BRONZE_FAMILIES,
+  ...GALLERY_SEAL_FAMILIES_A,
+  ...GALLERY_SEAL_FAMILIES_B,
 ];
 
 const enrichedFamilies = combinedFamilies.map((fam) => ({
@@ -721,8 +735,31 @@ const dataIndex = {
   ],
 };
 
+function compactEtymologyFamilyForDisk(fam) {
+  return {
+    ...fam,
+    title: compactLoc(fam.title),
+    subtitle: compactLoc(fam.subtitle),
+    nodes: fam.nodes.map((node) => ({
+      ...node,
+      meaning: compactLoc(node.meaning),
+      story: compactLoc(node.story),
+      ...(node.sourceCitation ? { sourceCitation: compactLoc(node.sourceCitation) } : {}),
+      stages: node.stages.map((st) => ({
+        ...st,
+        era: compactLoc(st.era),
+        note: compactLoc(st.note),
+      })),
+    })),
+  };
+}
+
 fs.writeFileSync(path.join(DATA_OUT, 'index.json'), JSON.stringify(dataIndex), 'utf8');
-fs.writeFileSync(path.join(DATA_OUT, 'etymology-families.json'), JSON.stringify(enrichedFamilies), 'utf8');
+fs.writeFileSync(
+  path.join(DATA_OUT, 'etymology-families.json'),
+  JSON.stringify(enrichedFamilies.map(compactEtymologyFamilyForDisk)),
+  'utf8',
+);
 fs.writeFileSync(path.join(DATA_OUT, 'culture-galleries.json'), JSON.stringify(enrichedGalleries), 'utf8');
 const legacyCulturePath = path.join(DATA_OUT, 'culture-cards.json');
 if (fs.existsSync(legacyCulturePath)) fs.unlinkSync(legacyCulturePath);
