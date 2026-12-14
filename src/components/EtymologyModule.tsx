@@ -153,6 +153,67 @@ export function EtymologyModule({
 
   const hskCharSet = useMemo(() => new Set(searchIndex.map((r) => r[0])), [searchIndex]);
 
+  // Same-radical cultural back-linking index across all 320 curated gallery characters (zero extra JSON payload)
+  const radicalToGalleryItems = useMemo(() => {
+    const map = new Map<string, { gallery: CultureGallery; entry: CultureGalleryEntry }[]>();
+    const addKey = (key: string | undefined, item: { gallery: CultureGallery; entry: CultureGalleryEntry }) => {
+      if (!key) return;
+      const list = map.get(key) ?? [];
+      if (!list.some((x) => x.entry.char === item.entry.char)) {
+        list.push(item);
+        map.set(key, list);
+      }
+    };
+    for (const gal of galleries) {
+      for (const entry of gal.entries) {
+        const pair = { gallery: gal, entry };
+        addKey(entry.char, pair);
+        for (const comp of entry.components) {
+          addKey(comp, pair);
+          const root = COMPONENT_ROOT_FALLBACK[comp];
+          if (root) addKey(root, pair);
+        }
+      }
+    }
+    return map;
+  }, [galleries]);
+
+  const sameRadicalCultureMatches = useMemo(() => {
+    if (!inspectedEntry) return [];
+    const fp = inspectedEntry.formationProfile;
+    const candidateKeys: string[] = [];
+    if (fp?.semantic?.component) candidateKeys.push(fp.semantic.component);
+    if (fp?.semantic?.rootChar) candidateKeys.push(fp.semantic.rootChar);
+    if (inspectedEntry.radical) {
+      candidateKeys.push(inspectedEntry.radical);
+      if (COMPONENT_ROOT_FALLBACK[inspectedEntry.radical]) {
+        candidateKeys.push(COMPONENT_ROOT_FALLBACK[inspectedEntry.radical]);
+      }
+    }
+    for (const c of fp?.components ?? []) {
+      candidateKeys.push(c);
+      if (COMPONENT_ROOT_FALLBACK[c]) candidateKeys.push(COMPONENT_ROOT_FALLBACK[c]);
+    }
+
+    const seen = new Set<string>([inspectedEntry.char]);
+    const matches: { gallery: CultureGallery; entry: CultureGalleryEntry }[] = [];
+    // Prioritize exact root char first, then same-radical gallery characters
+    const rootFirst = fp?.semantic?.rootChar;
+    if (rootFirst && !seen.has(rootFirst) && galleryLookup.has(rootFirst)) {
+      seen.add(rootFirst);
+      matches.push(galleryLookup.get(rootFirst)!);
+    }
+    for (const key of candidateKeys) {
+      for (const item of radicalToGalleryItems.get(key) ?? []) {
+        if (seen.has(item.entry.char)) continue;
+        seen.add(item.entry.char);
+        matches.push(item);
+        if (matches.length >= 8) return matches;
+      }
+    }
+    return matches;
+  }, [inspectedEntry, radicalToGalleryItems, galleryLookup]);
+
   const totalGalleryChars = useMemo(
     () => galleries.reduce((sum, g) => sum + g.entries.length, 0),
     [galleries],
@@ -394,8 +455,8 @@ export function EtymologyModule({
             </h1>
             <p className="mt-1 max-w-[65ch] text-sm text-[#4F5752]">
               {isZhUi
-                ? '以 12 大传统文化微展厅漫游 192 个经典汉字，结合 73 字五体连续演变与全库 3,000 字六书部件溯源。'
-                : 'Explore 12 curated Chinese culture galleries (192 icons), 73 animated 5-stage evolutions, and truthful structural decoding for all 3,000 HSK characters.'}
+                ? `以 ${galleries.length} 大传统文化微展厅漫游 ${totalGalleryChars} 个经典汉字，结合 ${totalFamilyNodes} 字五体连续演变与全库 3,000 字六书部件溯源。`
+                : `Explore ${galleries.length} curated Chinese culture galleries (${totalGalleryChars} icons), ${totalFamilyNodes} animated 5-stage evolutions, and truthful structural decoding for all 3,000 HSK characters.`}
             </p>
           </div>
 
@@ -823,9 +884,46 @@ export function EtymologyModule({
 
                     <p className="border-t border-[#DDD6C8] pt-3 text-xs leading-relaxed text-[#4F5752]">
                       {isZhUi
-                        ? '本字属常用构字/形声字，此处如实呈现其造字结构与部件关联，不强行编造传统文化典故。点击上方带下划线的形旁或部件，可直达其古老文化母字展厅。'
-                        : 'This character is best learned via its genuine structural and phonetic cues rather than forced folklore. Click any underlined semantic root above to explore its ancient cultural origin.'}
+                        ? '本字属常用构字/形声字，此处如实呈现其造字结构与部件关联，不强行编造传统文化典故。点击形旁母字或下方同形旁文化展品，即可继续探索传统文化脉络。'
+                        : 'This character is best learned via its genuine structural and phonetic cues rather than forced folklore. Click its semantic root or any same-radical gallery character below to continue exploring Chinese culture.'}
                     </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Same-Radical Cultural Discovery Back-Links across all 3,000 HSK chars */}
+              {sameRadicalCultureMatches.length > 0 && (
+                <div className="border-t border-[#DDD6C8] pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#1F4E43]">
+                      <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {isZhUi
+                          ? `同形旁文化展品推荐（与「${inspectedEntry.formationProfile?.semantic?.component ?? inspectedEntry.radical}」同源）`
+                          : `Same-Radical Culture Gallery Picks (${inspectedEntry.formationProfile?.semantic?.component ?? inspectedEntry.radical})`}
+                      </span>
+                    </h3>
+                    <span className="text-[11px] text-[#4F5752]">
+                      {isZhUi ? '点击直接漫游至对应文化微展厅' : 'Click to jump straight into its gallery'}
+                    </span>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {sameRadicalCultureMatches.map(({ entry: galEntry }) => (
+                      <button
+                        key={galEntry.char}
+                        type="button"
+                        onClick={() => exploreCharacter(galEntry.char)}
+                        className="hf-btn inline-flex items-center gap-2 rounded-[6px] border border-[#DDD6C8] bg-[#F3EFE8]/75 px-3 py-1.5 text-left hover:border-[#1F4E43] hover:bg-[#FAF8F3]"
+                      >
+                        <span className="font-hanzi text-lg font-bold text-[#1A1D1B]">
+                          {galEntry.char}
+                        </span>
+                        <span className="max-w-[7.5rem] truncate text-[11px] text-[#4F5752]">
+                          {galEntry.meaning[language].split(/[；;]/)[0]}
+                        </span>
+                        <ArrowRight className="h-3 w-3 text-[#1F4E43]" aria-hidden="true" />
+                      </button>
+                    ))}
                   </div>
                 </div>
               )}
@@ -881,8 +979,8 @@ export function EtymologyModule({
               </span>
             </div>
 
-            {/* Archival Gallery Index Strip */}
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+            {/* Archival Gallery Index: horizontal snap shelf on mobile, symmetric 5-col grid on desktop */}
+            <div className="flex snap-x gap-2.5 overflow-x-auto pb-1.5 md:grid md:grid-cols-3 md:overflow-visible md:pb-0 lg:grid-cols-5">
               {filteredGalleries.map((gal) => {
                 const active = gal.id === activeGallery.id;
                 return (
@@ -894,14 +992,14 @@ export function EtymologyModule({
                       setSelectedGalleryId(gal.id);
                       setSelectedGalleryChar(gal.entries[0].char);
                     }}
-                    className={`hf-card-link flex items-center gap-3 rounded-[6px] border p-2.5 text-left ${
+                    className={`hf-card-link flex w-44 shrink-0 snap-start items-center gap-2.5 rounded-[6px] border p-2.5 text-left md:w-auto ${
                       active
                         ? 'border-[#1F4E43] bg-[#FAF8F3] ring-1 ring-[#1F4E43]/35'
                         : 'border-[#DDD6C8] bg-[#FAF8F3]/65 hover:border-[#1F4E43] hover:bg-[#FAF8F3]'
                     }`}
                   >
                     <div
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[5px] font-hanzi text-2xl font-bold text-[#FAF8F3]"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[5px] font-hanzi text-xl font-bold text-[#FAF8F3]"
                       style={{ backgroundColor: gal.accentColor }}
                     >
                       {gal.coverChar}
@@ -912,9 +1010,9 @@ export function EtymologyModule({
                       </div>
                       <div className="mt-0.5 truncate text-[11px] text-[#4F5752]">
                         {gal.entries
-                          .slice(0, 6)
+                          .slice(0, 5)
                           .map((e) => e.char)
-                          .join(' · ')}
+                          .join('·')}
                       </div>
                     </div>
                   </button>
@@ -1269,7 +1367,7 @@ export function EtymologyModule({
               ))}
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+            <div className="mt-4 flex snap-x gap-2.5 overflow-x-auto pb-1.5 md:grid md:grid-cols-3 md:overflow-visible md:pb-0 lg:grid-cols-4">
               {filteredFamilies.map((fam) => {
                 const active = fam.id === activeFamily.id;
                 return (
@@ -1281,7 +1379,7 @@ export function EtymologyModule({
                       setSelectedFamilyId(fam.id);
                       setSelectedFamilyChar(fam.nodes[0].char);
                     }}
-                    className={`hf-card-link flex items-center gap-3 rounded-[6px] border p-2.5 text-left ${
+                    className={`hf-card-link flex w-48 shrink-0 snap-start items-center gap-3 rounded-[6px] border p-2.5 text-left md:w-auto ${
                       active
                         ? 'border-[#1F4E43] bg-[#1F4E43]/8 ring-1 ring-[#1F4E43]/30'
                         : 'border-[#DDD6C8] bg-[#F3EFE8]/60 hover:border-[#1F4E43] hover:bg-[#FAF8F3]'

@@ -190,9 +190,12 @@ for (const q of picQuiz) {
   if (!charSet.has(q.targetChar)) throw new Error(`Picture quiz "${q.targetChar}" missing`);
   if (!isSupportedSceneKey(q.sceneKey)) throw new Error(`Unsupported picture quiz sceneKey "${q.sceneKey}"`);
 }
+const etyCharSeen = new Set();
 for (const fam of families) {
   for (const node of fam.nodes) {
     if (!charSet.has(node.char)) throw new Error(`Etymology char "${node.char}" missing`);
+    if (etyCharSeen.has(node.char)) throw new Error(`Duplicate etymology node "${node.char}" across families`);
+    etyCharSeen.add(node.char);
     for (const st of node.stages) {
       for (const p of st.svgPaths) {
         if (p.includes('NaN') || p.includes('undefined')) {

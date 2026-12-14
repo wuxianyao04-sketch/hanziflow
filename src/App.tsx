@@ -595,20 +595,20 @@ export default function App() {
               <HomeOverview
                 dataIndex={dataIndex}
                 etymologyFamilyCount={
-                  etymologyFamilies.length || dataIndex.etymologyFamilyCount || 16
+                  etymologyFamilies.length || dataIndex.etymologyFamilyCount || 22
                 }
                 etymologyNodeCount={
                   etymologyFamilies.length > 0
                     ? etymologyFamilies.reduce((sum, f) => sum + f.nodes.length, 0)
-                    : dataIndex.etymologyNodeCount || 73
+                    : dataIndex.etymologyNodeCount || 111
                 }
                 cultureGalleryCount={
-                  cultureGalleries.length || dataIndex.cultureGalleryCount || 12
+                  cultureGalleries.length || dataIndex.cultureGalleryCount || 20
                 }
                 cultureCharCount={
                   cultureGalleries.length > 0
                     ? cultureGalleries.reduce((sum, g) => sum + g.entries.length, 0)
-                    : dataIndex.cultureCharCount || 192
+                    : dataIndex.cultureCharCount || 320
                 }
                 userState={userState}
                 onNavigate={navigateTab}
@@ -655,7 +655,9 @@ export default function App() {
             {activeTab === 'etymology' && (
               <Suspense fallback={<SectionSpinner label="正在进入字源探索…" />}>
                 {etymologyLoading || cultureGalleries.length === 0 ? (
-                  <SectionSpinner label="正在加载 12 大文化微展厅与五体演变图谱…" />
+                  <SectionSpinner
+                    label={`正在加载 ${dataIndex.cultureGalleryCount ?? 20} 大文化微展厅与五体演变图谱…`}
+                  />
                 ) : (
                   <EtymologyModule
                     families={etymologyFamilies}

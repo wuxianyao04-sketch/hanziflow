@@ -10,6 +10,7 @@ import { PART6_FEATURED } from './data-parts/part6_featured.mjs';
 import { CONFUSABLE_GROUPS } from './data-parts/confusables.mjs';
 import { ETYMOLOGY_FAMILIES } from './data-parts/etymology.mjs';
 import { EXTRA_ETYMOLOGY_FAMILIES, EXTRA_FAMILY_NODES } from './data-parts/etymology_extra.mjs';
+import { PICTOGRAPH_ETYMOLOGY_FAMILIES } from './data-parts/etymology_pictographs.mjs';
 import { CULTURE_GALLERIES } from './data-parts/culture_galleries.mjs';
 import { IDC_STRUCTURE_MAP, SEMANTIC_RADICAL_META } from './data-parts/semantic_radicals.mjs';
 import { cleanWordPinyin, createDictionaryEngine } from './data-parts/dictionary_engine.mjs';
@@ -175,6 +176,7 @@ const combinedFamilies = [
     nodes: [...fam.nodes, ...(EXTRA_FAMILY_NODES[fam.id] ?? [])],
   })),
   ...EXTRA_ETYMOLOGY_FAMILIES,
+  ...PICTOGRAPH_ETYMOLOGY_FAMILIES,
 ];
 
 const enrichedFamilies = combinedFamilies.map((fam) => ({
