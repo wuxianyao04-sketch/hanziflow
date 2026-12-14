@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(ROOT, 'public', 'data');
-const CANVAS_FILE = path.join(ROOT, 'src', 'components', 'VisualSceneCanvas.tsx');
+const SCENES_DIR = path.join(ROOT, 'src', 'components', 'visualScenes');
 const LANGS = ['zh', 'en', 'ru', 'ja', 'ko', 'th'];
 
 function hydrateLoc(raw, fallbackZh = '') {
@@ -30,22 +30,26 @@ function assertLocalized(rawObj, ctx, fallbackZh = '') {
   }
 }
 
-// Verify VisualSceneCanvas supports every prefix/classic sceneKey used in the dataset
-const canvasSource = fs.readFileSync(CANVAS_FILE, 'utf8');
-const classicKeysInCanvas = new Set(
-  [...canvasSource.matchAll(/sceneKey === '([a-z]+)'/g)].map((m) => m[1]),
-);
-const prefixHandlersInCanvas = new Set(
-  [...canvasSource.matchAll(/prefix === '([a-z]+)'/g)].map((m) => m[1]),
-);
+// Verify VisualSceneCanvas modular registries explicitly define EVERY exact sceneKey used in the dataset
+const exactSceneKeysInCanvas = new Set();
+for (const file of fs.readdirSync(SCENES_DIR)) {
+  if (!file.endsWith('.tsx') || file === 'primitives.tsx') continue;
+  const src = fs.readFileSync(path.join(SCENES_DIR, file), 'utf8');
+  const registryMatch = src.match(/export const [A-Z0-9_]+: Record<string, SceneRenderer> = \{([\s\S]*?)\n\};/);
+  if (!registryMatch) {
+    throw new Error(`Could not locate SceneRenderer registry in ${file}`);
+  }
+  for (const m of registryMatch[1].matchAll(/^\s+(?:'([a-z0-9:]+)'|([a-z0-9]+)):\s*(?:\(|make[A-Za-z]+\()/gm)) {
+    exactSceneKeysInCanvas.add(m[1] || m[2]);
+  }
+}
+if (exactSceneKeysInCanvas.size === 0) {
+  throw new Error('No scene renderers discovered in src/components/visualScenes/');
+}
 
 function isSupportedSceneKey(key) {
   if (!key) return true;
-  if (key.includes(':')) {
-    const [prefix] = key.split(':');
-    return prefixHandlersInCanvas.has(prefix);
-  }
-  return classicKeysInCanvas.has(key);
+  return exactSceneKeysInCanvas.has(key);
 }
 
 const index = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'index.json'), 'utf8'));
@@ -56,10 +60,12 @@ const puzzles = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'assembly-puzzles
 const picQuiz = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'picture-quiz.json'), 'utf8'));
 
 const charSet = new Set();
+const sceneUsageCount = new Map();
 let totalCount = 0;
 let polyphoneCount = 0;
 let totalExamples = 0;
 let multiExampleChars = 0;
+let visualSceneChars = 0;
 
 for (const lvl of index.levels) {
   if (lvl.status !== 'ready' || !lvl.dataFile) {
@@ -79,8 +85,12 @@ for (const lvl of index.levels) {
       throw new Error(`Placeholder Chinese definition found on "${entry.char}": ${zhMeaning}`);
     }
 
-    if (entry.visualSceneKey && !isSupportedSceneKey(entry.visualSceneKey)) {
-      throw new Error(`Unsupported visualSceneKey "${entry.visualSceneKey}" on "${entry.char}"`);
+    if (entry.visualSceneKey) {
+      if (!isSupportedSceneKey(entry.visualSceneKey)) {
+        throw new Error(`Unsupported visualSceneKey "${entry.visualSceneKey}" on "${entry.char}"`);
+      }
+      visualSceneChars += 1;
+      sceneUsageCount.set(entry.visualSceneKey, (sceneUsageCount.get(entry.visualSceneKey) || 0) + 1);
     }
 
     if (Array.isArray(entry.pronunciations) && entry.pronunciations.length >= 2) {
@@ -148,7 +158,13 @@ for (const fam of families) {
   }
 }
 
+for (const [sceneKey, count] of sceneUsageCount.entries()) {
+  if (count > 3) {
+    throw new Error(`Visual scene "${sceneKey}" is over-reused by ${count} characters (max 3 allowed)`);
+  }
+}
+
 const totalEtyNodes = families.reduce((s, f) => s + f.nodes.length, 0);
 console.log(
-  `Validation v5.0 PASSED! chars=${totalCount}, polyphones=${polyphoneCount}, examples=${totalExamples} (avg ${(totalExamples / totalCount).toFixed(2)}/char, >=2 examples: ${multiExampleChars}/${totalCount}), etymology=${families.length} families / ${totalEtyNodes} chars.`,
+  `Validation v5.1 PASSED! chars=${totalCount}, visualScenes=${visualSceneChars} (${sceneUsageCount.size}/${exactSceneKeysInCanvas.size} distinct scenes), polyphones=${polyphoneCount}, examples=${totalExamples} (avg ${(totalExamples / totalCount).toFixed(2)}/char, >=2 examples: ${multiExampleChars}/${totalCount}), etymology=${families.length} families / ${totalEtyNodes} chars.`,
 );

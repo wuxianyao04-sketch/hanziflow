@@ -11,13 +11,8 @@ import type {
 } from '../types/hanzi';
 
 const levelCache = new Map<HskLevel, HanziEntry[]>();
-let indexCache: DataIndex | null = null;
-let coreFeaturedCache: HanziEntry[] | null = null;
-let searchIndexCache: SearchIndexRow[] | null = null;
-let etymologyCache: EtymologyFamily[] | null = null;
-let cultureCardsCache: CultureCard[] | null = null;
-let assemblyPuzzlesCache: AssemblyPuzzle[] | null = null;
-let pictureQuizCache: PictureQuizItem[] | null = null;
+const levelInFlight = new Map<HskLevel, Promise<HanziEntry[]>>();
+let coreFeaturedResolved: HanziEntry[] | null = null;
 
 /**
  * Hydrates compact `{ zh, en }` LocalizedText objects (where ru/ja/ko/th fell back to en on disk)
@@ -79,39 +74,72 @@ async function fetchJson<T>(relativePath: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-export async function loadDataIndex(): Promise<DataIndex> {
-  if (indexCache) return indexCache;
-  indexCache = await fetchJson<DataIndex>('index.json');
-  return indexCache;
+/** Deduplicates concurrent calls via in-flight promise caching and clears on failure so retries work. */
+function createCachedLoader<T>(loader: () => Promise<T>): () => Promise<T> {
+  let pending: Promise<T> | null = null;
+  return () => {
+    if (!pending) {
+      pending = loader().catch((err) => {
+        pending = null;
+        throw err;
+      });
+    }
+    return pending;
+  };
 }
 
-export async function loadCoreFeaturedChars(): Promise<HanziEntry[]> {
-  if (coreFeaturedCache) return coreFeaturedCache;
+export const loadDataIndex = createCachedLoader(() => fetchJson<DataIndex>('index.json'));
+
+export const loadCoreFeaturedChars = createCachedLoader(async () => {
   const rawList = await fetchJson<HanziEntry[]>('core-featured.json');
-  coreFeaturedCache = rawList.map(hydrateEntry);
-  return coreFeaturedCache;
-}
+  coreFeaturedResolved = rawList.map(hydrateEntry);
+  return coreFeaturedResolved;
+});
 
-export async function loadSearchIndex(): Promise<SearchIndexRow[]> {
-  if (searchIndexCache) return searchIndexCache;
-  searchIndexCache = await fetchJson<SearchIndexRow[]>('search-index.json');
-  return searchIndexCache;
-}
+export const loadSearchIndex = createCachedLoader(() =>
+  fetchJson<SearchIndexRow[]>('search-index.json'),
+);
+
+export const loadEtymologyFamilies = createCachedLoader(() =>
+  fetchJson<EtymologyFamily[]>('etymology-families.json'),
+);
+
+export const loadCultureCards = createCachedLoader(() =>
+  fetchJson<CultureCard[]>('culture-cards.json'),
+);
+
+export const loadAssemblyPuzzles = createCachedLoader(() =>
+  fetchJson<AssemblyPuzzle[]>('assembly-puzzles.json'),
+);
+
+export const loadPictureQuizItems = createCachedLoader(() =>
+  fetchJson<PictureQuizItem[]>('picture-quiz.json'),
+);
 
 export async function loadHskLevelChars(level: HskLevel): Promise<HanziEntry[]> {
-  if (levelCache.has(level)) {
-    return levelCache.get(level)!;
-  }
-  const index = await loadDataIndex();
-  const meta = index.levels.find((l) => l.level === level);
-  if (!meta || meta.status !== 'ready' || !meta.dataFile) {
-    levelCache.set(level, []);
-    return [];
-  }
-  const rawList = await fetchJson<HanziEntry[]>(meta.dataFile);
-  const list = rawList.map(hydrateEntry);
-  levelCache.set(level, list);
-  return list;
+  const cached = levelCache.get(level);
+  if (cached) return cached;
+
+  const existing = levelInFlight.get(level);
+  if (existing) return existing;
+
+  const promise = (async () => {
+    const index = await loadDataIndex();
+    const meta = index.levels.find((l) => l.level === level);
+    if (!meta || meta.status !== 'ready' || !meta.dataFile) {
+      levelCache.set(level, []);
+      return [];
+    }
+    const rawList = await fetchJson<HanziEntry[]>(meta.dataFile);
+    const list = rawList.map(hydrateEntry);
+    levelCache.set(level, list);
+    return list;
+  })().finally(() => {
+    levelInFlight.delete(level);
+  });
+
+  levelInFlight.set(level, promise);
+  return promise;
 }
 
 export async function findCharacterEntry(char: string): Promise<HanziEntry | null> {
@@ -119,8 +147,8 @@ export async function findCharacterEntry(char: string): Promise<HanziEntry | nul
     const found = cachedList.find((c) => c.char === char);
     if (found) return found;
   }
-  if (coreFeaturedCache) {
-    const inCore = coreFeaturedCache.find((c) => c.char === char);
+  if (coreFeaturedResolved) {
+    const inCore = coreFeaturedResolved.find((c) => c.char === char);
     if (inCore) return inCore;
   }
 
@@ -129,28 +157,4 @@ export async function findCharacterEntry(char: string): Promise<HanziEntry | nul
   if (!row) return null;
   const levelChars = await loadHskLevelChars(row[3]);
   return levelChars.find((c) => c.char === char) ?? null;
-}
-
-export async function loadEtymologyFamilies(): Promise<EtymologyFamily[]> {
-  if (etymologyCache) return etymologyCache;
-  etymologyCache = await fetchJson<EtymologyFamily[]>('etymology-families.json');
-  return etymologyCache;
-}
-
-export async function loadCultureCards(): Promise<CultureCard[]> {
-  if (cultureCardsCache) return cultureCardsCache;
-  cultureCardsCache = await fetchJson<CultureCard[]>('culture-cards.json');
-  return cultureCardsCache;
-}
-
-export async function loadAssemblyPuzzles(): Promise<AssemblyPuzzle[]> {
-  if (assemblyPuzzlesCache) return assemblyPuzzlesCache;
-  assemblyPuzzlesCache = await fetchJson<AssemblyPuzzle[]>('assembly-puzzles.json');
-  return assemblyPuzzlesCache;
-}
-
-export async function loadPictureQuizItems(): Promise<PictureQuizItem[]> {
-  if (pictureQuizCache) return pictureQuizCache;
-  pictureQuizCache = await fetchJson<PictureQuizItem[]>('picture-quiz.json');
-  return pictureQuizCache;
 }

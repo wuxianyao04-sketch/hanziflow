@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SkipForward } from 'lucide-react';
 
 interface OpeningSplashProps {
@@ -12,12 +12,28 @@ interface OpeningSplashProps {
 export function OpeningSplash({ onFinish }: OpeningSplashProps) {
   const [exiting, setExiting] = useState(false);
   const finishedRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
 
-  const completeOnce = () => {
+  const clearAllTimers = useCallback(() => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
+    }
+    timersRef.current = [];
+  }, []);
+
+  const completeOnce = useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
+    clearAllTimers();
     onFinish();
-  };
+  }, [clearAllTimers, onFinish]);
+
+  const handleSkip = useCallback(() => {
+    if (finishedRef.current) return;
+    setExiting(true);
+    clearAllTimers();
+    timersRef.current.push(window.setTimeout(completeOnce, 180));
+  }, [clearAllTimers, completeOnce]);
 
   useEffect(() => {
     const reduced =
@@ -28,30 +44,22 @@ export function OpeningSplash({ onFinish }: OpeningSplashProps) {
       return;
     }
 
-    const exitTimer = window.setTimeout(() => setExiting(true), 2100);
-    const doneTimer = window.setTimeout(completeOnce, 2550);
+    timersRef.current.push(
+      window.setTimeout(() => setExiting(true), 2100),
+      window.setTimeout(completeOnce, 2550),
+    );
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setExiting(true);
-        window.clearTimeout(exitTimer);
-        window.clearTimeout(doneTimer);
-        window.setTimeout(completeOnce, 180);
+        handleSkip();
       }
     };
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
-      window.clearTimeout(exitTimer);
-      window.clearTimeout(doneTimer);
+      clearAllTimers();
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [onFinish]);
-
-  const handleSkip = () => {
-    if (finishedRef.current) return;
-    setExiting(true);
-    window.setTimeout(completeOnce, 180);
-  };
+  }, [clearAllTimers, completeOnce, handleSkip]);
 
   return (
     <div

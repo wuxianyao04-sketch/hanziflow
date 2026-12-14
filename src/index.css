@@ -219,13 +219,13 @@
   100% { transform: scaleX(1); }
 }
 
-/* VisualSceneCanvas motion library (loaded once globally) */
+/* VisualSceneCanvas motion library (loaded once globally, GPU-friendly transform/opacity/dash) */
 @keyframes hfWave { 0% { transform: translateX(0); } 100% { transform: translateX(-28px); } }
 @keyframes hfFall { 0% { transform: translateY(-10px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
 @keyframes hfFlame { 0%, 100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.07) translateY(-2px); } }
-@keyframes hfSway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+@keyframes hfSway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 @keyframes hfFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@keyframes hfSteam { 0% { transform: translateY(6px); opacity: 0; } 50% { opacity: 0.7; } 100% { transform: translateY(-10px); opacity: 0; } }
+@keyframes hfSteam { 0% { transform: translateY(6px); opacity: 0; } 50% { opacity: 0.72; } 100% { transform: translateY(-10px); opacity: 0; } }
 @keyframes hfTrain { 0% { transform: translateX(-16px); } 100% { transform: translateX(16px); } }
 @keyframes hfPulse { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.07); opacity: 1; } }
 @keyframes hfDrift { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(7px); } }
@@ -233,6 +233,20 @@
 @keyframes hfRipple { 0% { transform: scale(0.78); opacity: 0.85; } 100% { transform: scale(1.42); opacity: 0; } }
 @keyframes hfSpinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 @keyframes hfBlink { 0%, 42%, 58%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.12); } }
+@keyframes hfGlint { 0%, 100% { opacity: 0.25; transform: translateX(-4px); } 50% { opacity: 0.95; transform: translateX(4px); } }
+@keyframes hfHop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-9px); } }
+@keyframes hfSnipA { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(5deg); } }
+@keyframes hfSnipB { 0%, 100% { transform: rotate(7deg); } 50% { transform: rotate(-5deg); } }
+@keyframes hfArrowUp { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-5px); } }
+@keyframes hfArrowDown { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(5px); } }
+@keyframes hfArrowLeft { 0%, 100% { transform: translateX(4px); } 50% { transform: translateX(-5px); } }
+@keyframes hfArrowRight { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(5px); } }
+@keyframes hfCompass { 0%, 100% { transform: rotate(-10deg); } 35% { transform: rotate(7deg); } 65% { transform: rotate(-3deg); } 82% { transform: rotate(0deg); } }
+@keyframes hfShake { 0%, 82%, 100% { transform: translateX(0); } 86% { transform: translateX(-2.5px); } 90% { transform: translateX(2.5px); } 94% { transform: translateX(-1.5px); } }
+@keyframes hfFlowDash { 0% { stroke-dashoffset: 32; } 100% { stroke-dashoffset: 0; } }
+@keyframes hfWag { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(14deg); } }
+@keyframes hfFlap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.68); } }
+@keyframes hfBreathe { 0%, 100% { transform: scale(0.97); } 50% { transform: scale(1.04); } }
 
 /* Full prefers-reduced-motion compliance */
 @media (prefers-reduced-motion: reduce) {

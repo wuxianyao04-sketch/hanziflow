@@ -40,35 +40,21 @@ function CultureMotifBanner({ card }: { card: CultureCard }) {
     fu: 'fu',
     spring: 'spring',
     tea: 'tea',
+    home: 'house',
     moon: 'moon',
     mountain: 'mountain',
+    jade: 'obj:jade',
   };
   if (sceneMap[card.motif]) {
     return <VisualSceneCanvas sceneKey={sceneMap[card.motif]!} compact />;
   }
   return (
-    <div className="flex h-32 w-full items-center justify-center overflow-hidden rounded-2xl border border-[#E4D9C8] bg-gradient-to-br from-[#FAF3E6] to-[#EFE5D3]">
-      {card.motif === 'home' && (
-        <svg viewBox="0 0 240 120" className="h-full w-full">
-          <path d="M54 62 L120 22 L186 62" fill="none" stroke="#8E261A" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-          <rect x="74" y="60" width="92" height="44" rx="4" fill="#FFFDF9" stroke="#7A5438" strokeWidth="3" />
-          <rect x="108" y="72" width="24" height="32" rx="3" fill="#B83B2A" opacity="0.85" />
-        </svg>
-      )}
-      {card.motif === 'harmony' && (
-        <svg viewBox="0 0 240 120" className="h-full w-full">
-          <circle cx="96" cy="60" r="30" fill="#2F6F5E" opacity="0.2" stroke="#2F6F5E" strokeWidth="2.5" />
-          <circle cx="144" cy="60" r="30" fill="#B83B2A" opacity="0.18" stroke="#B83B2A" strokeWidth="2.5" />
-          <text x="120" y="70" textAnchor="middle" fontFamily="'Kaiti SC','STKaiti',serif" fontSize="34" fontWeight="700" fill="#1F1D1A">和</text>
-        </svg>
-      )}
-      {card.motif === 'jade' && (
-        <svg viewBox="0 0 240 120" className="h-full w-full">
-          <circle cx="120" cy="60" r="36" fill="#2F6F5E" opacity="0.22" stroke="#2F6F5E" strokeWidth="5" />
-          <circle cx="120" cy="60" r="14" fill="#F9F6F0" stroke="#2F6F5E" strokeWidth="3" />
-          <path d="M120 12 L120 24" stroke="#B83B2A" strokeWidth="3" strokeLinecap="round" />
-        </svg>
-      )}
+    <div className="flex h-32 w-full items-center justify-center overflow-hidden rounded-[6px] border border-[#DDD6C8] bg-[#F3EFE8]">
+      <svg viewBox="0 0 240 120" className="h-full w-full">
+        <circle cx="96" cy="60" r="30" fill="#2F6F5E" opacity="0.2" stroke="#2F6F5E" strokeWidth="2.5" />
+        <circle cx="144" cy="60" r="30" fill="#B83B2A" opacity="0.18" stroke="#B83B2A" strokeWidth="2.5" />
+        <text x="120" y="70" textAnchor="middle" fontFamily="'Kaiti SC','STKaiti',serif" fontSize="34" fontWeight="700" fill="#1F1D1A">和</text>
+      </svg>
     </div>
   );
 }

@@ -181,15 +181,27 @@ export default function App() {
   // 2. Silent background warm-up of HSK 1 + search index after Home renders (non-blocking)
   useEffect(() => {
     if (!dataIndex || activeTab !== 'home') return;
+    let cancelled = false;
     const timer = window.setTimeout(() => {
       if (levelChars.length === 0) {
-        loadHskLevelChars(selectedLevel).then((chars) => setLevelChars(chars)).catch(() => {});
+        loadHskLevelChars(selectedLevel)
+          .then((chars) => {
+            if (!cancelled) setLevelChars(chars);
+          })
+          .catch(() => {});
       }
       if (searchIndex.length === 0) {
-        loadSearchIndex().then((sIdx) => setSearchIndex(sIdx)).catch(() => {});
+        loadSearchIndex()
+          .then((sIdx) => {
+            if (!cancelled) setSearchIndex(sIdx);
+          })
+          .catch(() => {});
       }
     }, 600);
-    return () => window.clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [dataIndex, activeTab, selectedLevel, levelChars.length, searchIndex.length]);
 
   // 3. On-demand load for Study tab (only current HSK level shard + compact search index)
