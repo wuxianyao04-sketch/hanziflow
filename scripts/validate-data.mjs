@@ -55,7 +55,7 @@ function isSupportedSceneKey(key) {
 const index = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'index.json'), 'utf8'));
 const searchIndex = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'search-index.json'), 'utf8'));
 const families = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'etymology-families.json'), 'utf8'));
-const cultureCards = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'culture-cards.json'), 'utf8'));
+const cultureGalleries = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'culture-galleries.json'), 'utf8'));
 const puzzles = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'assembly-puzzles.json'), 'utf8'));
 const picQuiz = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'picture-quiz.json'), 'utf8'));
 
@@ -125,6 +125,21 @@ for (const lvl of index.levels) {
       }
       assertLocalized(ex.translations, `${entry.char}.examples`, ex.zh);
     }
+
+    // Validate truthful formationProfile across all 3,000 characters
+    const fp = entry.formationProfile;
+    if (!fp || !fp.type || !Array.isArray(fp.components) || fp.components.length === 0) {
+      throw new Error(`Missing formationProfile on "${entry.char}"`);
+    }
+    if (fp.explanation) {
+      assertLocalized(fp.explanation, `${entry.char}.formationProfile.explanation`);
+      if (fp.explanation.zh && fp.explanation.zh.includes('\u00a0')) {
+        throw new Error(`Non-breaking space leaked in formationProfile.zh on "${entry.char}"`);
+      }
+    }
+    if (fp.semantic?.meaning) {
+      assertLocalized(fp.semantic.meaning, `${entry.char}.formationProfile.semantic`);
+    }
   }
 }
 
@@ -135,8 +150,38 @@ if (searchIndex.length !== totalCount) {
   throw new Error(`search-index.json length ${searchIndex.length} !== ${totalCount}`);
 }
 
-for (const card of cultureCards) {
-  if (!charSet.has(card.char)) throw new Error(`Culture card char "${card.char}" missing`);
+const galleryCharSet = new Set();
+let totalGalleryChars = 0;
+let gallery5StageLinks = 0;
+for (const gal of cultureGalleries) {
+  assertLocalized(gal.title, `gallery.${gal.id}.title`);
+  assertLocalized(gal.subtitle, `gallery.${gal.id}.subtitle`);
+  assertLocalized(gal.curatorialNote, `gallery.${gal.id}.curatorialNote`);
+  if (!charSet.has(gal.coverChar)) {
+    throw new Error(`Gallery "${gal.id}" coverChar "${gal.coverChar}" not in HSK 3.0`);
+  }
+  for (const item of gal.entries) {
+    totalGalleryChars += 1;
+    if (!charSet.has(item.char)) {
+      throw new Error(`Gallery "${gal.id}" entry "${item.char}" not in HSK 3.0`);
+    }
+    if (galleryCharSet.has(item.char)) {
+      throw new Error(`Duplicate gallery character "${item.char}" across culture galleries`);
+    }
+    galleryCharSet.add(item.char);
+    assertLocalized(item.meaning, `gallery.${gal.id}.${item.char}.meaning`);
+    assertLocalized(item.etymologyBrief, `gallery.${gal.id}.${item.char}.etymologyBrief`);
+    assertLocalized(item.cultureInsight, `gallery.${gal.id}.${item.char}.cultureInsight`);
+    if (item.idiom) {
+      assertLocalized(item.idiom.meaning, `gallery.${gal.id}.${item.char}.idiom`);
+    }
+    for (const rel of item.relatedChars) {
+      if (!charSet.has(rel)) {
+        throw new Error(`Gallery "${gal.id}.${item.char}" relatedChar "${rel}" not in HSK 3.0`);
+      }
+    }
+    if (item.etymologyFamilyId) gallery5StageLinks += 1;
+  }
 }
 for (const p of puzzles) {
   if (!charSet.has(p.targetChar)) throw new Error(`Assembly puzzle "${p.targetChar}" missing`);
@@ -166,5 +211,5 @@ for (const [sceneKey, count] of sceneUsageCount.entries()) {
 
 const totalEtyNodes = families.reduce((s, f) => s + f.nodes.length, 0);
 console.log(
-  `Validation v5.1 PASSED! chars=${totalCount}, visualScenes=${visualSceneChars} (${sceneUsageCount.size}/${exactSceneKeysInCanvas.size} distinct scenes), polyphones=${polyphoneCount}, examples=${totalExamples} (avg ${(totalExamples / totalCount).toFixed(2)}/char, >=2 examples: ${multiExampleChars}/${totalCount}), etymology=${families.length} families / ${totalEtyNodes} chars.`,
+  `Validation v6.0 PASSED! chars=${totalCount}, visualScenes=${visualSceneChars} (${sceneUsageCount.size}/${exactSceneKeysInCanvas.size} distinct scenes), polyphones=${polyphoneCount}, examples=${totalExamples} (avg ${(totalExamples / totalCount).toFixed(2)}/char, >=2 examples: ${multiExampleChars}/${totalCount}), etymology=${families.length} families / ${totalEtyNodes} chars, cultureGalleries=${cultureGalleries.length} galleries / ${totalGalleryChars} curated chars (${gallery5StageLinks} with 5-stage animation).`,
 );

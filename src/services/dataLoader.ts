@@ -1,8 +1,9 @@
 import type {
   AssemblyPuzzle,
-  CultureCard,
+  CultureGallery,
   DataIndex,
   EtymologyFamily,
+  FormationProfile,
   HanziEntry,
   HskLevel,
   LocalizedText,
@@ -28,6 +29,41 @@ function hydrateLoc(raw: Partial<LocalizedText> | undefined, fallbackZh = ''): L
     ja: raw?.ja || en,
     ko: raw?.ko || en,
     th: raw?.th || en,
+  };
+}
+
+function hydrateFormationProfile(raw: FormationProfile | undefined): FormationProfile | undefined {
+  if (!raw) return undefined;
+  return {
+    ...raw,
+    semantic: raw.semantic
+      ? {
+          ...raw.semantic,
+          meaning: hydrateLoc(raw.semantic.meaning, raw.semantic.component),
+        }
+      : undefined,
+    explanation: raw.explanation ? hydrateLoc(raw.explanation) : undefined,
+  };
+}
+
+function hydrateGallery(raw: CultureGallery): CultureGallery {
+  return {
+    ...raw,
+    title: hydrateLoc(raw.title),
+    subtitle: hydrateLoc(raw.subtitle),
+    curatorialNote: hydrateLoc(raw.curatorialNote),
+    entries: raw.entries.map((item) => ({
+      ...item,
+      meaning: hydrateLoc(item.meaning, item.char),
+      etymologyBrief: hydrateLoc(item.etymologyBrief),
+      cultureInsight: hydrateLoc(item.cultureInsight),
+      idiom: item.idiom
+        ? {
+            ...item.idiom,
+            meaning: hydrateLoc(item.idiom.meaning, item.idiom.phrase),
+          }
+        : undefined,
+    })),
   };
 }
 
@@ -63,6 +99,7 @@ function hydrateEntry(raw: HanziEntry): HanziEntry {
     confusableTip: raw.confusableTip ? hydrateLoc(raw.confusableTip) : undefined,
     phoneticTip: raw.phoneticTip ? hydrateLoc(raw.phoneticTip) : undefined,
     compositionHint: raw.compositionHint ? hydrateLoc(raw.compositionHint) : undefined,
+    formationProfile: hydrateFormationProfile(raw.formationProfile),
   };
 }
 
@@ -104,9 +141,10 @@ export const loadEtymologyFamilies = createCachedLoader(() =>
   fetchJson<EtymologyFamily[]>('etymology-families.json'),
 );
 
-export const loadCultureCards = createCachedLoader(() =>
-  fetchJson<CultureCard[]>('culture-cards.json'),
-);
+export const loadCultureGalleries = createCachedLoader(async () => {
+  const rawList = await fetchJson<CultureGallery[]>('culture-galleries.json');
+  return rawList.map(hydrateGallery);
+});
 
 export const loadAssemblyPuzzles = createCachedLoader(() =>
   fetchJson<AssemblyPuzzle[]>('assembly-puzzles.json'),

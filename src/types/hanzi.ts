@@ -40,15 +40,61 @@ export interface SituationalDialogue {
   lines: DialogueLine[];
 }
 
-export interface CultureCard {
-  id: string;
+export type CultureRealm = 'nature' | 'living' | 'society' | 'spirit';
+
+export type HanziFormationType =
+  | 'pictograph'
+  | 'ideograph'
+  | 'compound'
+  | 'phono-semantic'
+  | 'structural';
+
+export interface CultureIdiom {
+  phrase: string;
+  pinyin: string;
+  meaning: LocalizedText;
+}
+
+export interface CultureGalleryEntry {
   char: string;
   pinyin: string;
-  motif: 'fu' | 'spring' | 'tea' | 'home' | 'harmony' | 'moon' | 'mountain' | 'jade';
-  theme: LocalizedText;
+  meaning: LocalizedText;
+  formation: HanziFormationType;
+  components: string[];
+  etymologyBrief: LocalizedText;
+  cultureInsight: LocalizedText;
+  idiom?: CultureIdiom;
+  relatedChars: string[];
+  etymologyFamilyId?: string;
+  visualSceneKey?: string;
+}
+
+export interface CultureGallery {
+  id: string;
+  realm: CultureRealm;
+  coverChar: string;
+  accentColor: string;
   title: LocalizedText;
-  summary: LocalizedText;
-  customNote: LocalizedText;
+  subtitle: LocalizedText;
+  curatorialNote: LocalizedText;
+  entries: CultureGalleryEntry[];
+}
+
+export interface FormationProfile {
+  type: HanziFormationType;
+  structure?: string;
+  structureEn?: string;
+  components: string[];
+  semantic?: {
+    component: string;
+    rootChar?: string;
+    meaning: LocalizedText;
+  };
+  phonetic?: {
+    component: string;
+    pinyin?: string;
+  };
+  explanation?: LocalizedText;
 }
 
 export interface AssemblyPuzzle {
@@ -88,8 +134,10 @@ export interface HanziEntry {
   phoneticConfusables?: string[];
   phoneticTip?: LocalizedText;
   compositionHint?: LocalizedText;
+  formationProfile?: FormationProfile;
   visualSceneKey?: string;
   etymologyFamilyId?: string;
+  cultureGalleryId?: string;
   audioUrl?: string;
 }
 
@@ -148,6 +196,8 @@ export interface DataIndex {
   totalLoadedChars: number;
   etymologyFamilyCount?: number;
   etymologyNodeCount?: number;
+  cultureGalleryCount?: number;
+  cultureCharCount?: number;
   levels: HskLevelMeta[];
 }
 

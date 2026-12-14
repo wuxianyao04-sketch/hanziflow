@@ -47,6 +47,7 @@ interface StudyModuleProps {
   onSelectLevel: (level: HskLevel) => void;
   onSelectChar: (char: string, targetLevel?: HskLevel) => void;
   language: LangCode;
+  uiLang: LangCode;
   userState: UserLearningState;
   onToggleVocab: (char: string) => void;
   onToggleLearned: (char: string) => void;
@@ -56,7 +57,10 @@ interface StudyModuleProps {
     next: SectionReviewRecord | null,
   ) => void;
   onClearAllSectionReviews: () => void;
-  onOpenEtymology: (familyId: string, char: string) => void;
+  onOpenEtymology: (
+    char: string,
+    options?: { galleryId?: string; familyId?: string },
+  ) => void;
   onGoToQuiz: () => void;
   mobileFocusToken?: number;
   t: UiDictionary;
@@ -76,6 +80,7 @@ export function StudyModule({
   onSelectLevel,
   onSelectChar,
   language,
+  uiLang,
   userState,
   onToggleVocab,
   onToggleLearned,
@@ -783,23 +788,114 @@ export function StudyModule({
                     </div>
                   )}
 
-                  {activeEntry.compositionHint && !activeEntry.visualSceneKey && (
+                  {activeEntry.formationProfile && (
+                    <div className="space-y-2.5 border-t border-[#DDD6C8] pt-3.5 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-[#4F5752]">
+                          {uiLang === 'zh' ? '造字法与构字溯源' : 'Formation & Structure'}
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="rounded-[4px] border border-[#1F4E43]/30 bg-[#1F4E43]/8 px-2 py-0.5 text-[11px] font-semibold text-[#163A32]">
+                            {activeEntry.formationProfile.type === 'structural'
+                              ? uiLang === 'zh'
+                                ? '现代构字'
+                                : 'Structural'
+                              : t.etymology.formations[activeEntry.formationProfile.type]}
+                          </span>
+                          {activeEntry.formationProfile.structure && (
+                            <span className="rounded-[4px] border border-[#DDD6C8] bg-[#F3EFE8] px-2 py-0.5 text-[11px] text-[#4F5752]">
+                              {uiLang === 'zh'
+                                ? activeEntry.formationProfile.structure
+                                : activeEntry.formationProfile.structureEn ?? activeEntry.formationProfile.structure}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {activeEntry.formationProfile.explanation && (
+                        <p className="leading-relaxed text-[#1A1D1B]">
+                          {activeEntry.formationProfile.explanation[language]}
+                        </p>
+                      )}
+
+                      {(activeEntry.formationProfile.semantic || activeEntry.formationProfile.phonetic) && (
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                          {activeEntry.formationProfile.semantic && (
+                            <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#DDD6C8] bg-[#F3EFE8] px-2 py-1 text-[11px] text-[#1A1D1B]">
+                              <span className="font-semibold text-[#1F4E43]">
+                                {uiLang === 'zh' ? '形旁' : 'Meaning'}
+                              </span>
+                              <span className="font-hanzi text-sm font-bold">
+                                {activeEntry.formationProfile.semantic.component}
+                              </span>
+                              <span className="text-[#4F5752]">
+                                {activeEntry.formationProfile.semantic.meaning[language]}
+                              </span>
+                              {activeEntry.formationProfile.semantic.rootChar && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onOpenEtymology(activeEntry.formationProfile!.semantic!.rootChar!)
+                                  }
+                                  className="ml-0.5 font-semibold text-[#1F4E43] underline underline-offset-2 hover:text-[#163A32]"
+                                >
+                                  {uiLang === 'zh'
+                                    ? `溯源「${activeEntry.formationProfile.semantic.rootChar}」`
+                                    : `Trace ${activeEntry.formationProfile.semantic.rootChar}`}
+                                </button>
+                              )}
+                            </span>
+                          )}
+                          {activeEntry.formationProfile.phonetic && (
+                            <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#DDD6C8] bg-[#F3EFE8] px-2 py-1 text-[11px] text-[#1A1D1B]">
+                              <span className="font-semibold text-[#264573]">
+                                {uiLang === 'zh' ? '声旁' : 'Sound'}
+                              </span>
+                              <span className="font-hanzi text-sm font-bold">
+                                {activeEntry.formationProfile.phonetic.component}
+                              </span>
+                              {activeEntry.formationProfile.phonetic.pinyin && (
+                                <span translate="no" className="text-[#4F5752]">
+                                  {activeEntry.formationProfile.phonetic.pinyin}
+                                </span>
+                              )}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {!activeEntry.formationProfile && activeEntry.compositionHint && !activeEntry.visualSceneKey && (
                     <div className="flex items-start gap-2 border-t border-[#DDD6C8] pt-2.5 text-xs text-[#4F5752]">
                       <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1F4E43]" aria-hidden="true" />
                       <span className="break-words">{activeEntry.compositionHint[language]}</span>
                     </div>
                   )}
 
-                  {activeEntry.etymologyFamilyId && (
+                  {(activeEntry.cultureGalleryId || activeEntry.etymologyFamilyId) && (
                     <button
                       type="button"
                       onClick={() =>
-                        onOpenEtymology(activeEntry.etymologyFamilyId!, activeEntry.char)
+                        onOpenEtymology(activeEntry.char, {
+                          galleryId: activeEntry.cultureGalleryId,
+                          familyId: activeEntry.etymologyFamilyId,
+                        })
                       }
                       className="hf-btn inline-flex w-full items-center justify-center gap-2 rounded-[6px] border border-[#1F4E43] bg-[#1F4E43]/8 px-3 py-2 text-xs font-semibold text-[#163A32] hover:bg-[#1F4E43] hover:text-[#FAF8F3]"
                     >
                       <Compass className="h-4 w-4" aria-hidden="true" />
-                      <span>{t.study.viewEtymology}</span>
+                      <span>
+                        {activeEntry.cultureGalleryId && activeEntry.etymologyFamilyId
+                          ? uiLang === 'zh'
+                            ? '查看文化微展厅与五体演变'
+                            : 'Open Culture Gallery & 5-Stage Evolution'
+                          : activeEntry.cultureGalleryId
+                            ? uiLang === 'zh'
+                              ? '进入传统文化微展厅'
+                              : 'Explore in Culture Gallery'
+                            : t.study.viewEtymology}
+                      </span>
                     </button>
                   )}
                 </div>
@@ -1241,16 +1337,19 @@ export function StudyModule({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {activeEntry.etymologyFamilyId && (
+                  {(activeEntry.cultureGalleryId || activeEntry.etymologyFamilyId || activeEntry.formationProfile) && (
                     <button
                       type="button"
                       onClick={() =>
-                        onOpenEtymology(activeEntry.etymologyFamilyId!, activeEntry.char)
+                        onOpenEtymology(activeEntry.char, {
+                          galleryId: activeEntry.cultureGalleryId,
+                          familyId: activeEntry.etymologyFamilyId,
+                        })
                       }
                       className="hf-btn inline-flex items-center gap-1 rounded-[6px] border border-[#1F4E43]/30 bg-[#1F4E43]/8 px-3 py-2 text-xs font-semibold text-[#163A32] hover:bg-[#1F4E43] hover:text-[#FAF8F3]"
                     >
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>探字源</span>
+                      <span>{activeEntry.cultureGalleryId ? '探文化字源' : '探字源'}</span>
                     </button>
                   )}
                   <button

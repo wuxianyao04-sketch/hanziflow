@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type {
   AppTab,
   AssemblyPuzzle,
-  CultureCard,
+  CultureGallery,
   DataIndex,
   EtymologyFamily,
   HanziEntry,
@@ -27,7 +27,7 @@ import {
   findCharacterEntry,
   loadAssemblyPuzzles,
   loadCoreFeaturedChars,
-  loadCultureCards,
+  loadCultureGalleries,
   loadDataIndex,
   loadEtymologyFamilies,
   loadHskLevelChars,
@@ -100,7 +100,7 @@ export default function App() {
   const [searchIndex, setSearchIndex] = useState<SearchIndexRow[]>([]);
 
   const [etymologyFamilies, setEtymologyFamilies] = useState<EtymologyFamily[]>([]);
-  const [cultureCards, setCultureCards] = useState<CultureCard[]>([]);
+  const [cultureGalleries, setCultureGalleries] = useState<CultureGallery[]>([]);
   const [assemblyPuzzles, setAssemblyPuzzles] = useState<AssemblyPuzzle[]>([]);
   const [pictureQuizItems, setPictureQuizItems] = useState<PictureQuizItem[]>([]);
 
@@ -109,9 +109,11 @@ export default function App() {
   selectedStudyCharRef.current = selectedStudyChar;
   const [mobileFocusToken, setMobileFocusToken] = useState<number>(0);
   const [etymologyTarget, setEtymologyTarget] = useState<{
+    galleryId: string | null;
     familyId: string | null;
     char: string | null;
-  }>({ familyId: null, char: null });
+    token: number;
+  }>({ galleryId: null, familyId: null, char: null, token: 0 });
 
   const [loadError, setLoadError] = useState<string | null>(null);
   const [studyLoading, setStudyLoading] = useState(false);
@@ -233,17 +235,22 @@ export default function App() {
     };
   }, [dataIndex, activeTab, selectedLevel]);
 
-  // 4. On-demand load for Etymology tab
+  // 4. On-demand load for Etymology tab (galleries + 5-stage families + compact 3,000-char search index)
   useEffect(() => {
     if (!dataIndex || activeTab !== 'etymology') return;
-    if (etymologyFamilies.length > 0 && cultureCards.length > 0) return;
+    if (etymologyFamilies.length > 0 && cultureGalleries.length > 0 && searchIndex.length > 0) return;
     let cancelled = false;
     setEtymologyLoading(true);
-    Promise.all([loadEtymologyFamilies(), loadCultureCards()])
-      .then(([fams, culture]) => {
+    Promise.all([
+      etymologyFamilies.length > 0 ? Promise.resolve(etymologyFamilies) : loadEtymologyFamilies(),
+      cultureGalleries.length > 0 ? Promise.resolve(cultureGalleries) : loadCultureGalleries(),
+      searchIndex.length > 0 ? Promise.resolve(searchIndex) : loadSearchIndex(),
+    ])
+      .then(([fams, galleries, sIdx]) => {
         if (cancelled) return;
         setEtymologyFamilies(fams);
-        setCultureCards(culture);
+        setCultureGalleries(galleries);
+        if (searchIndex.length === 0) setSearchIndex(sIdx);
       })
       .catch((err) => {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load etymology');
@@ -254,7 +261,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [dataIndex, activeTab, etymologyFamilies.length, cultureCards.length]);
+  }, [dataIndex, activeTab, etymologyFamilies.length, cultureGalleries.length, searchIndex.length]);
 
   // 5. On-demand load for Quiz & Vocab tab
   useEffect(() => {
@@ -318,14 +325,21 @@ export default function App() {
   const handleSelectChar = useCallback(
     (char: string, targetLevel?: HskLevel) => {
       setSelectedStudyChar(char);
-      if (targetLevel && targetLevel !== selectedLevel) {
-        setSelectedLevel(targetLevel);
+      const resolvedLevel =
+        targetLevel ??
+        charMap.get(char)?.hskLevel ??
+        searchIndex.find((r) => r[0] === char)?.[3];
+      if (resolvedLevel && resolvedLevel !== selectedLevel) {
+        setSelectedLevel(resolvedLevel);
       }
       if (!charMap.has(char)) {
         findCharacterEntry(char)
           .then((found) => {
             if (found) {
               setExtraResolvedMap((prev) => ({ ...prev, [found.char]: found }));
+              if (!resolvedLevel && found.hskLevel !== selectedLevel) {
+                setSelectedLevel(found.hskLevel);
+              }
             }
           })
           .catch(() => {
@@ -333,7 +347,7 @@ export default function App() {
           });
       }
     },
-    [charMap, selectedLevel],
+    [charMap, searchIndex, selectedLevel],
   );
 
   // Unified quiz pool combining core featured + currently loaded level chars
@@ -479,8 +493,16 @@ export default function App() {
     }));
   };
 
-  const handleOpenEtymology = (familyId: string, char: string) => {
-    setEtymologyTarget({ familyId, char });
+  const handleOpenEtymology = (
+    char: string,
+    options?: { galleryId?: string; familyId?: string },
+  ) => {
+    setEtymologyTarget((prev) => ({
+      galleryId: options?.galleryId ?? null,
+      familyId: options?.familyId ?? null,
+      char,
+      token: prev.token + 1,
+    }));
     navigateTab('etymology');
   };
 
@@ -580,6 +602,14 @@ export default function App() {
                     ? etymologyFamilies.reduce((sum, f) => sum + f.nodes.length, 0)
                     : dataIndex.etymologyNodeCount || 73
                 }
+                cultureGalleryCount={
+                  cultureGalleries.length || dataIndex.cultureGalleryCount || 12
+                }
+                cultureCharCount={
+                  cultureGalleries.length > 0
+                    ? cultureGalleries.reduce((sum, g) => sum + g.entries.length, 0)
+                    : dataIndex.cultureCharCount || 192
+                }
                 userState={userState}
                 onNavigate={navigateTab}
                 onSelectHskLevelFromHome={handleSelectHskLevelFromHome}
@@ -607,6 +637,7 @@ export default function App() {
                     onSelectLevel={setSelectedLevel}
                     onSelectChar={handleSelectChar}
                     language={userState.language}
+                    uiLang={effectiveUiLang}
                     userState={userState}
                     onToggleVocab={handleToggleVocab}
                     onToggleLearned={handleToggleLearned}
@@ -623,15 +654,16 @@ export default function App() {
 
             {activeTab === 'etymology' && (
               <Suspense fallback={<SectionSpinner label="正在进入字源探索…" />}>
-                {etymologyLoading || etymologyFamilies.length === 0 ? (
-                  <SectionSpinner label="正在加载 16 大字源家族与五体演变图谱…" />
+                {etymologyLoading || cultureGalleries.length === 0 ? (
+                  <SectionSpinner label="正在加载 12 大文化微展厅与五体演变图谱…" />
                 ) : (
                   <EtymologyModule
                     families={etymologyFamilies}
-                    cultureCards={cultureCards}
-                    initialFamilyId={etymologyTarget.familyId}
-                    initialChar={etymologyTarget.char}
+                    galleries={cultureGalleries}
+                    searchIndex={searchIndex}
+                    target={etymologyTarget}
                     language={userState.language}
+                    uiLang={effectiveUiLang}
                     onJumpToStudy={handleJumpToStudy}
                     t={t}
                   />

@@ -10,6 +10,8 @@ import { PART6_FEATURED } from './data-parts/part6_featured.mjs';
 import { CONFUSABLE_GROUPS } from './data-parts/confusables.mjs';
 import { ETYMOLOGY_FAMILIES } from './data-parts/etymology.mjs';
 import { EXTRA_ETYMOLOGY_FAMILIES, EXTRA_FAMILY_NODES } from './data-parts/etymology_extra.mjs';
+import { CULTURE_GALLERIES } from './data-parts/culture_galleries.mjs';
+import { IDC_STRUCTURE_MAP, SEMANTIC_RADICAL_META } from './data-parts/semantic_radicals.mjs';
 import { cleanWordPinyin, createDictionaryEngine } from './data-parts/dictionary_engine.mjs';
 import { createSentenceEngine } from './data-parts/sentence_engine.mjs';
 import {
@@ -23,7 +25,6 @@ import { loc, stripTone } from './data-parts/helpers.mjs';
 import {
   ASSEMBLY_PUZZLES,
   CHAR_DIALOGUES,
-  CULTURE_CARDS,
   PHONETIC_CONFUSABLES,
   PICTURE_QUIZ_ITEMS,
   SCENE_THEMES,
@@ -192,10 +193,163 @@ const enrichedFamilies = combinedFamilies.map((fam) => ({
 }));
 
 const etymologyMap = new Map();
+const etymologyNodeMap = new Map();
 for (const fam of enrichedFamilies) {
   for (const node of fam.nodes) {
     if (!etymologyMap.has(node.char)) etymologyMap.set(node.char, fam.id);
+    if (!etymologyNodeMap.has(node.char)) etymologyNodeMap.set(node.char, node);
   }
+}
+
+const galleryByChar = new Map();
+const galleryEntryByChar = new Map();
+for (const gal of CULTURE_GALLERIES) {
+  for (const item of gal.entries) {
+    galleryByChar.set(item.char, gal.id);
+    galleryEntryByChar.set(item.char, item);
+  }
+}
+
+const CLASSIC_IDEOGRAPHS = new Set(['一', '二', '三', '上', '下', '本', '末', '甘', '刃', '寸', '亦', '凶', '旦', '天', '中']);
+const IDC_CHARS = new Set(Object.keys(IDC_STRUCTURE_MAP));
+
+function cleanHintText(raw) {
+  return (raw || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function buildFormationProfile(ch, mmah, all3000Map) {
+  const curatedGal = galleryEntryByChar.get(ch);
+  const curatedEty = etymologyNodeMap.get(ch);
+  const rawDec = (mmah?.decomposition || '').replace(/？/g, '');
+  const firstSym = [...rawDec][0] || '';
+  const structInfo = IDC_STRUCTURE_MAP[firstSym] ?? { zh: '独体字', en: 'Single-Body' };
+
+  const parsedComponents = [];
+  for (const sym of [...rawDec]) {
+    if (IDC_CHARS.has(sym) || sym === '？' || !sym.trim()) continue;
+    if (!parsedComponents.includes(sym)) parsedComponents.push(sym);
+  }
+  const components =
+    curatedGal?.components?.length
+      ? curatedGal.components
+      : curatedEty?.components?.length
+        ? curatedEty.components
+        : parsedComponents.length > 0
+          ? parsedComponents.slice(0, 4)
+          : [ch];
+
+  let type = curatedGal?.formation || curatedEty?.formation;
+  if (!type) {
+    const rawType = mmah?.etymology?.type;
+    if (CLASSIC_IDEOGRAPHS.has(ch)) type = 'ideograph';
+    else if (rawType === 'pictographic') type = 'pictograph';
+    else if (rawType === 'ideographic') type = 'compound';
+    else if (rawType === 'pictophonetic') type = 'phono-semantic';
+    else type = 'structural';
+  }
+
+  const profile = {
+    type,
+    structure: structInfo.zh,
+    structureEn: structInfo.en,
+    components,
+  };
+
+  const rawHint = cleanHintText(mmah?.etymology?.hint);
+  const semComp = mmah?.etymology?.semantic;
+  const phonComp = mmah?.etymology?.phonetic;
+  const isVisibleInChar = (sym) => Boolean(sym && (rawDec.includes(sym) || components.includes(sym)));
+
+  if (semComp && (isVisibleInChar(semComp) || SEMANTIC_RADICAL_META[semComp])) {
+    const meta = SEMANTIC_RADICAL_META[semComp];
+    const semEntry = all3000Map.get(semComp);
+    const shortSemZh = semEntry?.meanings?.zh
+      ? semEntry.meanings.zh.replace(/^[①②③④⑤\s]+/, '').replace(/[（(][^）)]*[）)]/g, '').split(/[；;，,。：]/)[0].trim().slice(0, 8)
+      : '';
+    const zhMeaning = meta?.zh || shortSemZh || `「${semComp}」义符`;
+    const enMeaning = meta?.en || rawHint || (semEntry ? semEntry.meanings.en.split(/[;]/)[0] : semComp);
+    const candidateRoot = meta?.rootChar || (all3000Map.has(semComp) ? semComp : undefined);
+    profile.semantic = {
+      component: semComp,
+      ...(candidateRoot && candidateRoot !== ch && all3000Map.has(candidateRoot) ? { rootChar: candidateRoot } : {}),
+      meaning: { zh: zhMeaning, en: enMeaning },
+    };
+  }
+
+  if (phonComp && isVisibleInChar(phonComp)) {
+    const phonEntry = all3000Map.get(phonComp);
+    const phonMmah = mmahMap.get(phonComp);
+    const phonWord = wordDict.get(phonComp);
+    const rawPy = phonEntry?.pinyin || phonMmah?.pinyin?.[0] || phonWord?.pinyin || '';
+    const cleanedPy = cleanWordPinyin(rawPy, phonComp);
+    profile.phonetic = {
+      component: phonComp,
+      ...(cleanedPy && cleanedPy !== phonComp ? { pinyin: cleanedPy } : {}),
+    };
+  }
+
+  // Helper: concise, clean Chinese gloss for a visible component (never raw numbered dictionary strings)
+  const shortCompZh = (c) => {
+    if (SEMANTIC_RADICAL_META[c]?.zh) return SEMANTIC_RADICAL_META[c].zh;
+    const raw = all3000Map.get(c)?.meanings?.zh;
+    if (!raw) return '';
+    const cleaned = raw
+      .replace(/^[①②③④⑤\s]+/, '')
+      .replace(/[（(][^）)]*[）)]/g, '')
+      .split(/[；;，,。：]/)[0]
+      .trim();
+    return cleaned.length > 0 && cleaned.length <= 6 ? cleaned : '';
+  };
+
+  // Truthful, non-fabricated bilingual formation summary (zero raw English in zh, zero invented cultural myths)
+  if (curatedGal) {
+    profile.explanation = curatedGal.etymologyBrief;
+  } else if (curatedEty) {
+    profile.explanation = { zh: curatedEty.story.zh, en: curatedEty.story.en };
+  } else if (type === 'phono-semantic' && profile.semantic && profile.phonetic) {
+    const pyStr = profile.phonetic.pinyin ? `（${profile.phonetic.pinyin}）` : '';
+    const pyEn = profile.phonetic.pinyin ? ` (${profile.phonetic.pinyin})` : '';
+    profile.explanation = {
+      zh: `形声字（${structInfo.zh}）：形旁「${profile.semantic.component}」表“${profile.semantic.meaning.zh}”相关语义，声旁「${profile.phonetic.component}」${pyStr}提示读音线索。`,
+      en: `Phono-semantic (${structInfo.en}): semantic ${profile.semantic.component} signals “${profile.semantic.meaning.en}”, while phonetic ${profile.phonetic.component}${pyEn} gives a pronunciation cue.`,
+    };
+  } else if (type === 'phono-semantic' && profile.semantic) {
+    profile.explanation = {
+      zh: `形声字（${structInfo.zh}）：形旁「${profile.semantic.component}」提示“${profile.semantic.meaning.zh}”相关语义（现代字形历经简化演变）。`,
+      en: `Phono-semantic (${structInfo.en}): semantic ${profile.semantic.component} relates to “${profile.semantic.meaning.en}” (modern simplified form).`,
+    };
+  } else if (type === 'pictograph' || type === 'ideograph') {
+    const typeLabelZh = type === 'pictograph' ? '象形字' : '指事字';
+    const typeLabelEn = type === 'pictograph' ? 'Pictograph' : 'Ideograph';
+    profile.explanation = {
+      zh: `${typeLabelZh}（${structInfo.zh}）：由早期具体物象或指示符号演变定型，可结合字形轮廓整体识记。`,
+      en: rawHint
+        ? `${typeLabelEn} (${structInfo.en}): ${rawHint}.`
+        : `${typeLabelEn} (${structInfo.en}) evolved from an early visual form.`,
+    };
+  } else if (type === 'compound') {
+    const compNotesZh = components
+      .map((c) => {
+        const m = shortCompZh(c);
+        return m ? `「${c}」（${m}）` : `「${c}」`;
+      })
+      .slice(0, 3);
+    const zhText =
+      components.length >= 2
+        ? `会意字（${structInfo.zh}）：由${compNotesZh.join('与')}组合构意。`
+        : `会意字（${structInfo.zh}）：由古文字部件会合表意演变而来。`;
+    const enText = rawHint
+      ? `Compound (${structInfo.en}): ${rawHint}.`
+      : `Compound (${structInfo.en}) combining ${components.join(' + ')}.`;
+    profile.explanation = { zh: zhText, en: enText };
+  } else {
+    profile.explanation = {
+      zh: `${structInfo.zh}：由部件 ${components.map((c) => `「${c}」`).join(' + ')} 组合而成，建议按现代部件结构拆分识记。`,
+      en: `${structInfo.en} composed of ${components.join(' + ')} — best learned through its modern component structure.`,
+    };
+  }
+
+  return profile;
 }
 
 function cleanDefinition(def) {
@@ -358,6 +512,22 @@ function compactEntryForDisk(entry) {
   if (entry.confusableTip) out.confusableTip = compactLoc(entry.confusableTip);
   if (entry.phoneticTip) out.phoneticTip = compactLoc(entry.phoneticTip);
   if (entry.compositionHint) out.compositionHint = compactLoc(entry.compositionHint);
+  if (entry.formationProfile) {
+    out.formationProfile = {
+      ...entry.formationProfile,
+      ...(entry.formationProfile.semantic
+        ? {
+            semantic: {
+              ...entry.formationProfile.semantic,
+              meaning: compactLoc(entry.formationProfile.semantic.meaning),
+            },
+          }
+        : {}),
+      ...(entry.formationProfile.explanation
+        ? { explanation: compactLoc(entry.formationProfile.explanation) }
+        : {}),
+    };
+  }
   return out;
 }
 
@@ -411,6 +581,7 @@ for (const line of csvLines) {
     };
   }
   if (etymologyMap.has(ch)) entry.etymologyFamilyId = etymologyMap.get(ch);
+  if (galleryByChar.has(ch)) entry.cultureGalleryId = galleryByChar.get(ch);
 
   levelBuckets[lvlNum].push(entry);
   all3000Map.set(ch, entry);
@@ -447,7 +618,21 @@ for (const entry of allEntriesList) {
   }
   if ((entry.pronunciations?.length ?? 0) >= 2) polyphoneCount += 1;
   totalExampleCount += entry.examples?.length ?? 0;
+  entry.formationProfile = buildFormationProfile(entry.char, mmahMap.get(entry.char), all3000Map);
 }
+
+// Hydrate & cross-link the 12 Culture Galleries with 5-stage evolution families & visual scenes
+const enrichedGalleries = CULTURE_GALLERIES.map((gal) => ({
+  ...gal,
+  entries: gal.entries.map((item) => {
+    const hskEntry = all3000Map.get(item.char);
+    return {
+      ...item,
+      ...(etymologyMap.has(item.char) ? { etymologyFamilyId: etymologyMap.get(item.char) } : {}),
+      ...(hskEntry?.visualSceneKey ? { visualSceneKey: hskEntry.visualSceneKey } : {}),
+    };
+  }),
+}));
 
 // 4. Write 7 chunked compact level files + compact global search index + core featured shard
 const levelFiles = {
@@ -473,7 +658,7 @@ const coreBundleSet = new Set([
   ...CONFUSABLE_GROUPS.flatMap((g) => g.chars),
   ...PHONETIC_CONFUSABLES.flatMap((g) => g.chars),
   ...SCENE_THEMES.flatMap((s) => s.chars),
-  ...CULTURE_CARDS.map((c) => c.char),
+  ...enrichedGalleries.flatMap((g) => g.entries.map((e) => e.char)),
   ...ASSEMBLY_PUZZLES.map((p) => p.targetChar),
   ...PICTURE_QUIZ_ITEMS.flatMap((p) => [p.targetChar, ...p.options]),
   ...enrichedFamilies.flatMap((f) => f.nodes.map((n) => n.char)),
@@ -504,14 +689,17 @@ fs.writeFileSync(path.join(DATA_OUT, 'search-index.json'), JSON.stringify(search
 
 const totalLoaded = Object.values(levelBuckets).reduce((s, arr) => s + arr.length, 0);
 const totalEtyNodes = enrichedFamilies.reduce((s, f) => s + f.nodes.length, 0);
+const totalCultureChars = enrichedGalleries.reduce((s, g) => s + g.entries.length, 0);
 
 const dataIndex = {
-  version: '5.0.0',
+  version: '6.0.0',
   standard: 'HSK 3.0 (《国际中文教育中文水平等级标准》GF0025-2021)',
   totalTargetChars: 3000,
   totalLoadedChars: totalLoaded,
   etymologyFamilyCount: enrichedFamilies.length,
   etymologyNodeCount: totalEtyNodes,
+  cultureGalleryCount: enrichedGalleries.length,
+  cultureCharCount: totalCultureChars,
   levels: [
     { level: 1, label: 'HSK 1', totalStandardCount: 300, loadedCount: levelBuckets[1].length, status: 'ready', dataFile: 'hsk-1.json' },
     { level: 2, label: 'HSK 2', totalStandardCount: 300, loadedCount: levelBuckets[2].length, status: 'ready', dataFile: 'hsk-2.json' },
@@ -525,11 +713,13 @@ const dataIndex = {
 
 fs.writeFileSync(path.join(DATA_OUT, 'index.json'), JSON.stringify(dataIndex), 'utf8');
 fs.writeFileSync(path.join(DATA_OUT, 'etymology-families.json'), JSON.stringify(enrichedFamilies), 'utf8');
-fs.writeFileSync(path.join(DATA_OUT, 'culture-cards.json'), JSON.stringify(CULTURE_CARDS), 'utf8');
+fs.writeFileSync(path.join(DATA_OUT, 'culture-galleries.json'), JSON.stringify(enrichedGalleries), 'utf8');
+const legacyCulturePath = path.join(DATA_OUT, 'culture-cards.json');
+if (fs.existsSync(legacyCulturePath)) fs.unlinkSync(legacyCulturePath);
 fs.writeFileSync(path.join(DATA_OUT, 'assembly-puzzles.json'), JSON.stringify(ASSEMBLY_PUZZLES), 'utf8');
 fs.writeFileSync(path.join(DATA_OUT, 'picture-quiz.json'), JSON.stringify(PICTURE_QUIZ_ITEMS), 'utf8');
 
-console.log(`Built v5.0 HSK 3.0 dataset: ${totalLoaded} chars across Levels 1–9!`);
+console.log(`Built v6.0 HSK 3.0 dataset: ${totalLoaded} chars across Levels 1–9, ${enrichedGalleries.length} culture galleries (${totalCultureChars} curated chars)!`);
 console.log('Breakdown:', Object.fromEntries(Object.entries(levelBuckets).map(([k, v]) => [`L${k}`, v.length])));
 console.log(
   `Quality stats: polyphones=${polyphoneCount}, totalExamples=${totalExampleCount} (avg ${(totalExampleCount / totalLoaded).toFixed(2)}/char), visualConfusables=${visualConfCount}/${totalLoaded}, phoneticConfusables=${phoneticConfCount}/${totalLoaded}, visualScenes=${visualSceneCount}/${totalLoaded}`,

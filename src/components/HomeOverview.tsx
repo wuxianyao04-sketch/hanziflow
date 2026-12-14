@@ -14,6 +14,8 @@ interface HomeOverviewProps {
   dataIndex: DataIndex;
   etymologyNodeCount: number;
   etymologyFamilyCount: number;
+  cultureGalleryCount: number;
+  cultureCharCount: number;
   userState: UserLearningState;
   onNavigate: (tab: AppTab) => void;
   onSelectHskLevelFromHome: (level: HskLevel) => void;
@@ -167,6 +169,8 @@ export function HomeOverview({
   dataIndex,
   etymologyNodeCount,
   etymologyFamilyCount,
+  cultureGalleryCount,
+  cultureCharCount,
   userState,
   onNavigate,
   onSelectHskLevelFromHome,
@@ -492,11 +496,11 @@ export function HomeOverview({
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="font-serif-cn text-lg font-bold text-[#1A1D1B]">{t.nav.etymology}</h3>
                 <span className="tabular-nums text-xs font-semibold text-[#1F4E43]">
-                  {etymologyFamilyCount} 组 · {etymologyNodeCount} 字
+                  {cultureGalleryCount} 展厅 · {cultureCharCount} 文化字
                 </span>
               </div>
               <p className="text-sm leading-relaxed text-[#4F5752]">
-                围绕高频构字部件展开家族图谱，支持 60fps 拖动滑块连续观看甲骨文、金文、小篆、隶书到楷书演变，并配有主题文化知识卡。
+                以 {cultureGalleryCount} 大传统文化微展厅串起 {cultureCharCount} 个精选汉字，融合 {etymologyFamilyCount} 组（{etymologyNodeCount} 字）60fps 五体连续演变剧场与全库 3,000 字六书部件溯源。
               </p>
             </div>
             <div>
