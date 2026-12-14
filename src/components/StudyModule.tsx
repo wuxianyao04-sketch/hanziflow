@@ -765,27 +765,23 @@ export function StudyModule({
                     )}
                   </div>
 
-                  {/* Area 1: Visual Meaning Scene + Inline Evaluation */}
-                  <div className="space-y-2 border-t border-[#DDD6C8] pt-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#4F5752]">
-                        字义动态意象 / Visual Meaning
-                      </span>
-                    </div>
-                    {activeEntry.visualSceneKey ? (
-                      <VisualSceneCanvas sceneKey={activeEntry.visualSceneKey} compact />
-                    ) : (
-                      <div className="rounded-[6px] border border-dashed border-[#DDD6C8] bg-[#F3EFE8]/60 px-3 py-3 text-center text-xs text-[#4F5752]">
-                        当前汉字暂未配置动态意象画面
+                  {/* Area 1: Visual Meaning Scene + Inline Evaluation (only when configured) */}
+                  {activeEntry.visualSceneKey && (
+                    <div className="space-y-2 border-t border-[#DDD6C8] pt-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#4F5752]">
+                          字义动态意象 / Visual Meaning
+                        </span>
                       </div>
-                    )}
-                    <SectionReviewBar
-                      char={activeEntry.char}
-                      section="visualScene"
-                      record={sectionReviews[activeEntry.char]?.visualScene}
-                      onSave={onSaveSectionReview}
-                    />
-                  </div>
+                      <VisualSceneCanvas sceneKey={activeEntry.visualSceneKey} compact />
+                      <SectionReviewBar
+                        char={activeEntry.char}
+                        section="visualScene"
+                        record={sectionReviews[activeEntry.char]?.visualScene}
+                        onSave={onSaveSectionReview}
+                      />
+                    </div>
+                  )}
 
                   {activeEntry.compositionHint && !activeEntry.visualSceneKey && (
                     <div className="flex items-start gap-2 border-t border-[#DDD6C8] pt-2.5 text-xs text-[#4F5752]">
