@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Info, Pause, Play, RotateCcw } from 'lucide-react';
-import type { EtymologyNode, LangCode } from '../types/hanzi';
+import type { EtymologyNode, EvolutionStageKey, LangCode } from '../types/hanzi';
 import type { UiDictionary } from '../i18n/translations';
 import { SmoothEvolutionCanvas } from './SmoothEvolutionCanvas';
 
@@ -12,7 +12,13 @@ interface EvolutionTheaterProps {
   compact?: boolean;
 }
 
-const STAGE_COLORS = ['#7A4B2A', '#5C4A28', '#87261A', '#264573', '#1A1D1B'];
+const STAGE_COLOR_MAP: Record<EvolutionStageKey, string> = {
+  oracle: '#7A4B2A',
+  bronze: '#5C4A28',
+  seal: '#87261A',
+  clerical: '#264573',
+  regular: '#1A1D1B',
+};
 
 /**
  * Reusable 60fps continuous 5-stage script evolution theater (Oracle -> Bronze -> Seal -> Clerical -> Regular).
@@ -23,7 +29,7 @@ export function EvolutionTheater({ node, language, uiLang, t, compact = false }:
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const [progress, setProgress] = useState<number>(prefersReducedMotion ? 4 : 0);
+  const [progress, setProgress] = useState<number>(prefersReducedMotion ? node.stages.length - 1 : 0);
   const [isPlaying, setIsPlaying] = useState<boolean>(!prefersReducedMotion);
   const [glideTick, setGlideTick] = useState<number>(0);
   const targetGlideRef = useRef<number | null>(null);
@@ -100,14 +106,31 @@ export function EvolutionTheater({ node, language, uiLang, t, compact = false }:
     setIsPlaying(true);
   };
 
+  const firstStage = node.stages[0]?.stage ?? 'oracle';
+  const stageCountLabel =
+    firstStage === 'oracle'
+      ? uiLang === 'zh'
+        ? '五体连续字形演变（甲骨 → 金文 → 小篆 → 隶书 → 楷书）'
+        : '5-Stage Script Evolution (Oracle → Regular)'
+      : firstStage === 'bronze'
+        ? uiLang === 'zh'
+          ? '四体严谨断代演变（始见西周金文 → 小篆 → 隶书 → 楷书 · 不伪造甲骨文）'
+          : '4-Stage Attested Evolution (First attested in Zhou Bronze — no fabricated Oracle Bone)'
+        : uiLang === 'zh'
+          ? '古今字形演变（始见秦代小篆 → 隶书 → 楷书）'
+          : 'Attested Evolution (Seal → Clerical → Regular)';
+
+  const gridColsClass =
+    node.stages.length === 4
+      ? 'grid-cols-4'
+      : node.stages.length === 3
+        ? 'grid-cols-3'
+        : 'grid-cols-5';
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-[#4F5752]">
-          {uiLang === 'zh'
-            ? '五体连续字形演变（甲骨 → 金文 → 小篆 → 隶书 → 楷书）'
-            : '5-Stage Script Evolution (Oracle → Regular)'}
-        </span>
+        <span className="text-xs font-semibold text-[#4F5752]">{stageCountLabel}</span>
 
         <div className="flex items-center gap-2">
           <button
@@ -151,7 +174,7 @@ export function EvolutionTheater({ node, language, uiLang, t, compact = false }:
         <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
           <span
             className="rounded-[4px] px-2.5 py-0.5 text-xs font-semibold text-[#FAF8F3] transition-colors duration-200"
-            style={{ backgroundColor: STAGE_COLORS[nearestStageIdx] }}
+            style={{ backgroundColor: STAGE_COLOR_MAP[currentStage.stage] }}
           >
             {t.etymology.stages[currentStage.stage]}
           </span>
@@ -205,8 +228,8 @@ export function EvolutionTheater({ node, language, uiLang, t, compact = false }:
         </div>
       </div>
 
-      {/* 5-Stage Quick Glide Thumbnails */}
-      <div className="grid grid-cols-5 gap-2">
+      {/* Dynamic Quick Glide Thumbnails (5-stage Oracle or 4-stage Bronze) */}
+      <div className={`grid gap-2 ${gridColsClass}`}>
         {node.stages.map((st, idx) => {
           const selected = idx === nearestStageIdx;
           return (
@@ -227,7 +250,7 @@ export function EvolutionTheater({ node, language, uiLang, t, compact = false }:
                     key={pIdx}
                     d={d}
                     fill="none"
-                    stroke={STAGE_COLORS[idx]}
+                    stroke={STAGE_COLOR_MAP[st.stage]}
                     strokeWidth={st.strokeWidth ?? 5}
                     strokeLinecap="round"
                     strokeLinejoin="round"

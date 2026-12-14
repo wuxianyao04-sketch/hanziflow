@@ -213,6 +213,14 @@ for (const [sceneKey, count] of sceneUsageCount.entries()) {
 }
 
 const totalEtyNodes = families.reduce((s, f) => s + f.nodes.length, 0);
+const oracle5Count = families.reduce(
+  (s, f) => s + f.nodes.filter((n) => n.stages.length === 5 && n.stages[0]?.stage === 'oracle').length,
+  0,
+);
+const bronze4Count = families.reduce(
+  (s, f) => s + f.nodes.filter((n) => n.stages.length === 4 && n.stages[0]?.stage === 'bronze').length,
+  0,
+);
 console.log(
-  `Validation v6.0 PASSED! chars=${totalCount}, visualScenes=${visualSceneChars} (${sceneUsageCount.size}/${exactSceneKeysInCanvas.size} distinct scenes), polyphones=${polyphoneCount}, examples=${totalExamples} (avg ${(totalExamples / totalCount).toFixed(2)}/char, >=2 examples: ${multiExampleChars}/${totalCount}), etymology=${families.length} families / ${totalEtyNodes} chars, cultureGalleries=${cultureGalleries.length} galleries / ${totalGalleryChars} curated chars (${gallery5StageLinks} with 5-stage animation).`,
+  `Validation v6.1 PASSED! chars=${totalCount}, visualScenes=${visualSceneChars} (${sceneUsageCount.size}/${exactSceneKeysInCanvas.size} distinct scenes), polyphones=${polyphoneCount}, examples=${totalExamples} (avg ${(totalExamples / totalCount).toFixed(2)}/char, >=2 examples: ${multiExampleChars}/${totalCount}), etymology=${families.length} families / ${totalEtyNodes} chars (5-stage Oracle=${oracle5Count}, 4-stage Bronze=${bronze4Count}), cultureGalleries=${cultureGalleries.length} galleries / ${totalGalleryChars} curated chars (${gallery5StageLinks} with ancient script evolution).`,
 );

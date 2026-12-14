@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { EvolutionStage } from '../types/hanzi';
+import type { EvolutionStage, EvolutionStageKey } from '../types/hanzi';
 
 interface Point {
   x: number;
@@ -7,13 +7,13 @@ interface Point {
 }
 
 const SAMPLES = 24;
-const STAGE_RGB: [number, number, number][] = [
-  [122, 75, 42], // Oracle sepia
-  [92, 74, 40],  // Bronze patina
-  [142, 38, 26], // Seal vermilion
-  [43, 76, 126], // Clerical indigo
-  [31, 29, 26],  // Regular ink
-];
+const STAGE_RGB_MAP: Record<EvolutionStageKey, [number, number, number]> = {
+  oracle: [122, 75, 42],  // Oracle sepia
+  bronze: [92, 74, 40],   // Bronze patina
+  seal: [142, 38, 26],    // Seal vermilion
+  clerical: [43, 76, 126], // Clerical indigo
+  regular: [31, 29, 26],  // Regular ink
+};
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -83,6 +83,7 @@ export function SmoothEvolutionCanvas({
   // Pre-sample every stage's strokes once per character
   const sampledStages = useMemo(() => {
     return stages.map((st) => ({
+      stage: st.stage,
       strokeWidth: st.strokeWidth ?? 5,
       strokes: st.svgPaths.map((d) => samplePath(d)).filter((pts) => pts.length > 0),
     }));
@@ -101,8 +102,8 @@ export function SmoothEvolutionCanvas({
   if (!stageA || !stageB) return null;
 
   const color = lerpColor(
-    STAGE_RGB[idxA] ?? STAGE_RGB[0],
-    STAGE_RGB[idxB] ?? STAGE_RGB[STAGE_RGB.length - 1],
+    STAGE_RGB_MAP[stageA.stage] ?? STAGE_RGB_MAP.oracle,
+    STAGE_RGB_MAP[stageB.stage] ?? STAGE_RGB_MAP.regular,
     t,
   );
   const strokeWidth = stageA.strokeWidth + (stageB.strokeWidth - stageA.strokeWidth) * t;

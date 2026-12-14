@@ -610,8 +610,8 @@ export function EtymologyModule({
                 <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="tabular-nums">
                   {isZhUi
-                    ? `五体演变图谱 (${totalFamilyNodes}字)`
-                    : `5-Stage Graph (${totalFamilyNodes})`}
+                    ? `古文字演变图谱 (${totalFamilyNodes}字)`
+                    : `Script Graph (${totalFamilyNodes})`}
                 </span>
               </button>
             </div>
@@ -1064,7 +1064,7 @@ export function EtymologyModule({
                         className="inline-block h-2 w-2 rounded-full bg-[#1F4E43]"
                         aria-hidden="true"
                       />
-                      <span>{isZhUi ? '含五体动画' : '5-Stage Morph'}</span>
+                      <span>{isZhUi ? '含古文字演变' : 'Script Morph'}</span>
                     </span>
                   </div>
 

@@ -138,7 +138,12 @@ export function InteractiveGames({
   const [edition, setEdition] = useState<TimelineEdition>('simple');
   const allEtyNodes = useMemo(() => {
     const list: EtymologyNode[] = [];
-    etymologyFamilies.forEach((f) => f.nodes.forEach((n) => list.push(n)));
+    // Timeline card game uses 5 fixed slots (Oracle -> Regular), so only include full 5-stage attested characters
+    etymologyFamilies.forEach((f) =>
+      f.nodes.forEach((n) => {
+        if (n.stages.length === 5) list.push(n);
+      }),
+    );
     return list;
   }, [etymologyFamilies]);
 

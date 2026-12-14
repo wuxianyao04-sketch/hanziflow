@@ -11,6 +11,10 @@ import { CONFUSABLE_GROUPS } from './data-parts/confusables.mjs';
 import { ETYMOLOGY_FAMILIES } from './data-parts/etymology.mjs';
 import { EXTRA_ETYMOLOGY_FAMILIES, EXTRA_FAMILY_NODES } from './data-parts/etymology_extra.mjs';
 import { PICTOGRAPH_ETYMOLOGY_FAMILIES } from './data-parts/etymology_pictographs.mjs';
+import { ORACLE_FAMILIES_A } from './data-parts/etymology_oracle_a.mjs';
+import { ORACLE_FAMILIES_B } from './data-parts/etymology_oracle_b.mjs';
+import { ORACLE_FAMILIES_C } from './data-parts/etymology_oracle_c.mjs';
+import { BRONZE_4STAGE_FAMILIES } from './data-parts/etymology_bronze_4stage.mjs';
 import { CULTURE_GALLERIES } from './data-parts/culture_galleries.mjs';
 import { IDC_STRUCTURE_MAP, SEMANTIC_RADICAL_META } from './data-parts/semantic_radicals.mjs';
 import { cleanWordPinyin, createDictionaryEngine } from './data-parts/dictionary_engine.mjs';
@@ -177,6 +181,10 @@ const combinedFamilies = [
   })),
   ...EXTRA_ETYMOLOGY_FAMILIES,
   ...PICTOGRAPH_ETYMOLOGY_FAMILIES,
+  ...ORACLE_FAMILIES_A,
+  ...ORACLE_FAMILIES_B,
+  ...ORACLE_FAMILIES_C,
+  ...BRONZE_4STAGE_FAMILIES,
 ];
 
 const enrichedFamilies = combinedFamilies.map((fam) => ({
