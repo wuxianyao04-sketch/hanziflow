@@ -22,7 +22,7 @@ export const GALLERY_ORACLE_FAMILIES = [
     id: 'family-oracle-dynasty-rite',
     rootComponent: '帝',
     category: 'human',
-    title: bi('商周王邦 · 帝商周官', 'Shang-Zhou Realm · Sovereign & State'),
+    title: bi('商周王邦 · 帝商周宝', 'Shang-Zhou Realm · Sovereign & State'),
     subtitle: bi('帝、皇、唐、周、商、宋、官、师、客、旅、民、宝——殷商卜辞高频见的王朝、邦国与宗庙大字', 'Sovereign, Shang, Zhou, Tang, Song, officials, armies & treasure — core Shang Oracle statecraft'),
     accentColor: '#A83324',
     nodes: [

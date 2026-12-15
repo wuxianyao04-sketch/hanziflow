@@ -171,7 +171,7 @@ export const ORACLE_FAMILIES_D = [
     id: 'family-oracle-nature-farm',
     rootComponent: '朝',
     category: 'nature',
-    title: bi('殷商晨暮农牧 · 朝永牧渔', 'Shang Dawn & Harvest · Tides, Herding & Life'),
+    title: bi('殷商山川农牧 · 谷永牧渔', 'Shang Rivers & Harvest · Valleys, Herding & Life'),
     subtitle: bi('朝、暮、谷、沙、永、昔、昏、易、宿、牧、渔、采、饮、乘、牢、富、孕——甲骨文里的日月交替、江河牧渔与殷实生活', 'Dawn, dusk, flowing rivers, herding, fishing, shelter & new life vividly drawn in Shang Oracle Bone'),
     accentColor: '#264573',
     nodes: [

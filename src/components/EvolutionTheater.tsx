@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Info, Pause, Play, RotateCcw } from 'lucide-react';
+import { Pause, Play, RotateCcw } from 'lucide-react';
 import type { EtymologyNode, EvolutionStageKey, LangCode } from '../types/hanzi';
 import type { UiDictionary } from '../i18n/translations';
-import { SmoothEvolutionCanvas } from './SmoothEvolutionCanvas';
+import { EvolutionGlyphSvg, SmoothEvolutionCanvas } from './SmoothEvolutionCanvas';
 
 interface EvolutionTheaterProps {
   node: EtymologyNode;
@@ -110,15 +110,15 @@ export function EvolutionTheater({ node, language, uiLang, t, compact = false }:
   const stageCountLabel =
     firstStage === 'oracle'
       ? uiLang === 'zh'
-        ? '五体连续字形演变（甲骨 → 金文 → 小篆 → 隶书 → 楷书）'
-        : '5-Stage Script Evolution (Oracle → Regular)'
+        ? '五体字形演变（甲骨文 → 金文 → 小篆 → 隶书 → 楷书）'
+        : 'Script Evolution (Oracle → Regular)'
       : firstStage === 'bronze'
         ? uiLang === 'zh'
-          ? '四体严谨断代演变（始见周代金文 → 小篆 → 隶书 → 楷书 · 不伪造甲骨文）'
-          : '4-Stage Attested Evolution (First attested in Zhou Bronze — no fabricated Oracle Bone)'
+          ? '四体字形演变（金文 → 小篆 → 隶书 → 楷书）'
+          : 'Script Evolution (Bronze → Regular)'
         : uiLang === 'zh'
-          ? '三体严谨断代演变（始见秦汉小篆 → 隶书 → 楷书 · 不伪造甲骨文与金文）'
-          : '3-Stage Attested Evolution (First attested in Qin-Han Seal — no fabricated Oracle/Bronze)';
+          ? '三体字形演变（小篆 → 隶书 → 楷书）'
+          : 'Script Evolution (Seal → Regular)';
 
   const gridColsClass =
     node.stages.length === 4
@@ -244,19 +244,11 @@ export function EvolutionTheater({ node, language, uiLang, t, compact = false }:
                   : 'border-[#DDD6C8] bg-[#FAF8F3] hover:border-[#1F4E43]'
               }`}
             >
-              <svg viewBox="0 0 100 100" className="h-10 w-10">
-                {st.svgPaths.map((d, pIdx) => (
-                  <path
-                    key={pIdx}
-                    d={d}
-                    fill="none"
-                    stroke={STAGE_COLOR_MAP[st.stage]}
-                    strokeWidth={st.strokeWidth ?? 5}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                ))}
-              </svg>
+              <EvolutionGlyphSvg
+                stage={st}
+                color={STAGE_COLOR_MAP[st.stage]}
+                className="h-10 w-10"
+              />
               <span
                 className={`mt-1 truncate text-[11px] font-semibold ${
                   selected ? 'text-[#A83324]' : 'text-[#4F5752]'
@@ -268,16 +260,6 @@ export function EvolutionTheater({ node, language, uiLang, t, compact = false }:
           );
         })}
       </div>
-
-      {node.sourceCitation && (
-        <div className="flex items-start gap-1.5 pt-1 text-[11px] text-[#4F5752]">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#264573]" aria-hidden="true" />
-          <span>
-            {node.sourceCitation[language]}
-            {language === 'zh' ? '（连续形变仅作教学辅助演示）' : ' (smooth morphing is a visual learning aid)'}
-          </span>
-        </div>
-      )}
     </div>
   );
 }

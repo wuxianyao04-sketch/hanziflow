@@ -23,7 +23,7 @@ export const GALLERY_SEAL_FAMILIES_B = [
     id: 'family-seal-colors-zodiac',
     rootComponent: '红',
     category: 'object',
-    title: bi('小篆织色生肖 · 红碧猴词（三体）', 'Qin-Han Seal Dyes, Metals & Zodiac (3-Stage)'),
+    title: bi('小篆织色生肖 · 红碧狗词', 'Classical Seal Dyes, Metals & Zodiac'),
     subtitle: bi('红、蓝、绿、碧、紫、银、铁、猴、狗、猪、箭、词——秦汉小篆定型的染织色系、金属与生肖形声字', 'Silk dyes, silver/iron, zodiac animals & lyric words — attested from Qin-Han Seal onward'),
     accentColor: '#A83324',
     nodes: [
@@ -114,7 +114,7 @@ export const GALLERY_SEAL_FAMILIES_B = [
     id: 'family-seal-medicine-arts',
     rootComponent: '药',
     category: 'human',
-    title: bi('小篆岐黄文房 · 药墨棋谦（三体）', 'Qin-Han Seal Medicine & Scholar Arts (3-Stage)'),
+    title: bi('小篆岐黄文房 · 药墨谦诚', 'Classical Seal Medicine & Scholar Arts'),
     subtitle: bi('药、脉、健、疗、补、眠、棋、墨、纸、戏、谦、诚——汉代本草医道、造纸制墨与君子修身', 'Herbal medicine, pulse, weiqi, ink, paper, opera & modesty from Qin-Han Seal onward'),
     accentColor: '#1F4E43',
     nodes: [
@@ -204,7 +204,7 @@ export const GALLERY_SEAL_FAMILIES_B = [
     id: 'family-seal-emotions',
     rootComponent: '感',
     category: 'human',
-    title: bi('小篆情怀心境 · 感笑醉缘（三体）', 'Qin-Han Seal Emotions & Destiny (3-Stage)'),
+    title: bi('小篆情怀心境 · 感笑醉缘', 'Classical Seal Emotions & Destiny'),
     subtitle: bi('感、悟、悲、欢、笑、泪、醒、醉、愁、盼、恩、缘——秦汉小篆定型的细腻心绪、雅兴与缘分文化', 'Feeling, insight, joy, laughter, tears, wine & fateful affinity from Qin-Han Seal onward'),
     accentColor: '#8B3A2A',
     nodes: [

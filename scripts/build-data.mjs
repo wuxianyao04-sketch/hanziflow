@@ -22,6 +22,7 @@ import { GALLERY_ORACLE_FAMILIES } from './data-parts/etymology_gallery_oracle.m
 import { GALLERY_BRONZE_FAMILIES } from './data-parts/etymology_gallery_bronze.mjs';
 import { GALLERY_SEAL_FAMILIES_A } from './data-parts/etymology_gallery_seal_a.mjs';
 import { GALLERY_SEAL_FAMILIES_B } from './data-parts/etymology_gallery_seal_b.mjs';
+import { ERAS } from './data-parts/etymology_helpers.mjs';
 import { CULTURE_GALLERIES } from './data-parts/culture_galleries.mjs';
 import { IDC_STRUCTURE_MAP, SEMANTIC_RADICAL_META } from './data-parts/semantic_radicals.mjs';
 import { cleanWordPinyin, createDictionaryEngine } from './data-parts/dictionary_engine.mjs';
@@ -201,20 +202,158 @@ const combinedFamilies = [
   ...GALLERY_SEAL_FAMILIES_B,
 ];
 
-const enrichedFamilies = combinedFamilies.map((fam) => ({
-  ...fam,
-  nodes: fam.nodes.map((node, idx) => ({
-    ...node,
-    relationType:
-      idx === 0
-        ? 'evolution'
-        : node.formation === 'compound' || node.formation === 'ideograph'
+const VERIFIED_ANCIENT_GLYPHS_PATH = path.join(__dirname, 'data-parts', 'verified_ancient_glyphs.json');
+if (!fs.existsSync(VERIFIED_ANCIENT_GLYPHS_PATH)) {
+  throw new Error(`Missing verified ancient glyph dataset: ${VERIFIED_ANCIENT_GLYPHS_PATH}`);
+}
+const verifiedAncientGlyphs = JSON.parse(fs.readFileSync(VERIFIED_ANCIENT_GLYPHS_PATH, 'utf8'));
+
+const STAGE_DEFAULT_NOTES = {
+  oracle: loc([
+    '商代甲骨文，刻画于龟甲兽骨上的早期古形',
+    'Shang Oracle Bone script carved on tortoise shells and ox bones',
+    'Shang Oracle Bone script carved on tortoise shells and ox bones',
+    'Shang Oracle Bone script carved on tortoise shells and ox bones',
+    'Shang Oracle Bone script carved on tortoise shells and ox bones',
+    'Shang Oracle Bone script carved on tortoise shells and ox bones',
+  ]),
+  bronze: loc([
+    '周代金文，铸刻于青铜礼器，线条浑厚典雅',
+    'Zhou Bronze inscription cast on ritual bronzes',
+    'Zhou Bronze inscription cast on ritual bronzes',
+    'Zhou Bronze inscription cast on ritual bronzes',
+    'Zhou Bronze inscription cast on ritual bronzes',
+    'Zhou Bronze inscription cast on ritual bronzes',
+  ]),
+  seal: loc([
+    '秦汉小篆，线条圆转匀称、结构对称',
+    'Qin-Han Small Seal script with balanced, symmetrical curves',
+    'Qin-Han Small Seal script with balanced, symmetrical curves',
+    'Qin-Han Small Seal script with balanced, symmetrical curves',
+    'Qin-Han Small Seal script with balanced, symmetrical curves',
+    'Qin-Han Small Seal script with balanced, symmetrical curves',
+  ]),
+  clerical: loc([
+    '汉代隶书，化圆为方、蚕头燕尾，便于日常书写',
+    'Han Clerical script squaring curves for fluent brushwork',
+    'Han Clerical script squaring curves for fluent brushwork',
+    'Han Clerical script squaring curves for fluent brushwork',
+    'Han Clerical script squaring curves for fluent brushwork',
+    'Han Clerical script squaring curves for fluent brushwork',
+  ]),
+  regular: loc([
+    '现代标准楷书，笔画端正清晰',
+    'Modern standard Regular script',
+    'Modern standard Regular script',
+    'Modern standard Regular script',
+    'Modern standard Regular script',
+    'Modern standard Regular script',
+  ]),
+};
+
+function loadRegularOutline(ch) {
+  const strokeFile = path.join(STROKE_SRC, `${ch}.json`);
+  if (!fs.existsSync(strokeFile)) return null;
+  const parsed = JSON.parse(fs.readFileSync(strokeFile, 'utf8'));
+  if (!Array.isArray(parsed.strokes) || parsed.strokes.length === 0) return null;
+  return {
+    viewBox: '0 0 1024 1024',
+    transform: 'translate(0, 900) scale(1, -1)',
+    paths: parsed.strokes,
+  };
+}
+
+let droppedUnverifiedEtyCount = 0;
+
+const enrichedFamilies = combinedFamilies
+  .map((fam) => {
+    const survivingNodes = [];
+    for (const node of fam.nodes) {
+      const verified = verifiedAncientGlyphs[node.char];
+      const regularOutline = loadRegularOutline(node.char);
+      if (!verified || !regularOutline) {
+        droppedUnverifiedEtyCount += 1;
+        continue;
+      }
+
+      const existingStageByKey = new Map((node.stages ?? []).map((s) => [s.stage, s]));
+      const orderedAncientKeys = ['oracle', 'bronze', 'seal', 'clerical'].filter((k) => Boolean(verified[k]));
+      // Require contiguous historical sequence ending at clerical + regular
+      const validSequence =
+        (orderedAncientKeys.length === 4 && orderedAncientKeys[0] === 'oracle') ||
+        (orderedAncientKeys.length === 3 && orderedAncientKeys[0] === 'bronze') ||
+        (orderedAncientKeys.length === 2 && orderedAncientKeys[0] === 'seal');
+      if (!validSequence) {
+        droppedUnverifiedEtyCount += 1;
+        continue;
+      }
+
+      const stages = [
+        ...orderedAncientKeys.map((stageKey) => {
+          const g = verified[stageKey];
+          const prevNote = existingStageByKey.get(stageKey)?.note;
+          return {
+            stage: stageKey,
+            era: ERAS[stageKey],
+            svgPaths: g.paths,
+            viewBox: g.viewBox,
+            ...(g.transform ? { transform: g.transform } : {}),
+            renderMode: 'fill',
+            note: prevNote ?? STAGE_DEFAULT_NOTES[stageKey],
+          };
+        }),
+        {
+          stage: 'regular',
+          era: ERAS.regular,
+          svgPaths: regularOutline.paths,
+          viewBox: regularOutline.viewBox,
+          transform: regularOutline.transform,
+          renderMode: 'fill',
+          note: existingStageByKey.get('regular')?.note ?? STAGE_DEFAULT_NOTES.regular,
+        },
+      ];
+
+      const { sourceCitation: _omitCitation, ...restNode } = node;
+      survivingNodes.push({
+        ...restNode,
+        stages,
+      });
+    }
+
+    if (survivingNodes.length === 0) return null;
+
+    const survivingSet = new Set(survivingNodes.map((n) => n.char));
+    const normalizedNodes = survivingNodes.map((node, idx) => ({
+      ...node,
+      ...(node.parentChar && survivingSet.has(node.parentChar) ? { parentChar: node.parentChar } : { parentChar: undefined }),
+      relationType:
+        idx === 0
           ? 'evolution'
-          : 'structural',
-    difficulty: node.formation === 'pictograph' ? 'simple' : 'advanced',
-    sourceCitation: node.sourceCitation ?? DEFAULT_CITATIONS[node.formation],
-  })),
-}));
+          : node.formation === 'compound' || node.formation === 'ideograph'
+            ? 'evolution'
+            : 'structural',
+      difficulty: node.formation === 'pictograph' ? 'simple' : 'advanced',
+    }));
+
+    const survivingCharList = normalizedNodes.map((n) => n.char).join('、');
+    const syncedSubtitle =
+      fam.subtitle?.zh && fam.subtitle.zh.includes('——')
+        ? {
+            ...fam.subtitle,
+            zh: `${survivingCharList}——${fam.subtitle.zh.split('——').slice(1).join('——')}`,
+          }
+        : fam.subtitle;
+
+    return {
+      ...fam,
+      subtitle: syncedSubtitle,
+      rootComponent: survivingSet.has(fam.rootComponent) ? fam.rootComponent : normalizedNodes[0].char,
+      nodes: normalizedNodes,
+    };
+  })
+  .filter(Boolean);
+
+console.log(`Strict verified-glyph filter: kept ${enrichedFamilies.reduce((s, f) => s + f.nodes.length, 0)} verified nodes, dropped ${droppedUnverifiedEtyCount} unverified nodes.`);
 
 const etymologyMap = new Map();
 const etymologyNodeMap = new Map();

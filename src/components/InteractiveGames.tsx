@@ -21,6 +21,7 @@ import type {
 } from '../types/hanzi';
 import { speakChinese } from '../services/speech';
 import { shuffle } from '../utils/array';
+import { EvolutionGlyphSvg } from './SmoothEvolutionCanvas';
 import { VisualSceneCanvas } from './VisualSceneCanvas';
 
 interface InteractiveGamesProps {
@@ -592,19 +593,11 @@ export function InteractiveGames({
                     </span>
 
                     {placed ? (
-                      <svg viewBox="0 0 100 100" className="my-1 h-14 w-14" aria-hidden="true">
-                        {placed.svgPaths.map((d, i) => (
-                          <path
-                            key={i}
-                            d={d}
-                            fill="none"
-                            stroke={STAGE_COLORS[slotIdx]}
-                            strokeWidth={placed.strokeWidth ?? 5}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        ))}
-                      </svg>
+                      <EvolutionGlyphSvg
+                        stage={placed}
+                        color={STAGE_COLORS[slotIdx]}
+                        className="my-1 h-14 w-14"
+                      />
                     ) : (
                       <span className="my-4 text-xs text-[#7A7165]">拖入此处</span>
                     )}
@@ -654,19 +647,7 @@ export function InteractiveGames({
                             : 'border-[#DDD1BE] hover:border-[#9A6B19]'
                         }`}
                       >
-                        <svg viewBox="0 0 100 100" className="h-14 w-14" aria-hidden="true">
-                          {st.svgPaths.map((d, i) => (
-                            <path
-                              key={i}
-                              d={d}
-                              fill="none"
-                              stroke="#2A2621"
-                              strokeWidth={st.strokeWidth ?? 5}
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          ))}
-                        </svg>
+                        <EvolutionGlyphSvg stage={st} color="#2A2621" className="h-14 w-14" />
                       </button>
                     );
                   })}

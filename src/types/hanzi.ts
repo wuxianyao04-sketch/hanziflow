@@ -150,6 +150,9 @@ export interface EvolutionStage {
   stage: EvolutionStageKey;
   era: LocalizedText;
   svgPaths: string[];
+  viewBox?: string;
+  transform?: string;
+  renderMode?: 'fill' | 'stroke';
   strokeWidth?: number;
   note: LocalizedText;
 }

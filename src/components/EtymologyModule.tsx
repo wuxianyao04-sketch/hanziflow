@@ -336,29 +336,28 @@ export function EtymologyModule({
   const searchMatches = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
-    const results: SearchIndexRow[] = [];
+    const exact: SearchIndexRow[] = [];
+    const rest: SearchIndexRow[] = [];
     for (const row of searchIndex) {
       const [ch, py, pyPlain, , enShort, zhShort] = row;
-      if (
-        ch === q ||
+      if (ch === q) {
+        exact.push(row);
+      } else if (
         ch.includes(q) ||
         py.toLowerCase().includes(q) ||
         pyPlain.includes(q) ||
         enShort.toLowerCase().includes(q) ||
         zhShort.toLowerCase().includes(q)
       ) {
-        results.push(row);
-        if (results.length >= 16) break;
+        rest.push(row);
       }
     }
-    // Sort: exact char match first, then Culture Gallery, then 5-Stage Family, then HSK level
-    return results.sort((a, b) => {
-      if (a[0] === q) return -1;
-      if (b[0] === q) return 1;
-      const score = (c: string) => (galleryLookup.has(c) ? 2 : familyNodeLookup.has(c) ? 1 : 0);
+    const score = (c: string) => (galleryLookup.has(c) ? 2 : familyNodeLookup.has(c) ? 1 : 0);
+    rest.sort((a, b) => {
       const diff = score(b[0]) - score(a[0]);
       return diff !== 0 ? diff : a[3] - b[3];
     });
+    return [...exact, ...rest].slice(0, 16);
   }, [searchQuery, searchIndex, galleryLookup, familyNodeLookup]);
 
   const filteredGalleries = useMemo(
@@ -455,8 +454,8 @@ export function EtymologyModule({
             </h1>
             <p className="mt-1 max-w-[65ch] text-sm text-[#4F5752]">
               {isZhUi
-                ? `以 ${galleries.length} 大传统文化微展厅漫游 ${totalGalleryChars} 个经典汉字，结合 ${totalFamilyNodes} 字古文字断代演变与全库 3,000 字六书部件溯源。`
-                : `Explore ${galleries.length} curated Chinese culture galleries (${totalGalleryChars} icons), ${totalFamilyNodes} rigorously dated ancient script evolutions, and truthful structural decoding for all 3,000 HSK characters.`}
+                ? `以 ${galleries.length} 大传统文化微展厅漫游 ${totalGalleryChars} 个经典汉字，结合 ${totalFamilyNodes} 字古文字演变与全库 3,000 字部件解析。`
+                : `Explore ${galleries.length} Chinese culture galleries (${totalGalleryChars} characters), ${totalFamilyNodes} ancient script evolutions, and structural breakdowns for all 3,000 HSK characters.`}
             </p>
           </div>
 
@@ -673,9 +672,7 @@ export function EtymologyModule({
               <span>{isZhUi ? '返回传统文化微展厅' : 'Back to Culture Galleries'}</span>
             </button>
             <span className="text-xs text-[#4F5752]">
-              {isZhUi
-                ? '全库 3,000 字实事求是构字溯源（不强凑文化典故）'
-                : 'Truthful six-script structural decoding across HSK 3.0'}
+              {isZhUi ? '汉字构字解析' : 'Character Structure'}
             </span>
           </div>
 
@@ -881,12 +878,6 @@ export function EtymologyModule({
                         <VisualSceneCanvas sceneKey={inspectedEntry.visualSceneKey} compact />
                       </div>
                     )}
-
-                    <p className="border-t border-[#DDD6C8] pt-3 text-xs leading-relaxed text-[#4F5752]">
-                      {isZhUi
-                        ? '本字属常用构字/形声字，此处如实呈现其造字结构与部件关联，不强行编造传统文化典故。点击形旁母字或下方同形旁文化展品，即可继续探索传统文化脉络。'
-                        : 'This character is best learned via its genuine structural and phonetic cues rather than forced folklore. Click its semantic root or any same-radical gallery character below to continue exploring Chinese culture.'}
-                    </p>
                   </div>
                 </div>
               )}
@@ -974,8 +965,8 @@ export function EtymologyModule({
 
               <span className="tabular-nums text-xs text-[#4F5752]">
                 {isZhUi
-                  ? `精选 ${totalGalleryChars} 个文化汉字 · 拒绝牵强凑数`
-                  : `${totalGalleryChars} curated cultural icons`}
+                  ? `精选 ${totalGalleryChars} 个传统文化汉字`
+                  : `${totalGalleryChars} cultural characters`}
               </span>
             </div>
 
@@ -1092,7 +1083,7 @@ export function EtymologyModule({
                               className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${
                                 isSelected ? 'bg-[#FAF8F3]' : 'bg-[#1F4E43]'
                               }`}
-                              title="含 60fps 古文字断代演变动画"
+                              title="含古文字演变动画"
                             />
                           )}
                           <span className="font-hanzi text-2xl font-bold leading-none">

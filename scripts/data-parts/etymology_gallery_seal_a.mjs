@@ -23,8 +23,8 @@ export const GALLERY_SEAL_FAMILIES_A = [
     id: 'family-seal-flora',
     rootComponent: '花',
     category: 'nature',
-    title: bi('小篆花木 · 梅兰桃莲（三体）', 'Qin-Han Seal Flora · Blossoms & Orchards (3-Stage)'),
-    subtitle: bi('花、草、梅、兰、菊、松、荷、莲、桃、李、梨、枣、桂——始见秦汉小篆及后起分化，据实断代不造假甲骨', 'Blossoms, four gentlemen plants & fruits — honestly dated from Qin-Han Small Seal onward'),
+    title: bi('小篆花木 · 梅兰桃莲', 'Classical Seal Flora · Blossoms & Orchards'),
+    subtitle: bi('花、草、梅、兰、菊、松、荷、莲、桃、李、梨、枣、桂——秦汉小篆与古典诗词中的四君子与嘉木芳果', 'Blossoms, four gentlemen plants & fruits in classical Small Seal script'),
     accentColor: '#2D6A4F',
     nodes: [
       n3('花', 'huā', ['花朵；繁华', 'flower; blossom'], 'phono-semantic', ['艹', '化'], null,
@@ -116,7 +116,7 @@ export const GALLERY_SEAL_FAMILIES_A = [
     id: 'family-seal-landscape-arch',
     rootComponent: '亭',
     category: 'object',
-    title: bi('小篆山水亭阁 · 湖峰桥院（三体）', 'Qin-Han Seal Landscapes & Pavilions (3-Stage)'),
+    title: bi('小篆山水亭阁 · 湖桥亭楼', 'Classical Seal Landscapes & Pavilions'),
     subtitle: bi('霞、湖、溪、岭、峰、窗、庭、院、桥、楼、亭、阁、圆——秦汉小篆定型的山水胜景与中式建筑', 'Sunset clouds, lakes, peaks, windows, courtyards, bridges & pavilions from Qin-Han Seal onward'),
     accentColor: '#264573',
     nodes: [
@@ -211,7 +211,7 @@ export const GALLERY_SEAL_FAMILIES_A = [
     id: 'family-seal-cuisine-craft',
     rootComponent: '茶',
     category: 'object',
-    title: bi('小篆茶瓷舟贸 · 饭绸伞船（三体）', 'Qin-Han Seal Tea, Porcelain & Silk Road (3-Stage)'),
+    title: bi('小篆食珍舟贸 · 饭珍扇船', 'Classical Seal Dining, Craft & Voyages'),
     subtitle: bi('茶、饭、甜、熟、绸、珍、瓷、镜、伞、扇、帆、船、途、贫、贸——秦汉唐宋市井雅集与丝路百物', 'Tea, porcelain, silk, umbrellas, fans, sails & Silk Road trade attested from Qin-Han Seal onward'),
     accentColor: '#9A6324',
     nodes: [

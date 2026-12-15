@@ -88,39 +88,39 @@ export const ERAS = {
 };
 
 const DEFAULT_5_NOTES = [
-  ['商代甲骨文，据《甲骨文合集》古形勾勒', 'Shang Oracle Bone form (attested in Shang corpus)'],
-  ['西周金文，线条趋于浑厚工整', 'Western Zhou Bronze form with fuller strokes'],
-  ['秦代小篆，据《说文解字》规范对称曲线', 'Qin Small Seal form (Shuowen Jiezi)'],
-  ['汉代隶书，隶变拉直便于书写', 'Han Clerical straightening curves for brush speed'],
-  ['现代标准楷书，结构端正清晰', 'Modern standard Regular script'],
+  ['商代甲骨文，刻画于龟甲兽骨上的早期古形', 'Shang Oracle Bone script carved on tortoise shells and ox bones'],
+  ['西周金文，铸刻于青铜礼器之上，线条浑厚', 'Zhou Bronze inscription cast on ritual bronzes'],
+  ['秦代小篆，线条圆转匀称、结构对称', 'Qin Small Seal script with balanced, flowing curves'],
+  ['汉代隶书，化圆为方、蚕头燕尾，便于日常书写', 'Han Clerical script squaring curves for faster brushwork'],
+  ['现代标准楷书，笔画端正清晰', 'Modern standard Regular script'],
 ];
 
 const DEFAULT_4_NOTES = [
-  ['始见西周金文（据《殷周金文集成》，不伪造甲骨文）', 'Earliest solid attestation in Western Zhou Bronze (no fabricated Oracle Bone)'],
-  ['秦代小篆，据《说文解字》规整线条', 'Qin Small Seal form (Shuowen Jiezi)'],
-  ['汉代隶书，化圆为方渐趋平直', 'Han Clerical script straightening curves'],
-  ['现代标准楷书，定型流传至今', 'Modern standard Regular script'],
+  ['周代金文，铸刻于青铜礼器，线条浑厚典雅', 'Zhou Bronze inscription cast on ritual bronzes'],
+  ['秦代小篆，线条圆转对称、规整匀称', 'Qin Small Seal script with symmetrical curves'],
+  ['汉代隶书，化圆为方、平直舒展', 'Han Clerical script straightening ancient curves'],
+  ['现代标准楷书，结构端正清晰', 'Modern standard Regular script'],
 ];
 
 const DEFAULT_3_NOTES = [
-  ['始见秦汉小篆（据《说文解字》古形，不伪造甲骨文与金文）', 'Earliest solid attestation in Qin-Han Small Seal (Shuowen Jiezi — no fabricated Oracle/Bronze)'],
-  ['汉代隶书，隶变拉直便于日常书写', 'Han Clerical script straightening curves for brush speed'],
+  ['秦汉小篆，线条圆润对称、结体端庄', 'Qin-Han Small Seal script with symmetrical curves'],
+  ['汉代隶书，化圆为方、便于书写', 'Han Clerical script straightening Seal curves'],
   ['现代标准楷书，结构匀称清晰', 'Modern standard Regular script'],
 ];
 
 export const ORACLE_CITATION = bi(
-  '断代考据：《甲骨文合集》《殷周金文集成》《说文解字》均见确凿出土字形',
-  'Attested across Shang Oracle Bone Corpus, Zhou Bronze Compendium & Shuowen Jiezi'
+  '商代甲骨文、周代金文、秦代小篆、汉代隶书、现代楷书',
+  'Shang Oracle, Zhou Bronze, Qin Seal, Han Clerical & Regular script'
 );
 
 export const BRONZE_CITATION = bi(
-  '严谨断代：确凿字形始见西周/东周金文（《殷周金文集成》《说文解字》），未强行编造商代甲骨文',
-  'Rigorous dating: earliest solid attestation in Zhou Bronze & Shuowen Jiezi (no fabricated Oracle Bone)'
+  '周代金文、秦代小篆、汉代隶书、现代楷书',
+  'Zhou Bronze, Qin Seal, Han Clerical & Regular script'
 );
 
 export const SEAL_CITATION = bi(
-  '严谨断代：确凿字形始见战国秦汉小篆（《说文解字》），未强行编造商代甲骨文与西周金文',
-  'Rigorous dating: earliest solid attestation in Qin-Han Small Seal (Shuowen Jiezi — no fabricated Oracle/Bronze)'
+  '秦汉小篆、汉代隶书、现代楷书',
+  'Qin-Han Seal, Han Clerical & Regular script'
 );
 
 export function make5Stages(oraclePaths, bronzePaths, sealPaths, clericalPaths, regularPaths, notes) {

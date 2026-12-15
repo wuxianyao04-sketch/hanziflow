@@ -23,8 +23,8 @@ export const GALLERY_BRONZE_FAMILIES = [
     id: 'family-bronze-state-law',
     rootComponent: '秦',
     category: 'human',
-    title: bi('金文邦治 · 秦汉城律（四体）', 'Zhou Bronze Statecraft · Qin, Han & Law (4-Stage)'),
-    subtitle: bi('秦、汉、城、地、江、海、律、规、矩、将、帅、策——确凿始见周代青铜铭文，不伪造甲骨文', 'Qin, Han, city, earth, rivers, law, compass & strategy — attested from Zhou Bronze onward'),
+    title: bi('金文邦治 · 秦汉城律', 'Zhou Bronze Statecraft · Qin, Han & Law'),
+    subtitle: bi('秦、汉、城、地、江、海、律、规、矩、将、帅、策——周代青铜铭文中的山河城邑与礼法兵略', 'Qin, Han, city, earth, rivers, law, compass & strategy in classical inscriptions'),
     accentColor: '#264573',
     nodes: [
       n4('秦', 'qín', ['秦朝；盛产稻禾之地', 'Qin dynasty; lush grain land'], 'compound', ['三', '人', '禾'], null,
@@ -123,7 +123,7 @@ export const GALLERY_BRONZE_FAMILIES = [
     id: 'family-bronze-fest-flora',
     rootComponent: '寿',
     category: 'nature',
-    title: bi('金文岁物 · 寿节耕鲜（四体）', 'Zhou Bronze Seasons · Longevity & Harvest (4-Stage)'),
+    title: bi('金文岁物 · 寿节耕鲜', 'Zhou Bronze Seasons · Longevity & Harvest'),
     subtitle: bi('寿、祥、节、露、霜、麻、柳、耕、味、鲜、温——西周铭文与古礼中的岁时祝颂与农桑滋味', 'Longevity, auspiciousness, bamboo节, dew, frost, hemp, willow & harvest flavors from Zhou Bronze onward'),
     accentColor: '#9A6324',
     nodes: [
@@ -215,7 +215,7 @@ export const GALLERY_BRONZE_FAMILIES = [
     id: 'family-bronze-craft-trade',
     rootComponent: '钟',
     category: 'object',
-    title: bi('金文百工 · 钟剑尺爱（四体）', 'Zhou Bronze Craft & Trade · Bell, Sword & Care (4-Stage)'),
+    title: bi('金文百工 · 钟剑尺爱', 'Zhou Bronze Craft & Trade · Bell, Sword & Care'),
     subtitle: bi('陶、钟、剑、铜、素、寸、尺、货、路、爱、亲——周代礼乐青铜、度量衡与人间行路情谊', 'Pottery, bronze bells, swords, silk, measures, trade roads & affection attested from Zhou Bronze'),
     accentColor: '#5C4A28',
     nodes: [
@@ -310,7 +310,7 @@ export const GALLERY_BRONZE_FAMILIES = [
     id: 'family-bronze-arts-mind',
     rootComponent: '诗',
     category: 'human',
-    title: bi('金文雅乐 · 诗琴阴阳（四体）', 'Zhou Bronze Arts & Mind · Poetry, Qin & Yin-Yang (4-Stage)'),
+    title: bi('金文雅乐 · 诗琴阴阳', 'Zhou Bronze Arts & Mind · Poetry, Qin & Yin-Yang'),
     subtitle: bi('诗、歌、琴、笔、智、静、阴、阳、听、息、志、勇、医——西周至东周金文中的雅乐智慧与身心之道', 'Poetry, song, qin, brush, wisdom, stillness, Yin-Yang & medicine attested from Zhou Bronze'),
     accentColor: '#1F4E43',
     nodes: [

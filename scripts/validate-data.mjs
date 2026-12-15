@@ -190,13 +190,24 @@ for (const q of picQuiz) {
   if (!charSet.has(q.targetChar)) throw new Error(`Picture quiz "${q.targetChar}" missing`);
   if (!isSupportedSceneKey(q.sceneKey)) throw new Error(`Unsupported picture quiz sceneKey "${q.sceneKey}"`);
 }
+const FORBIDDEN_DEFENSIVE_RE = /不伪造|不造假|未强行|不强凑|拒绝牵强|仅作教学辅助|严谨断代|no fabricated|visual learning aid/i;
+
 const etyCharSeen = new Set();
 for (const fam of families) {
+  if (FORBIDDEN_DEFENSIVE_RE.test(fam.title?.zh || '') || FORBIDDEN_DEFENSIVE_RE.test(fam.subtitle?.zh || '')) {
+    throw new Error(`Defensive wording found in family "${fam.id}" metadata`);
+  }
   for (const node of fam.nodes) {
     if (!charSet.has(node.char)) throw new Error(`Etymology char "${node.char}" missing`);
     if (etyCharSeen.has(node.char)) throw new Error(`Duplicate etymology node "${node.char}" across families`);
     etyCharSeen.add(node.char);
     for (const st of node.stages) {
+      if (st.renderMode !== 'fill' || !st.viewBox || !Array.isArray(st.svgPaths) || st.svgPaths.length === 0) {
+        throw new Error(`Unverified/non-outline glyph on etymology "${node.char}" (${st.stage})`);
+      }
+      if (FORBIDDEN_DEFENSIVE_RE.test(st.note?.zh || '') || FORBIDDEN_DEFENSIVE_RE.test(st.note?.en || '')) {
+        throw new Error(`Defensive wording found in stage note "${node.char}" (${st.stage})`);
+      }
       for (const p of st.svgPaths) {
         if (p.includes('NaN') || p.includes('undefined')) {
           throw new Error(`Invalid SVG path on etymology "${node.char}" (${st.stage}): ${p}`);

@@ -65,6 +65,43 @@ function pointsToPath(pts: Point[]): string {
   return d;
 }
 
+interface EvolutionGlyphSvgProps {
+  stage: EvolutionStage;
+  color: string;
+  className?: string;
+}
+
+/**
+ * Renders a single EvolutionStage cleanly in either authentic outline fill mode
+ * (verified paleographic/calligraphic SVGs) or legacy stroke mode.
+ */
+export function EvolutionGlyphSvg({ stage, color, className }: EvolutionGlyphSvgProps) {
+  const isFill = stage.renderMode === 'fill';
+  const vb = stage.viewBox ?? '0 0 100 100';
+
+  return (
+    <svg viewBox={vb} className={className} aria-hidden="true">
+      <g transform={stage.transform}>
+        {stage.svgPaths.map((d, idx) =>
+          isFill ? (
+            <path key={idx} d={d} fill={color} fillRule="nonzero" />
+          ) : (
+            <path
+              key={idx}
+              d={d}
+              fill="none"
+              stroke={color}
+              strokeWidth={stage.strokeWidth ?? 5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ),
+        )}
+      </g>
+    </svg>
+  );
+}
+
 interface SmoothEvolutionCanvasProps {
   stages: EvolutionStage[];
   /** Continuous progress value in [0, stages.length - 1] */
@@ -73,42 +110,83 @@ interface SmoothEvolutionCanvasProps {
 }
 
 /**
- * 60fps continuous SVG stroke-morphing renderer for Oracle -> Bronze -> Seal -> Clerical -> Regular.
+ * 60fps continuous renderer across verified historical script stages.
+ * Uses silky pigment cross-dissolve + gentle scale for authentic filled outline SVGs,
+ * and falls back to polyline stroke morphing if any stage uses stroke mode.
  */
 export function SmoothEvolutionCanvas({
   stages,
   progress,
   size = 192,
 }: SmoothEvolutionCanvasProps) {
-  // Pre-sample every stage's strokes once per character
+  const usesFillOutlines = stages.some((st) => st.renderMode === 'fill');
+
   const sampledStages = useMemo(() => {
+    if (usesFillOutlines) return [];
     return stages.map((st) => ({
       stage: st.stage,
       strokeWidth: st.strokeWidth ?? 5,
       strokes: st.svgPaths.map((d) => samplePath(d)).filter((pts) => pts.length > 0),
     }));
-  }, [stages]);
+  }, [stages, usesFillOutlines]);
 
-  const maxIdx = Math.max(0, sampledStages.length - 1);
+  const maxIdx = Math.max(0, stages.length - 1);
   const clamped = Math.max(0, Math.min(maxIdx, progress));
   const idxA = Math.min(Math.floor(clamped), Math.max(0, maxIdx - 1));
   const idxB = Math.min(idxA + 1, maxIdx);
   const rawT = idxA === idxB ? 0 : clamped - idxA;
   const t = easeInOutCubic(rawT);
 
-  const stageA = sampledStages[idxA];
-  const stageB = sampledStages[idxB];
-
-  if (!stageA || !stageB) return null;
+  const stageObjA = stages[idxA];
+  const stageObjB = stages[idxB];
+  if (!stageObjA || !stageObjB) return null;
 
   const color = lerpColor(
-    STAGE_RGB_MAP[stageA.stage] ?? STAGE_RGB_MAP.oracle,
-    STAGE_RGB_MAP[stageB.stage] ?? STAGE_RGB_MAP.regular,
+    STAGE_RGB_MAP[stageObjA.stage] ?? STAGE_RGB_MAP.oracle,
+    STAGE_RGB_MAP[stageObjB.stage] ?? STAGE_RGB_MAP.regular,
     t,
   );
+
+  // Authentic outline mode: silky pigment & scale cross-dissolve between real rubbings & calligraphy
+  if (usesFillOutlines) {
+    const sameStage = idxA === idxB || t <= 0.001;
+    const opacityA = sameStage ? 1 : Math.max(0, 1 - t);
+    const opacityB = sameStage ? 0 : Math.min(1, t);
+    const scaleA = sameStage ? 1 : 1 - 0.05 * t;
+    const scaleB = sameStage ? 1 : 0.95 + 0.05 * t;
+
+    return (
+      <div
+        className="relative flex items-center justify-center"
+        style={{ width: size, height: size }}
+      >
+        {opacityA > 0.01 && (
+          <div
+            className="absolute inset-0 flex items-center justify-center will-change-transform"
+            style={{ opacity: opacityA, transform: `scale(${scaleA.toFixed(4)})` }}
+          >
+            <EvolutionGlyphSvg stage={stageObjA} color={color} className="h-full w-full" />
+          </div>
+        )}
+        {opacityB > 0.01 && (
+          <div
+            className="absolute inset-0 flex items-center justify-center will-change-transform"
+            style={{ opacity: opacityB, transform: `scale(${scaleB.toFixed(4)})` }}
+          >
+            <EvolutionGlyphSvg stage={stageObjB} color={color} className="h-full w-full" />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Legacy stroke-morphing fallback
+  const stageA = sampledStages[idxA];
+  const stageB = sampledStages[idxB];
+  if (!stageA || !stageB) return null;
+
   const strokeWidth = stageA.strokeWidth + (stageB.strokeWidth - stageA.strokeWidth) * t;
   const maxStrokes = Math.max(stageA.strokes.length, stageB.strokes.length);
-
   const renderedStrokes: { d: string; opacity: number }[] = [];
 
   for (let k = 0; k < maxStrokes; k += 1) {
@@ -125,7 +203,6 @@ export function SmoothEvolutionCanvas({
       });
       renderedStrokes.push({ d: pointsToPath(morphed), opacity: 1 });
     } else if (ptsA) {
-      // Gently fold out retiring stroke toward its centroid
       const c = centroidOf(ptsA);
       const shrink = t * 0.32;
       const faded = ptsA.map((pa) => ({
@@ -134,7 +211,6 @@ export function SmoothEvolutionCanvas({
       }));
       renderedStrokes.push({ d: pointsToPath(faded), opacity: Math.max(0, 1 - t * 1.15) });
     } else if (ptsB) {
-      // Gently unfold emerging stroke from its centroid
       const c = centroidOf(ptsB);
       const expand = (1 - t) * 0.32;
       const emerged = ptsB.map((pb) => ({

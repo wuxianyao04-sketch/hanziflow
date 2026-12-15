@@ -24,8 +24,8 @@ export const BRONZE_4STAGE_FAMILIES = [
     id: 'family-bronze-virtue',
     rootComponent: '德',
     category: 'human',
-    title: bi('金文德礼 · 仁义道信（四体）', 'Zhou Bronze Ethics · Virtue & Way (4-Stage)'),
-    subtitle: bi('德、仁、义、礼、信、道、善、和、孝、忠——始见西周金文与东周古文，据实断代不造假甲骨', 'Virtue, benevolence, ritual, trust, Dao, harmony & filial care — honestly dated from Zhou Bronze onward'),
+    title: bi('金文德礼 · 仁义道信', 'Zhou Bronze Ethics · Virtue & Way'),
+    subtitle: bi('德、仁、义、礼、信、道、善、和、孝、忠——青铜铭文与先秦典籍中的中华核心德礼理念', 'Virtue, benevolence, ritual, trust, Dao, harmony & filial care in classical inscriptions'),
     accentColor: '#1F4E43',
     nodes: [
       n4('德', 'dé', ['品德；德行', 'virtue; moral integrity'], 'compound', ['彳', '十', '目', '心'], null,
@@ -126,8 +126,8 @@ export const BRONZE_4STAGE_FAMILIES = [
     id: 'family-bronze-culture',
     rootComponent: '字',
     category: 'object',
-    title: bi('金文典章 · 字书金青（四体）', 'Zhou Bronze Literacy & Elements (4-Stage)'),
-    subtitle: bi('字、书、画、古、金、青、朱、气、合、法——始见西周金文与东周古文，严谨断代呈现', 'Character, calligraphy, painting, gold, qing, vermilion, Qi & law — attested from Zhou Bronze onward'),
+    title: bi('金文典章 · 字书金青', 'Zhou Bronze Literacy & Elements'),
+    subtitle: bi('字、书、画、古、金、青、朱、气、合、法——青铜铭文与古典艺术中的文字、色彩与法度', 'Character, calligraphy, painting, gold, qing, vermilion, Qi & law in classical scripts'),
     accentColor: '#264573',
     nodes: [
       n4('字', 'zì', ['汉字；滋生', 'character; writing'], 'compound', ['宀', '子'], null,
